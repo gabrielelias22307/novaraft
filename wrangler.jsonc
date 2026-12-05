@@ -1,7 +1,18 @@
 {
   "name": "novaraft",
+  "main": "src/index.js",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "novaraft-db",
+      "database_id": "de70f108-944d-4996-93ff-9b32c6835fcd"
+    }
+  ]
 }
