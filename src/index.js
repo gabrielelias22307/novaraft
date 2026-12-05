@@ -13,7 +13,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-      if (path === "/robots.txt") {
+      // The logo shows on the password page, so it is open to everyone.
+    if (path.startsWith("/brand/")) return env.ASSETS.fetch(request);
+
+    if (path === "/robots.txt") {
       return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
     }
 
@@ -235,7 +238,7 @@ async function freeCode(env, name) {
 function loginPage(error = "") {
   return page("Welcome", `
     <div class="center">
-      ${star(56)}
+      <img class="logo" src="/brand/logo.jpg" alt="Fresh Start Refugee · NoVA RAFT" width="320" height="223">
       <h1>Welcome</h1>
       <p class="muted">Type the password your teacher gave you.</p>
       ${error ? `<p class="error">${esc(error)}</p>` : ""}
@@ -251,7 +254,7 @@ function mePage(role, error = "") {
   if (role === "student") {
     return page("Your star code", `
       <div class="center">
-        ${star(56)}
+        <img class="logo" src="/brand/logo.jpg" alt="Fresh Start Refugee · NoVA RAFT" width="320" height="223">
         <h1>Your star code</h1>
         <p class="muted">Type your star code. It looks like <b class="nowrap">Ahmad-27</b>. Your phone will remember it.</p>
         ${error ? `<p class="error">${esc(error)}</p>` : ""}
@@ -266,7 +269,7 @@ function mePage(role, error = "") {
   const label = role === "leader" ? "Leader" : "Volunteer";
   return page("Your name", `
     <div class="center">
-      ${star(56)}
+      <img class="logo" src="/brand/logo.jpg" alt="Fresh Start Refugee · NoVA RAFT" width="320" height="223">
       <h1>Welcome, ${label}</h1>
       <p class="muted">Type your name the way students should see it, like <b>Ms. Laura</b>.</p>
       ${error ? `<p class="error">${esc(error)}</p>` : ""}
@@ -467,7 +470,10 @@ function page(title, body, who) {
   :root { --navy:#1d3a5c; --sky:#a8cfe0; --red:#c9472b; --green:#3a8a5a; --cream:#f7f3ea; --line:#d8cdb5; --ink:#1d3557; --muted:#5a6b7d; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--cream); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif; font-size:17px; line-height:1.5; }
-  header { background:var(--navy); color:#fff; padding:14px 16px; font-weight:600; font-size:18px; }
+  header { background:var(--navy); color:#fff; padding:10px 16px; font-weight:600; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand img { background:#fff; border-radius:6px; padding:2px 4px; height:32px; width:auto; }
+  .logo { display:block; margin:0 auto 4px; width:min(320px, 85%); height:auto; border-radius:12px; }
   .stripes { display:flex; height:6px; } .stripes span { flex:1; }
   main { max-width:520px; margin:0 auto; padding:24px 16px 48px; }
   h1 { font-size:26px; margin:8px 0; } h2 { font-size:19px; margin:0 0 6px; }
@@ -487,7 +493,7 @@ function page(title, body, who) {
   .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee3cc; }
   .code { font-weight:600; font-size:18px; }
   header a { color:#fff; text-decoration:none; }
-  .who { float:right; font-weight:400; font-size:14px; color:var(--sky); margin-top:3px; }
+  .who { font-weight:400; font-size:14px; color:var(--sky); }
   h2.section { font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--red); margin:24px 0 8px; }
   .announce { background:#fff; border:1px solid var(--line); border-left:5px solid var(--red); padding:12px 14px; margin:12px 0; }
   .announce-top { font-size:13px; font-weight:600; color:var(--red); margin-bottom:2px; }
@@ -518,7 +524,7 @@ function page(title, body, who) {
 </style>
 </head>
 <body>
-<header><a href="/">NoVA RAFT</a>${who ? `<span class="who">${esc(who.name)}</span>` : ""}</header>
+<header><a class="brand" href="/"><img src="/brand/mark.jpg" alt="" width="61" height="32"><span>NoVA RAFT</span></a>${who ? `<span class="who">${esc(who.name)}</span>` : ""}</header>
 <div class="stripes"><span style="background:#111"></span><span style="background:var(--red)"></span><span style="background:var(--green)"></span></div>
 <main>${body}</main>
 </body>
