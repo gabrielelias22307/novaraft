@@ -32,3 +32,39 @@ CREATE TABLE IF NOT EXISTS materials (
 );
 
 CREATE INDEX IF NOT EXISTS materials_subject ON materials (subject, active, created_at);
+
+-- Weekly lessons. The packet is done in class; the site holds follow-ups.
+CREATE TABLE IF NOT EXISTS lessons (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  subject TEXT NOT NULL DEFAULT 'english',
+  class_date TEXT,                     -- YYYY-MM-DD
+  due_date TEXT,                       -- YYYY-MM-DD
+  note TEXT,
+  created_by TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  active INTEGER NOT NULL DEFAULT 1
+);
+-- In materials: kind = 'resource' (from class), 'main' (must-do follow-up) or 'extra' (do more, earn more).
+
+-- Work students turn in: answers from the Turn in button, or an uploaded photo/PDF.
+CREATE TABLE IF NOT EXISTS submissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_code TEXT NOT NULL,
+  student_name TEXT NOT NULL,
+  material_id INTEGER,
+  lesson_id INTEGER,
+  kind TEXT NOT NULL,                  -- 'answers' or 'upload'
+  answers TEXT,                        -- what the student typed or chose
+  file_key TEXT,                       -- where an upload is saved (FILES storage)
+  file_name TEXT,
+  file_type TEXT,
+  note TEXT,
+  stars INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL,                -- 'done', 'waiting' (upload not checked yet), 'checked'
+  checked_by TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS submissions_student ON submissions (student_code, material_id);
+CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status, created_at);
