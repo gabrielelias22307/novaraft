@@ -191,6 +191,16 @@ export function page(title, body, who) {
   .badge-name { font-weight:600; font-size:14px; line-height:1.25; margin-top:4px; }
   .rank { display:inline-block; min-width:24px; font-weight:700; color:var(--red); }
   .item.me { background:#fff8e6; }
+  details.series { margin:10px 0; }
+  details.series > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px;
+    background:#fff; border:1px solid var(--line); border-inline-start:5px solid var(--green); border-radius:0 12px 12px 0; padding:12px 14px; }
+  [dir=rtl] details.series > summary { border-radius:12px 0 0 12px; }
+  details.series > summary::-webkit-details-marker { display:none; }
+  details.series > summary::after { content:"▾"; color:var(--green); font-size:18px; }
+  details.series[open] > summary::after { content:"▴"; }
+  details.series[open] > summary { margin-bottom:6px; }
+  .chips.jump { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; }
+  .chips.jump .chip { flex:none; font-size:14px; }
   .dk-chips { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
   .dk-chips .chip { flex:none; }
   .chip.private { border-color:var(--red); color:var(--red); }

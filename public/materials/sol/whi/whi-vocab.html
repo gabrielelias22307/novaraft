@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🦉 WHI Vocab — Duolingo-style</title>
+<style>
+/* ================================================================
+   DUOLINGO-STYLE THEME — signature green, 3D buttons, rounded
+   ================================================================ */
+:root {
+  --duo-green: #58CC02;
+  --duo-green-dark: #58A700;
+  --duo-green-light: #89E219;
+  --duo-green-bg: #D7FFB8;
+  --duo-blue: #1CB0F6;
+  --duo-blue-dark: #1899D6;
+  --duo-purple: #CE82FF;
+  --duo-gold: #FFC800;
+  --duo-orange: #FF9600;
+  --duo-red: #FF4B4B;
+  --duo-red-dark: #EA2B2B;
+  --duo-gray: #AFAFAF;
+  --duo-gray-light: #E5E5E5;
+  --duo-gray-lighter: #F7F7F7;
+  --duo-dark: #3C3C3C;
+  --duo-bg: #FFF;
+  --font: -apple-system, BlinkMacSystemFont, "Nunito", "Segoe UI Rounded", "Segoe UI", Roboto, Arial, sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-btn: 0 4px 0;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--duo-bg);
+  color: var(--duo-dark);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; padding: 0; }
+
+/* ================================================================
+   TOP BAR — hearts, gems, streak, xp, level
+   ================================================================ */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--duo-bg);
+  border-bottom: 2px solid var(--duo-gray-light);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tb-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.tb-hearts { color: var(--duo-red); }
+.tb-gems { color: var(--duo-blue); }
+.tb-streak { color: var(--duo-orange); }
+.tb-xp { color: var(--duo-green); }
+.tb-stat .emoji { font-size: 1.3rem; }
+.tb-menu-btn {
+  background: var(--duo-gray-lighter);
+  border-radius: 50%;
+  width: 38px; height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+/* ================================================================
+   VIEWS — show/hide
+   ================================================================ */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ================================================================
+   PATH / HOME VIEW — vertical skill path
+   ================================================================ */
+.path-view {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 80px;
+}
+.path-hero {
+  background: linear-gradient(135deg, var(--duo-green) 0%, var(--duo-green-light) 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--duo-green-dark);
+}
+.path-hero h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+.path-hero p {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.95;
+}
+.path-hero-mascot {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.unit-section {
+  margin: 36px 0 20px;
+}
+.unit-header {
+  background: var(--duo-dark);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 0 #2A2A2A;
+  margin-bottom: 26px;
+}
+.unit-header-icon {
+  font-size: 2rem;
+  background: rgba(255,255,255,0.15);
+  width: 54px; height: 54px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.unit-header-info { flex: 1; min-width: 0; }
+.unit-header-sub {
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  font-weight: 700;
+}
+.unit-header-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.unit-header-progress {
+  font-size: 0.9rem;
+  font-weight: 800;
+  background: var(--duo-green);
+  color: var(--duo-dark);
+  padding: 6px 12px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+}
+
+/* Zigzag path of skills */
+.skill-path {
+  position: relative;
+  padding: 20px 0;
+}
+.skill-node {
+  position: relative;
+  width: 88px; height: 88px;
+  margin: 18px auto;
+  display: block;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.skill-node:active { transform: translateY(3px); }
+.skill-node:nth-child(odd)  { transform: translateX(-90px); }
+.skill-node:nth-child(even) { transform: translateX(90px); }
+.skill-node:nth-child(3n)   { transform: translateX(40px); }
+.skill-node:nth-child(5n)   { transform: translateX(-40px); }
+.skill-node:active:nth-child(odd)  { transform: translateX(-90px) translateY(3px); }
+.skill-node:active:nth-child(even) { transform: translateX(90px) translateY(3px); }
+.skill-node:active:nth-child(3n)   { transform: translateX(40px) translateY(3px); }
+.skill-node:active:nth-child(5n)   { transform: translateX(-40px) translateY(3px); }
+
+.skill-bubble {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  position: relative;
+  background: var(--duo-green);
+  box-shadow: 0 6px 0 var(--duo-green-dark);
+  transition: transform 0.1s;
+}
+.skill-node.locked .skill-bubble {
+  background: var(--duo-gray-light);
+  box-shadow: 0 6px 0 var(--duo-gray);
+  filter: grayscale(0.7);
+  opacity: 0.6;
+}
+.skill-node.current .skill-bubble {
+  animation: bounce 1s infinite;
+  box-shadow: 0 6px 0 var(--duo-green-dark), 0 0 0 4px #fff, 0 0 0 6px var(--duo-green);
+}
+.skill-node.mastered .skill-bubble {
+  background: var(--duo-gold);
+  box-shadow: 0 6px 0 #D6A400;
+}
+.skill-node.mastered::after {
+  content: "⭐";
+  position: absolute;
+  top: -4px; right: -4px;
+  font-size: 1.2rem;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.skill-label {
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--duo-dark);
+  font-weight: 800;
+  margin-top: 8px;
+  opacity: 0.8;
+  letter-spacing: 0.3px;
+  /* Ensure the inherited color from the button element doesn't shadow the variable */
+  display: block;
+  line-height: 1.25;
+  max-width: 100px;
+  word-wrap: break-word;
+  margin-left: auto;
+  margin-right: auto;
+}
+.skill-node.locked .skill-label { opacity: 0.45; }
+
+/* Mascot hover tooltip when current */
+.skill-node.current::after {
+  content: "START";
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--duo-green);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+  pointer-events: none;
+}
+
+/* ================================================================
+   LESSON VIEW
+   ================================================================ */
+.lesson-view {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.lesson-top {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--duo-gray-light);
+  background: #fff;
+  position: sticky; top: 0; z-index: 10;
+}
+.lesson-close {
+  font-size: 1.6rem;
+  color: var(--duo-gray);
+  padding: 6px;
+  border-radius: 8px;
+}
+.lesson-close:hover { background: var(--duo-gray-lighter); }
+.lesson-progress-outer {
+  flex: 1;
+  background: var(--duo-gray-light);
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lesson-progress-inner {
+  height: 100%;
+  background: var(--duo-green);
+  width: 0%;
+  border-radius: 8px;
+  transition: width 0.4s;
+  position: relative;
+}
+.lesson-progress-inner::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px; right: 3px;
+  height: 4px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 4px;
+}
+.lesson-hearts {
+  color: var(--duo-red);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1rem;
+}
+
+.lesson-body {
+  flex: 1;
+  padding: 24px 20px 20px;
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+}
+.lesson-prompt-label {
+  font-size: 0.9rem;
+  color: var(--duo-gray);
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+.lesson-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.lesson-mascot {
+  flex-shrink: 0;
+  width: 64px; height: 64px;
+  font-size: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lesson-bubble {
+  flex: 1;
+  background: var(--duo-gray-lighter);
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 16px;
+  padding: 14px 18px;
+  position: relative;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.lesson-bubble::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 18px;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 10px solid var(--duo-gray-light);
+}
+.lesson-target-word {
+  font-size: 1.6rem;
+  color: var(--duo-blue);
+  font-weight: 900;
+  text-align: center;
+  margin: 10px 0 20px;
+  background: var(--duo-gray-lighter);
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 16px;
+  padding: 18px;
+}
+.lesson-cloze {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  background: var(--duo-gray-lighter);
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.lesson-cloze .blank {
+  display: inline-block;
+  min-width: 80px;
+  border-bottom: 3px solid var(--duo-blue);
+  color: var(--duo-blue);
+  font-weight: 900;
+  padding: 0 8px;
+}
+
+/* Answer options */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.option-btn {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  color: var(--duo-dark);
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 0.1s;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  line-height: 1.3;
+}
+.option-btn:hover { border-color: var(--duo-blue); }
+.option-btn.selected {
+  border-color: var(--duo-blue);
+  background: #DDF4FF;
+  color: var(--duo-blue-dark);
+}
+.option-btn.correct {
+  border-color: var(--duo-green);
+  background: var(--duo-green-bg);
+  color: var(--duo-green-dark);
+}
+.option-btn.wrong {
+  border-color: var(--duo-red);
+  background: #FFDFE0;
+  color: var(--duo-red-dark);
+}
+.option-btn:disabled { cursor: not-allowed; }
+
+/* Match pairs */
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.match-tile {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+  font-family: inherit;
+  color: var(--duo-dark);
+}
+.match-tile.selected {
+  border-color: var(--duo-blue);
+  background: #DDF4FF;
+  color: var(--duo-blue-dark);
+}
+.match-tile.matched {
+  background: var(--duo-green-bg);
+  border-color: var(--duo-green);
+  color: var(--duo-green-dark);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.match-tile.wrong-flash {
+  background: #FFDFE0;
+  border-color: var(--duo-red);
+  animation: shake 0.35s;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Typed answer */
+.typed-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 1.1rem;
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 14px;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--duo-dark);
+  background: var(--duo-gray-lighter);
+  outline: none;
+}
+.typed-input:focus {
+  border-color: var(--duo-blue);
+  background: #fff;
+}
+
+/* Bottom action bar (Check button, feedback) */
+.lesson-bottom {
+  background: #fff;
+  border-top: 2px solid var(--duo-gray-light);
+  padding: 14px 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+.lesson-bottom.correct { background: var(--duo-green-bg); border-top-color: var(--duo-green); }
+.lesson-bottom.wrong   { background: #FFDFE0; border-top-color: var(--duo-red); }
+.feedback-msg {
+  max-width: 640px; margin: 0 auto 10px;
+  font-weight: 900;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.feedback-msg.correct { color: var(--duo-green-dark); }
+.feedback-msg.wrong { color: var(--duo-red-dark); }
+.feedback-correct-answer {
+  max-width: 640px; margin: 0 auto 12px;
+  font-size: 0.9rem;
+  color: var(--duo-red-dark);
+  font-weight: 700;
+}
+.feedback-correct-answer strong { color: var(--duo-green-dark); }
+
+/* 3D Button (core Duolingo style) */
+.duo-btn {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  background: var(--duo-green);
+  color: #fff;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--duo-green-dark);
+  transition: all 0.08s;
+  font-family: inherit;
+  min-height: 54px;
+}
+.duo-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--duo-green-dark); }
+.duo-btn:disabled {
+  background: var(--duo-gray-light);
+  color: var(--duo-gray);
+  box-shadow: 0 4px 0 #D0D0D0;
+  cursor: not-allowed;
+}
+.duo-btn.secondary {
+  background: var(--duo-blue);
+  box-shadow: 0 4px 0 var(--duo-blue-dark);
+}
+.duo-btn.secondary:active { box-shadow: 0 2px 0 var(--duo-blue-dark); }
+.duo-btn.outline {
+  background: #fff;
+  color: var(--duo-blue);
+  border: 2px solid var(--duo-gray-light);
+  box-shadow: 0 4px 0 var(--duo-gray-light);
+}
+.duo-btn.outline:active { box-shadow: 0 2px 0 var(--duo-gray-light); }
+.duo-btn.danger {
+  background: var(--duo-red);
+  box-shadow: 0 4px 0 var(--duo-red-dark);
+}
+
+/* ================================================================
+   RESULTS VIEW — end-of-lesson celebration
+   ================================================================ */
+.results-view {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--duo-green) 0%, var(--duo-green-light) 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px 20px;
+  text-align: center;
+}
+.results-mascot {
+  font-size: 5rem;
+  margin-bottom: 10px;
+  animation: wiggle 1.2s ease-in-out;
+}
+@keyframes wiggle {
+  0% { transform: scale(0.5) rotate(-20deg); opacity: 0; }
+  50% { transform: scale(1.15) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.results-view h1 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin: 0 0 18px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.results-stars {
+  display: flex; gap: 6px;
+  margin-bottom: 18px;
+}
+.results-star {
+  font-size: 2rem;
+  filter: grayscale(1) brightness(1.5);
+  opacity: 0.5;
+  transition: all 0.4s;
+}
+.results-star.earned {
+  filter: none;
+  opacity: 1;
+  animation: starpop 0.6s ease-out;
+}
+@keyframes starpop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.results-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  max-width: 500px;
+  margin: 0 0 24px;
+  width: 100%;
+}
+.results-stat {
+  background: rgba(255,255,255,0.18);
+  border-radius: 14px;
+  padding: 12px 16px;
+  border: 2px solid rgba(255,255,255,0.25);
+}
+.results-stat-label {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+.results-stat-value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.results-view .duo-btn {
+  background: #fff;
+  color: var(--duo-green-dark);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+
+/* ================================================================
+   OUT OF HEARTS SCREEN
+   ================================================================ */
+.out-of-hearts {
+  padding: 30px 20px;
+  max-width: 440px;
+  margin: 0 auto;
+  text-align: center;
+}
+.out-hearts-icon {
+  font-size: 5rem;
+  margin: 20px 0;
+  animation: heartbreak 0.8s ease-out;
+}
+@keyframes heartbreak {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15) rotate(-10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.out-of-hearts h2 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--duo-red);
+  margin: 8px 0;
+}
+.out-of-hearts p {
+  color: var(--duo-gray);
+  font-weight: 600;
+  font-size: 0.96rem;
+  margin: 0 0 20px;
+}
+.out-hearts-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ================================================================
+   SHOP
+   ================================================================ */
+.shop-view {
+  padding: 20px 16px 80px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.shop-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.shop-header .back { font-size: 1.4rem; color: var(--duo-gray); }
+.shop-header h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+.shop-gems-display {
+  margin-left: auto;
+  background: var(--duo-blue);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 1rem;
+  box-shadow: 0 3px 0 var(--duo-blue-dark);
+}
+.shop-item {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.shop-item-icon {
+  font-size: 2.2rem;
+  width: 60px; height: 60px;
+  background: var(--duo-gray-lighter);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.shop-item-info { flex: 1; min-width: 0; }
+.shop-item-title { font-weight: 900; font-size: 1rem; margin-bottom: 2px; }
+.shop-item-desc { font-size: 0.84rem; color: var(--duo-gray); line-height: 1.4; }
+.shop-buy-btn {
+  background: var(--duo-blue);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.88rem;
+  padding: 8px 14px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--duo-blue-dark);
+  min-width: 72px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  font-family: inherit;
+  letter-spacing: 0.5px;
+}
+.shop-buy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--duo-blue-dark); }
+.shop-buy-btn:disabled {
+  background: var(--duo-gray-light);
+  color: var(--duo-gray);
+  box-shadow: 0 3px 0 #D0D0D0;
+}
+.shop-buy-btn.green {
+  background: var(--duo-green);
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+}
+.shop-buy-btn.green:active { box-shadow: 0 1px 0 var(--duo-green-dark); }
+
+/* ================================================================
+   PROFILE
+   ================================================================ */
+.profile-view {
+  padding: 20px 16px 80px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.profile-card {
+  background: linear-gradient(135deg, var(--duo-green) 0%, var(--duo-green-light) 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--duo-green-dark);
+  margin-bottom: 20px;
+}
+.profile-mascot { font-size: 4rem; display: block; margin-bottom: 8px; }
+.profile-name { font-size: 1.3rem; font-weight: 900; margin-bottom: 2px; }
+.profile-level {
+  background: rgba(0,0,0,0.2);
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.profile-stat {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+.profile-stat-label { font-size: 0.72rem; color: var(--duo-gray); font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+.profile-stat-value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.profile-stat-value.green { color: var(--duo-green); }
+.profile-stat-value.orange { color: var(--duo-orange); }
+.profile-stat-value.blue { color: var(--duo-blue); }
+.profile-stat-value.red { color: var(--duo-red); }
+
+/* XP bar inside profile card */
+.xp-bar-outer {
+  background: rgba(0,0,0,0.2);
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.xp-bar-inner {
+  height: 100%;
+  background: var(--duo-gold);
+  width: 0%;
+  border-radius: 8px;
+  transition: width 0.5s;
+}
+.xp-label {
+  font-size: 0.8rem;
+  margin-top: 6px;
+  font-weight: 700;
+  opacity: 0.95;
+}
+
+/* ================================================================
+   MODAL (generic)
+   ================================================================ */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal.open { display: flex; animation: fadein 0.2s; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.modal-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 22px 22px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.modal-card .emoji { font-size: 3.5rem; }
+.modal-card h2 { margin: 8px 0; font-size: 1.3rem; font-weight: 900; }
+.modal-card p { color: var(--duo-gray); margin: 0 0 16px; font-weight: 600; }
+
+/* ================================================================
+   BOTTOM NAV (Path / Shop / Profile)
+   ================================================================ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 2px solid var(--duo-gray-light);
+  display: flex;
+  z-index: 40;
+}
+.bottom-nav.hidden { display: none; }
+.bnav-btn {
+  flex: 1;
+  padding: 12px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--duo-gray);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-family: inherit;
+  min-height: 58px;
+}
+.bnav-btn .bnav-icon { font-size: 1.4rem; }
+.bnav-btn.active { color: var(--duo-green); }
+
+/* ================================================================
+   FLOATING XP GAIN
+   ================================================================ */
+.xp-pop {
+  position: fixed;
+  pointer-events: none;
+  font-weight: 900;
+  font-size: 1.3rem;
+  color: var(--duo-green);
+  animation: xp-pop 1.1s ease-out forwards;
+  z-index: 200;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.12);
+}
+@keyframes xp-pop {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-60px); }
+}
+
+/* Ensure room for bottom nav */
+.view.active.has-nav { padding-bottom: 80px; }
+
+/* =================================================================
+   DARK MODE — every surface gets an explicit override so there's no
+   accidental "background: var(--duo-dark)" → light issue.
+   ================================================================= */
+body.dark-mode {
+  /* Re-define the base palette */
+  --duo-bg: #131F24;
+  --duo-dark: #F7F7F7;
+  --duo-gray: #8795A1;
+  --duo-gray-light: #37464F;
+  --duo-gray-lighter: #1F2A30;
+  --duo-green-bg: rgba(88, 204, 2, 0.22);
+  --duo-blue-dark: #1282B2;
+  --duo-green-dark: #388700;
+  --duo-red-dark: #C43232;
+  background: #131F24;
+  color: #F7F7F7;
+}
+
+/* Top bar */
+body.dark-mode .topbar {
+  background: #131F24;
+  border-bottom-color: #37464F;
+}
+body.dark-mode .tb-menu-btn { background: #1F2A30; color: #F7F7F7; }
+
+/* Path hero stays green-gradient — works in both modes */
+
+/* UNIT HEADER — this was the big bug (background: var(--duo-dark) flipped light) */
+body.dark-mode .unit-header {
+  background: #1F2A30 !important;
+  color: #F7F7F7 !important;
+  box-shadow: 0 4px 0 #0C1418;
+  border: 1px solid #37464F;
+}
+body.dark-mode .unit-header-icon {
+  background: rgba(255,255,255,0.1);
+  color: #F7F7F7;
+}
+body.dark-mode .unit-header-sub { color: #8795A1; }
+body.dark-mode .unit-header-title { color: #F7F7F7; }
+
+/* Skill path */
+body.dark-mode .skill-node { color: #F7F7F7; }
+body.dark-mode .skill-label { color: #F7F7F7 !important; opacity: 0.9; }
+body.dark-mode .skill-node.locked .skill-label { color: #93A0AA !important; opacity: 0.7; }
+body.dark-mode .skill-node.locked .skill-bubble {
+  background: #2A3740;
+  box-shadow: 0 6px 0 #1C262C;
+  filter: none;
+}
+body.dark-mode .free-mode .skill-node.locked .skill-bubble {
+  background: #CE82FF;
+  box-shadow: 0 6px 0 #9C5BDB;
+}
+
+/* Lesson */
+body.dark-mode .lesson-top { background: #131F24; border-bottom-color: #37464F; }
+body.dark-mode .lesson-close { color: #8795A1; }
+body.dark-mode .lesson-close:hover { background: #1F2A30; }
+body.dark-mode .lesson-progress-outer { background: #37464F; }
+body.dark-mode .lesson-prompt-label { color: #8795A1; }
+body.dark-mode .lesson-bubble,
+body.dark-mode .lesson-target-word,
+body.dark-mode .lesson-cloze {
+  background: #1F2A30;
+  border-color: #37464F;
+  color: #F7F7F7;
+}
+body.dark-mode .lesson-target-word { color: #1CB0F6; }
+body.dark-mode .lesson-bubble::before { border-right-color: #37464F; }
+body.dark-mode .lesson-cloze .blank { color: #1CB0F6; }
+body.dark-mode .option-btn,
+body.dark-mode .match-tile {
+  background: #1F2A30;
+  border-color: #37464F;
+  border-bottom-color: #37464F;
+  color: #F7F7F7;
+}
+body.dark-mode .option-btn:hover,
+body.dark-mode .match-tile:hover { border-color: #1CB0F6; }
+body.dark-mode .option-btn.selected,
+body.dark-mode .match-tile.selected {
+  background: rgba(28, 176, 246, 0.25);
+  color: #90D7FA;
+  border-color: #1CB0F6;
+}
+body.dark-mode .option-btn.correct,
+body.dark-mode .match-tile.matched {
+  background: rgba(88, 204, 2, 0.25);
+  color: #A5E86A;
+  border-color: #58CC02;
+}
+body.dark-mode .option-btn.wrong {
+  background: rgba(255, 75, 75, 0.25);
+  color: #FF9A9A;
+  border-color: #FF4B4B;
+}
+body.dark-mode .typed-input {
+  background: #1F2A30;
+  border-color: #37464F;
+  color: #F7F7F7;
+}
+body.dark-mode .lesson-bottom { background: #131F24; border-top-color: #37464F; }
+body.dark-mode .lesson-bottom.correct { background: rgba(88, 204, 2, 0.14); border-top-color: #58CC02; }
+body.dark-mode .lesson-bottom.wrong { background: rgba(255, 75, 75, 0.14); border-top-color: #FF4B4B; }
+body.dark-mode .feedback-msg.correct { color: #A5E86A; }
+body.dark-mode .feedback-msg.wrong { color: #FF9A9A; }
+body.dark-mode .feedback-correct-answer { color: #FF9A9A; }
+body.dark-mode .feedback-correct-answer strong { color: #A5E86A; }
+
+/* Duo buttons — green/blue/red are readable in both modes; only outline needs help */
+body.dark-mode .duo-btn.outline {
+  background: #1F2A30;
+  color: #F7F7F7;
+  border-color: #37464F;
+  box-shadow: 0 4px 0 #37464F;
+}
+body.dark-mode .duo-btn:disabled {
+  background: #37464F;
+  color: #8795A1;
+  box-shadow: 0 4px 0 #2A3740;
+}
+
+/* Out-of-hearts */
+body.dark-mode .out-of-hearts h2 { color: #FF8585; }
+body.dark-mode .out-of-hearts p { color: #8795A1; }
+
+/* Results view stays green — works in both modes, only button adjust */
+body.dark-mode .results-view { color: #fff; }
+body.dark-mode .results-view .duo-btn {
+  background: #F7F7F7;
+  color: #388700;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+}
+
+/* Shop */
+body.dark-mode .shop-item {
+  background: #1F2A30;
+  border-color: #37464F;
+  border-bottom-color: #37464F;
+}
+body.dark-mode .shop-item-icon { background: #2A3740; }
+body.dark-mode .shop-item-title { color: #F7F7F7; }
+body.dark-mode .shop-item-desc { color: #8795A1; }
+body.dark-mode .shop-header h2 { color: #F7F7F7; }
+body.dark-mode .shop-header .back { color: #8795A1; }
+
+/* Profile — keep hero card green gradient; fix stat cards */
+body.dark-mode .profile-stat {
+  background: #1F2A30;
+  border-color: #37464F;
+  border-bottom-color: #37464F;
+}
+body.dark-mode .profile-stat-label { color: #8795A1; }
+
+/* Bottom nav */
+body.dark-mode .bottom-nav { background: #131F24; border-top-color: #37464F; }
+body.dark-mode .bnav-btn { color: #8795A1; }
+body.dark-mode .bnav-btn.active { color: #58CC02; }
+
+/* Modals */
+body.dark-mode .modal-card {
+  background: #1F2A30;
+  color: #F7F7F7;
+}
+body.dark-mode .modal-card h2 { color: #F7F7F7; }
+body.dark-mode .modal-card p { color: #8795A1; }
+
+/* Mode toggle */
+body.dark-mode .mode-toggle-wrap {
+  background: #1F2A30;
+  border-color: #37464F;
+}
+body.dark-mode .mode-toggle-btn { color: #8795A1; }
+body.dark-mode .mode-toggle-btn:hover:not(.active) { color: #F7F7F7; }
+body.dark-mode .mode-toggle-btn.active { color: #fff; }
+body.dark-mode .mode-toggle-hint { color: #8795A1; }
+body.dark-mode .mode-toggle-hint strong { color: #1CB0F6; }
+
+
+
+/* Full Review call-out card — links out to the full WHI review */
+.full-review-card {
+  max-width: 460px;
+  margin: 16px auto 22px;
+  background: linear-gradient(135deg, #1CB0F6 0%, #1282B2 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 16px 18px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 6px 0 #0C6D98;
+  text-decoration: none;
+  transition: transform 0.12s;
+  border: 2px solid #0C6D98;
+}
+.full-review-card:hover { transform: translateY(-2px); }
+.full-review-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #0C6D98; }
+.full-review-icon {
+  font-size: 2.4rem;
+  background: rgba(255,255,255,0.18);
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.full-review-info { flex: 1; min-width: 0; }
+.full-review-eyebrow {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 900;
+  opacity: 0.85;
+}
+.full-review-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.full-review-sub {
+  font-size: 0.82rem;
+  opacity: 0.92;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+.full-review-arrow {
+  font-size: 1.6rem;
+  font-weight: 900;
+  padding-left: 8px;
+}
+body.dark-mode .full-review-card {
+  box-shadow: 0 6px 0 #093E5A;
+  border-color: #093E5A;
+}
+
+/* Mode toggle — Quest vs Free Practice */
+.mode-toggle-wrap {
+  max-width: 460px;
+  margin: 0 auto 10px;
+  background: var(--duo-gray-lighter);
+  border-radius: 999px;
+  padding: 4px;
+  display: flex;
+  gap: 4px;
+  position: relative;
+  border: 2px solid var(--duo-gray-light);
+}
+.mode-toggle-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--duo-gray);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+}
+.mode-toggle-btn.active {
+  background: var(--duo-green);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+}
+.mode-toggle-btn.active.free {
+  background: var(--duo-blue);
+  box-shadow: 0 3px 0 var(--duo-blue-dark);
+}
+.mode-toggle-btn:hover:not(.active) { color: var(--duo-dark); }
+.mode-toggle-hint {
+  text-align: center;
+  color: var(--duo-gray);
+  font-size: 0.78rem;
+  margin: 0 auto 18px;
+  font-weight: 600;
+  max-width: 460px;
+  padding: 0 14px;
+}
+.mode-toggle-hint strong { color: var(--duo-blue); }
+
+/* Free-Mode styling on the path — locked skills get a purple look */
+.free-mode .skill-node.locked .skill-bubble {
+  background: var(--duo-purple);
+  box-shadow: 0 6px 0 #9C5BDB;
+  filter: none;
+  opacity: 1;
+}
+.free-mode .skill-node.locked { pointer-events: auto; }
+.free-mode .skill-node.locked .skill-label { opacity: 0.85; }
+
+/* Mobile */
+@media (max-width: 480px) {
+  .skill-node:nth-child(odd)  { transform: translateX(-60px); }
+  .skill-node:nth-child(even) { transform: translateX(60px); }
+  .skill-node:nth-child(3n)   { transform: translateX(25px); }
+  .skill-node:nth-child(5n)   { transform: translateX(-25px); }
+  .skill-node:active:nth-child(odd)  { transform: translateX(-60px) translateY(3px); }
+  .skill-node:active:nth-child(even) { transform: translateX(60px) translateY(3px); }
+  .options-grid { grid-template-columns: 1fr; }
+  .match-grid { grid-template-columns: 1fr; }
+  .lesson-prompt { flex-direction: column; align-items: center; text-align: center; }
+  .lesson-bubble::before { display: none; }
+  .tb-stat { font-size: 0.92rem; padding: 3px 6px; gap: 3px; }
+  .tb-stat .emoji { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<script>
+  // Pre-paint theme to avoid flash of wrong theme
+  try {
+    const saved = localStorage.getItem("whi_duo_theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (saved === "dark" || (!saved && prefersDark)) document.body.classList.add("dark-mode");
+  } catch (e) {}
+</script>
+
+<!-- ================================================================
+     TOP BAR (always visible except in lesson)
+     ================================================================ -->
+<div class="topbar" id="topbar">
+  <div class="tb-stat tb-hearts" onclick="showHeartsModal()">
+    <span class="emoji">❤️</span><span id="tbHearts">5</span>
+  </div>
+  <div class="tb-stat tb-gems" onclick="showView('shop')">
+    <span class="emoji">💎</span><span id="tbGems">0</span>
+  </div>
+  <div class="tb-stat tb-streak">
+    <span class="emoji">🔥</span><span id="tbStreak">0</span>
+  </div>
+  <div class="tb-stat tb-xp">
+    <span class="emoji">⚡</span><span id="tbXP">0</span>
+  </div>
+  <button class="tb-menu-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Light / Dark mode" style="margin-left:auto;">🌙</button>
+  <button class="tb-menu-btn" id="soundToggleBtn" onclick="toggleSound()" title="Sound on/off" style="margin-left:0;">🔊</button>
+</div>
+
+<!-- ================================================================
+     PATH VIEW (home)
+     ================================================================ -->
+<section class="view active has-nav" id="pathView">
+  <div class="path-view">
+    <div class="path-hero">
+      <span class="path-hero-mascot">🦉</span>
+      <h1>Augustine's History Quest</h1>
+      <p>Learn World History I vocabulary with <strong>NAME_PLACEHOLDER</strong>. Complete lessons to earn XP, build a streak, and master every era.</p>
+    </div>
+    <div class="mode-toggle-wrap" role="tablist" aria-label="Mode">
+      <button class="mode-toggle-btn active" id="modeQuestBtn" onclick="setFreeMode(false)">🗺️ Quest</button>
+      <button class="mode-toggle-btn free" id="modeFreeBtn" onclick="setFreeMode(true)">🎯 Free Practice</button>
+    </div>
+    <div class="mode-toggle-hint" id="modeHint">Quest Mode — complete each lesson to unlock the next.</div>
+
+    <a class='full-review-card' href='review.html'>
+      <div class="full-review-icon">📚</div>
+      <div class="full-review-info">
+        <div class="full-review-eyebrow">When you're ready</div>
+        <div class="full-review-title">Open the Full WHI Review</div>
+        <div class="full-review-sub">Dossiers, timelines, interactive activities, and a 60-question SOL practice test.</div>
+      </div>
+      <div class="full-review-arrow">→</div>
+    </a>
+
+    <div id="unitsContainer"></div>
+  </div>
+</section>
+
+<!-- ================================================================
+     LESSON VIEW
+     ================================================================ -->
+<section class="view" id="lessonView">
+  <div class="lesson-view">
+    <div class="lesson-top">
+      <button class="lesson-close" onclick="exitLessonConfirm()">✕</button>
+      <div class="lesson-progress-outer"><div class="lesson-progress-inner" id="lessonProgress"></div></div>
+      <div class="lesson-hearts"><span>❤️</span><span id="lessonHearts">5</span></div>
+    </div>
+    <div class="lesson-body" id="lessonBody"></div>
+    <div class="lesson-bottom" id="lessonBottom">
+      <button class="duo-btn" id="lessonBtn" onclick="handleLessonBtn()" disabled>Check</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     RESULTS VIEW
+     ================================================================ -->
+<section class="view" id="resultsView">
+  <div class="results-view" id="resultsContent"></div>
+</section>
+
+<!-- ================================================================
+     OUT OF HEARTS VIEW
+     ================================================================ -->
+<section class="view" id="noHeartsView">
+  <div class="out-of-hearts">
+    <div class="out-hearts-icon">💔</div>
+    <h2>You're out of hearts!</h2>
+    <p id="noHeartsMsg">Hearts regenerate every 15 minutes. Or spend gems to refill instantly.</p>
+    <div class="out-hearts-actions">
+      <button class="duo-btn secondary" onclick="buyHeartRefill()">💎 Refill for 350</button>
+      <button class="duo-btn outline" onclick="showView('pathView')">Back to Path</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SHOP
+     ================================================================ -->
+<section class="view has-nav" id="shopView">
+  <div class="shop-view">
+    <div class="shop-header">
+      <button class="back" onclick="showView('pathView')">←</button>
+      <h2>Shop</h2>
+      <div class="shop-gems-display"><span>💎</span> <span id="shopGems">0</span></div>
+    </div>
+    <div class="shop-item">
+      <div class="shop-item-icon">❤️</div>
+      <div class="shop-item-info">
+        <div class="shop-item-title">Refill Hearts</div>
+        <div class="shop-item-desc">Instantly fill all 5 hearts so you can keep practicing.</div>
+      </div>
+      <button class="shop-buy-btn" id="buyHeartsBtn" onclick="buyHeartRefill()">350 💎</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-item-icon">⚡</div>
+      <div class="shop-item-info">
+        <div class="shop-item-title">2× XP Boost</div>
+        <div class="shop-item-desc">Double the XP you earn on your next lesson.</div>
+      </div>
+      <button class="shop-buy-btn green" id="buyBoostBtn" onclick="buyXpBoost()">200 💎</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-item-icon">🛡️</div>
+      <div class="shop-item-info">
+        <div class="shop-item-title">Streak Freeze</div>
+        <div class="shop-item-desc">Protects your streak for one missed day.</div>
+      </div>
+      <button class="shop-buy-btn green" id="buyFreezeBtn" onclick="buyStreakFreeze()">100 💎</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     PROFILE
+     ================================================================ -->
+<section class="view has-nav" id="profileView">
+  <div class="profile-view">
+    <div class="profile-card">
+      <span class="profile-mascot">🦉</span>
+      <div class="profile-name" id="profileName">Apprentice Historian</div>
+      <div class="profile-level">LEVEL <span id="profileLevel">1</span></div>
+      <div class="xp-bar-outer"><div class="xp-bar-inner" id="profileXpBar"></div></div>
+      <div class="xp-label" id="profileXpLabel">0 / 100 XP</div>
+    </div>
+    <div class="profile-stats-grid">
+      <div class="profile-stat">
+        <div class="profile-stat-label">Total XP</div>
+        <div class="profile-stat-value green" id="statTotalXP">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Day Streak</div>
+        <div class="profile-stat-value orange" id="statStreak">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Words Learned</div>
+        <div class="profile-stat-value blue" id="statWords">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Lessons Done</div>
+        <div class="profile-stat-value" id="statLessons">0</div>
+      </div>
+    </div>
+    <button class="duo-btn outline" onclick="confirmReset()">Reset all progress</button>
+  </div>
+</section>
+
+<!-- ================================================================
+     BOTTOM NAV
+     ================================================================ -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="bnav-btn active" data-target="pathView" onclick="navTo('pathView')">
+    <span class="bnav-icon">🗺️</span><span>Learn</span>
+  </button>
+  <button class="bnav-btn" data-target="shopView" onclick="navTo('shopView')">
+    <span class="bnav-icon">🛒</span><span>Shop</span>
+  </button>
+  <button class="bnav-btn" data-target="profileView" onclick="navTo('profileView')">
+    <span class="bnav-icon">👤</span><span>Profile</span>
+  </button>
+</div>
+
+<!-- Hearts modal -->
+<div class="modal" id="heartsModal">
+  <div class="modal-card">
+    <div class="emoji">❤️</div>
+    <h2 id="heartsModalTitle">5 Hearts</h2>
+    <p id="heartsModalMsg">You have 5 hearts. Lose one per wrong answer. They regenerate over time.</p>
+    <button class="duo-btn" onclick="closeModal()">OK</button>
+  </div>
+</div>
+
+<!-- Name entry modal (first-run) -->
+<div class="modal" id="nameModal">
+  <div class="modal-card">
+    <div class="emoji">🦉</div>
+    <h2>Welcome, Apprentice!</h2>
+    <p>Augustine the History Owl will guide you. What should we call you?</p>
+    <input type="text" id="nameInput" class="typed-input" placeholder="Your name" maxlength="20" style="margin-bottom: 14px;">
+    <button class="duo-btn" onclick="saveName()">Let's Go</button>
+  </div>
+</div>
+
+<!-- Reset confirm modal -->
+<div class="modal" id="resetModal">
+  <div class="modal-card">
+    <div class="emoji">⚠️</div>
+    <h2>Reset everything?</h2>
+    <p>This will clear all your XP, streak, gems, and lesson progress. This can't be undone.</p>
+    <div style="display: flex; gap: 10px;">
+      <button class="duo-btn outline" style="flex: 1;" onclick="closeModal()">Cancel</button>
+      <button class="duo-btn danger" style="flex: 1;" onclick="doReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =======================================================================
+   VOCAB DATA (embedded)
+   ======================================================================= */
+const UNITS = {
+  1: {
+    title: "Human Origins & Early Civilizations",
+    icon: "🗺️",
+    vocab: {
+      "Paleolithic": { es: "Paleolítico", def: "The Old Stone Age — the earliest period of human history when humans hunted and gathered food.", defEs: "La Edad de Piedra Antigua — la época más temprana cuando los humanos cazaban y recolectaban.", example: "During the Paleolithic era, people made simple stone tools." },
+      "Neolithic": { es: "Neolítico", def: "The New Stone Age — the period when people learned to farm and started permanent settlements.", defEs: "La Edad de Piedra Nueva — cuando las personas comenzaron a cultivar y vivir en asentamientos.", example: "The Neolithic Revolution changed humans from hunters to farmers." },
+      "hunter-gatherer": { es: "cazador-recolector", def: "A person who survives by hunting animals and gathering wild plants, rather than by farming.", defEs: "Persona que vive cazando animales y recogiendo plantas silvestres, no de la agricultura.", example: "A hunter-gatherer band of 20 to 50 people moved often to follow food sources." },
+      "nomadic": { es: "nómada", def: "Moving from place to place instead of settling in one location.", defEs: "Que se mueve de un lugar a otro en vez de establecerse.", example: "Nomadic herders drove their animals to new pastures every few weeks." },
+      "domestication": { es: "domesticación", def: "Taming wild plants or animals so humans can raise them for food, work, or clothing.", defEs: "Proceso de controlar plantas o animales silvestres para uso humano.", example: "The domestication of the dog may have happened over 15,000 years ago." },
+      "agricultural revolution": { es: "revolución agrícola", def: "The change, around 10,000 BCE, when humans began farming and raising animals — a turning point that led to cities and civilizations.", defEs: "Cambio (hacia 10,000 a.C.) cuando los humanos empezaron a cultivar — un giro clave que llevó a las ciudades.", example: "The agricultural revolution allowed communities to grow much larger than ever before." },
+      "artifact": { es: "artefacto", def: "An object made by humans — like a tool, pot, or coin — that archaeologists study to learn about the past.", defEs: "Objeto hecho por humanos que los arqueólogos estudian.", example: "A bronze spear point is an artifact that tells us about a culture's technology." },
+      "archaeology": { es: "arqueología", def: "The study of past human life through the objects, buildings, and bones people left behind.", defEs: "Estudio del pasado humano mediante objetos y restos.", example: "Archaeology has changed our view of the Maya many times as new sites are found." },
+      "civilization": { es: "civilización", def: "A complex society with cities, government, specialized jobs, social classes, writing, and organized religion.", defEs: "Sociedad compleja con ciudades, gobierno, clases y escritura.", example: "Mesopotamia is often called the first civilization because it had all of these features." },
+      "Fertile Crescent": { es: "Creciente Fértil", def: "A curved region of rich farmland stretching from the Mediterranean coast through Mesopotamia, where the first cities appeared.", defEs: "Región curva de tierra fértil donde aparecieron las primeras ciudades.", example: "Mesopotamia sits inside the Fertile Crescent between the Tigris and Euphrates rivers." },
+      "Mesopotamia": { es: "Mesopotamia", def: "The ancient region between the Tigris and Euphrates Rivers in modern-day Iraq — birthplace of early civilization.", defEs: "La región antigua entre los ríos Tigris y Éufrates en el actual Irak.", example: "Mesopotamia means 'between rivers' and was home to the world's first cities." },
+      "cuneiform": { es: "cuneiforme", def: "The wedge-shaped writing system invented in Mesopotamia, pressed into clay tablets with a reed.", defEs: "Sistema de escritura en forma de cuña, inventado en Mesopotamia.", example: "Scribes used cuneiform to record grain sales, laws, and royal orders." },
+      "ziggurat": { es: "zigurat", def: "A large stepped temple-tower built in Mesopotamian cities, dedicated to a city's patron god.", defEs: "Templo-torre escalonado de las ciudades mesopotámicas.", example: "The ziggurat rose above the city like a stairway to the gods." },
+      "hieroglyphics": { es: "jeroglíficos", def: "The picture-and-symbol writing system of ancient Egypt, carved into stone and painted on papyrus.", defEs: "Escritura de imágenes y símbolos del antiguo Egipto.", example: "Egyptian priests used hieroglyphics on temple walls and tomb inscriptions." },
+      "pharaoh": { es: "faraón", def: "The king of ancient Egypt, seen as both a ruler and a living god.", defEs: "Rey del antiguo Egipto, visto como gobernante y dios viviente.", example: "The pharaoh Ramses II built huge temples to display his power." },
+      "polytheism": { es: "politeísmo", def: "Belief in many gods.", defEs: "Creencia en muchos dioses.", example: "Ancient Egypt's polytheism included gods for the sun, the Nile, and the afterlife." },
+      "monotheism": { es: "monoteísmo", def: "Belief in only one god.", defEs: "Creencia en un solo dios.", example: "Judaism, Christianity, and Islam are all built on monotheism." },
+      "Judaism": { es: "judaísmo", def: "The religion of the Hebrews and the first major monotheistic faith, based on the Torah and the covenant with God.", defEs: "Religión de los hebreos y primera gran religión monoteísta.", example: "Judaism teaches that there is one God who gave the Ten Commandments to Moses." },
+      "Torah": { es: "Torá", def: "The sacred text of Judaism — the first five books of the Hebrew Bible.", defEs: "Texto sagrado del judaísmo — los primeros cinco libros.", example: "The Torah contains both the history of the Hebrews and the laws given by God." },
+      "diaspora": { es: "diáspora", def: "The scattering of a people away from their homeland — especially the spread of Jews out of ancient Israel.", defEs: "Dispersión de un pueblo fuera de su tierra natal, como los judíos fuera de Israel.", example: "After the Romans destroyed the Temple in 70 CE, the Jewish diaspora spread across the Mediterranean." },
+      "alphabet": { es: "alfabeto", def: "A writing system where each symbol stands for a single sound — invented by the Phoenicians and passed to Greeks, Romans, and us.", defEs: "Sistema de escritura donde cada símbolo representa un sonido.", example: "The Phoenician alphabet had only 22 letters, making writing easier to learn." },
+      "Phoenicia": { es: "Fenicia", def: "An ancient Mediterranean trading civilization along the coast of modern Lebanon, famous for sea trade and the alphabet.", defEs: "Civilización comerciante del Mediterráneo antiguo, famosa por el comercio marítimo.", example: "Phoenician ships sailed all across the Mediterranean carrying goods and ideas." },
+      "Kush": { es: "Kush", def: "An ancient African kingdom south of Egypt (in modern Sudan), which traded with Egypt and even ruled it for about 100 years.", defEs: "Reino africano antiguo al sur de Egipto, que también gobernó Egipto durante un tiempo.", example: "The kings of Kush built pyramids at Meroë, similar to those in Egypt." },
+      "Zoroastrianism": { es: "zoroastrismo", def: "The ancient Persian religion of Zoroaster — teaching a single good god (Ahura Mazda) locked in struggle with evil.", defEs: "Antigua religión persa de Zoroastro — un dios bueno en lucha contra el mal.", example: "Zoroastrianism influenced later ideas about heaven, hell, and a final judgment." },
+      "satrap": { es: "sátrapa", def: "A governor in the Persian Empire who ruled one province (a satrapy) on behalf of the king.", defEs: "Gobernador de provincia en el Imperio Persa.", example: "Each satrap collected taxes and kept order for the Persian king." },
+      "Aryan": { es: "ario", def: "Nomadic people from Central Asia who migrated into India around 1500 BCE, bringing new languages, gods, and the early caste system.", defEs: "Pueblos nómadas que migraron a la India hacia 1500 a.C.", example: "The Aryans' sacred hymns became the Vedas, the oldest texts of Hinduism." },
+      "caste": { es: "casta", def: "A rigid social class you are born into in traditional Hindu society — it determined your job, who you could marry, and your status.", defEs: "Clase social rígida en la que se nace en la sociedad hindú tradicional.", example: "Under the caste system, a Sudra could not become a Brahmin no matter how wealthy they grew." },
+      "Hinduism": { es: "hinduismo", def: "The ancient religion of India — with many gods seen as forms of one universal soul (Brahman), and beliefs in reincarnation, karma, and dharma.", defEs: "Religión antigua de la India con muchos dioses, reencarnación, karma y dharma.", example: "Hinduism teaches that your actions in this life affect what you are born as in the next." },
+      "reincarnation": { es: "reencarnación", def: "The belief that after death the soul is reborn in a new body.", defEs: "Creencia de que el alma renace en otro cuerpo después de morir.", example: "Hindus believe reincarnation continues until the soul achieves release (moksha)." },
+      "karma": { es: "karma", def: "The idea that your good or bad actions shape your future — in this life and the next.", defEs: "Idea de que tus acciones buenas o malas afectan tu futuro.", example: "Living by your duties builds good karma." },
+      "dharma": { es: "dharma", def: "A person's duty — the correct way to live based on caste, age, and stage of life.", defEs: "Deber propio — la forma correcta de vivir según tu casta y edad.", example: "A warrior's dharma is to protect others, even in battle." },
+      "Buddhism": { es: "budismo", def: "A religion founded by Siddhartha Gautama (the Buddha) — teaching that life is suffering caused by desire, and that the Eightfold Path leads to peace (nirvana).", defEs: "Religión fundada por Siddhartha Gautama — enseña que el deseo causa el sufrimiento y el Óctuple Sendero lleva a la paz.", example: "Buddhism rejected the caste system, teaching anyone could reach enlightenment." },
+      "Four Noble Truths": { es: "Cuatro Nobles Verdades", def: "The core Buddhist teachings: life involves suffering; suffering is caused by desire; suffering can end; the Eightfold Path ends it.", defEs: "Enseñanzas centrales del budismo sobre el sufrimiento y cómo terminarlo.", example: "The Four Noble Truths are the starting point of Buddhist teaching." },
+      "Eightfold Path": { es: "Óctuple Sendero", def: "The Buddhist guide to ending suffering — right understanding, thought, speech, action, livelihood, effort, mindfulness, and concentration.", defEs: "Guía budista de ocho pasos para terminar el sufrimiento.", example: "Following the Eightfold Path is how Buddhists try to reach nirvana." },
+      "nirvana": { es: "nirvana", def: "In Buddhism, the state of perfect peace — free from suffering and the cycle of rebirth.", defEs: "Estado budista de paz perfecta, libre del sufrimiento.", example: "The Buddha taught that nirvana is the end of suffering." },
+      "Mandate of Heaven": { es: "Mandato del Cielo", def: "The Chinese belief that heaven gives the right to rule to a just emperor — and takes it away if he rules badly.", defEs: "Creencia china de que el cielo da el derecho de gobernar al emperador justo.", example: "When a dynasty fell, people said it had lost the Mandate of Heaven." },
+      "Great Wall": { es: "Gran Muralla", def: "A huge defensive wall built in northern China, started under the Qin dynasty to keep out nomadic invaders.", defEs: "Muro defensivo enorme en el norte de China, iniciado por la dinastía Qin.", example: "The Great Wall stretched thousands of miles across China's northern frontier." },
+      "Confucianism": { es: "confucianismo", def: "A Chinese ethical system based on the teachings of Confucius — stressing respect, order, and strong family relationships.", defEs: "Sistema ético chino del maestro Confucio — respeto, orden y familia fuerte.", example: "Confucianism shaped Chinese government and schools for over 2,000 years." },
+      "Taoism": { es: "taoísmo", def: "A Chinese philosophy that teaches living in harmony with the Tao — the natural way of the universe.", defEs: "Filosofía china de vivir en armonía con el Tao, el orden natural.", example: "Taoism values simplicity and harmony with nature over ambition." },
+      "filial piety": { es: "piedad filial", def: "The Confucian duty of respect and care for parents and ancestors.", defEs: "Deber confuciano de respetar y cuidar a los padres y antepasados.", example: "Filial piety is one of the strongest values in Confucian thought." },
+      "Sumer": { es: "Sumer", def: "The earliest civilization in Mesopotamia, home to the Sumerians who invented writing and built the first cities.", defEs: "La civilización más antigua de Mesopotamia donde se inventó la escritura.", example: "Sumer created cuneiform, one of the first writing systems in the world." },
+      "Babylon": { es: "Babilonia", def: "An ancient city and empire in Mesopotamia, especially powerful under King Hammurabi.", defEs: "Una ciudad antigua y imperio en Mesopotamia, poderosa bajo el Rey Hammurabi.", example: "Babylon became the center of power in Mesopotamia around 1800 BCE." },
+      "Hammurabi": { es: "Hammurabi", def: "King of Babylon who created the Code of Hammurabi, one of the oldest written law codes.", defEs: "Rey de Babilonia que creó el Código de Hammurabi, uno de los primeros códigos legales escritos.", example: "Hammurabi's code established the principle 'an eye for an eye.'" },
+      "Code of Hammurabi": { es: "Código de Hammurabi", def: "A written set of 282 laws created in ancient Babylon that set punishments for crimes.", defEs: "Un conjunto escrito de 282 leyes que establecía castigos para los crímenes.", example: "The Code of Hammurabi is one of the oldest complete legal codes we know." },
+      "Cuneiform": { es: "Escritura cuneiforme", def: "The wedge-shaped writing system invented in Mesopotamia, carved into clay tablets.", defEs: "El sistema de escritura en forma de cuña inventado en Mesopotamia.", example: "Cuneiform was used to record laws, stories, and business transactions." },
+      "Dynasty": { es: "Dinastía", def: "A series of rulers from the same family or group who rule one after another.", defEs: "Una serie de gobernantes de la misma familia que gobiernan uno después del otro.", example: "The Han Dynasty ruled China for 400 years." },
+      "Shang Dynasty": { es: "Dinastía Shang", def: "The first verified Chinese dynasty, famous for bronze-working and oracle bones.", defEs: "La primera dinastía china verificada, famosa por trabajar el bronce.", example: "The Shang Dynasty ruled from about 1600 to 1046 BCE." },
+      "Zhou Dynasty": { es: "Dinastía Zhou", def: "A Chinese dynasty that followed the Shang, introducing the Mandate of Heaven concept.", defEs: "Una dinastía china que siguió a la Shang e introdujo el concepto del Mandato del Cielo.", example: "The Zhou Dynasty lasted longer than any other Chinese dynasty." },
+      "Vedas": { es: "Vedas", def: "The oldest sacred texts of Hinduism, written in Sanskrit, containing hymns and spiritual teachings.", defEs: "Los textos sagrados más antiguos del hinduismo que contienen himnos y enseñanzas espirituales.", example: "The Vedas were passed down orally for centuries before being written down." },
+      "Upanishads": { es: "Upanishads", def: "Ancient Hindu philosophical texts that explore the nature of Brahman and the human soul.", defEs: "Textos filosóficos hindúes antiguos que exploran la naturaleza del Brahman y el alma humana.", example: "The Upanishads teach that the individual self (atman) is one with Brahman." },
+      "Brahman": { es: "Brahman", def: "In Hinduism, the ultimate reality or universal spirit that underlies all existence.", defEs: "En el hinduismo, la realidad última o espíritu universal que subyace toda existencia.", example: "Hindus believe Brahman is eternal, infinite, and beyond human understanding." },
+      "Moksha": { es: "Moksha", def: "In Hinduism and Buddhism, liberation from the cycle of rebirth and suffering.", defEs: "En el hinduismo y budismo, la liberación del ciclo de renacimientos.", example: "Hindus see moksha as the ultimate goal of spiritual life." },
+      "Siddhartha": { es: "Siddharta", def: "The birth name of Buddha, who founded Buddhism and taught the Four Noble Truths.", defEs: "El nombre de nacimiento de Buda, quien fundó el budismo.", example: "Siddhartha left his palace to search for the meaning of suffering." },
+      "Covenant": { es: "Pacto", def: "A solemn agreement or contract, especially the agreements made between God and the Hebrew people.", defEs: "Un acuerdo solemne entre Dios y el pueblo hebreo.", example: "God's covenant with Abraham promised him many descendants." },
+      "Abraham": { es: "Abraham", def: "A patriarch and founder figure of Judaism, Christianity, and Islam — believed to have made a covenant with God.", defEs: "Un patriarca y figura fundadora del judaísmo, cristianismo e islam.", example: "Jews, Christians, and Muslims all trace their heritage back to Abraham." }
+    }
+  },
+  2: {
+    title: "Classical Civilizations",
+    icon: "🏛️",
+    vocab: {
+      "polis": { es: "polis", def: "A Greek city-state — an independent city and surrounding area with its own government, laws, and army.", defEs: "Ciudad-estado griega — ciudad independiente con su propio gobierno y ejército.", example: "Athens and Sparta were the most powerful Greek city-states." },
+      "citizen": { es: "ciudadano", def: "A person who has the right to participate in government and vote — in ancient Greece, usually free adult males.", defEs: "Persona con derecho a participar en el gobierno y votar.", example: "Athenian citizens met in the Assembly to debate laws." },
+      "democracy": { es: "democracia", def: "A government run by the people — either directly (everyone votes) or indirectly (through elected representatives).", defEs: "Gobierno del pueblo — la gente vota sobre las decisiones.", example: "Athens created the first direct democracy around 500 BCE." },
+      "oligarchy": { es: "oligarquía", def: "A government run by a small group of people — usually the wealthy or the most powerful.", defEs: "Gobierno de un grupo pequeño, generalmente los ricos.", example: "Sparta was an oligarchy ruled by two kings and a council of elders." },
+      "direct democracy": { es: "democracia directa", def: "A system where citizens vote on laws and policies themselves, rather than electing representatives.", defEs: "Sistema donde los ciudadanos votan directamente sobre las leyes.", example: "Athenian direct democracy allowed citizens to debate and vote on the Agora (main square)." },
+      "tyrant": { es: "tirano", def: "In ancient Greece, a leader who takes power by force without legal authority — not always cruel, but illegitimate.", defEs: "Líder que toma el poder por la fuerza sin autoridad legal.", example: "Early Greek tyrants sometimes used power to help the poor against the rich." },
+      "Acropolis": { es: "Acrópolis", def: "The fortified hilltop center of Athens, where the Parthenon and other temples stood.", defEs: "Centro fortificado de Atenas, donde estaban el Partenón y otros templos.", example: "The Acropolis was the religious and political heart of Athens." },
+      "Parthenon": { es: "Partenón", def: "The grand temple to Athena built on the Acropolis of Athens around 440 BCE during the Golden Age of Pericles.", defEs: "Templo magnífico a Atenea construido en la Acrópolis hacia 440 a.C.", example: "The Parthenon is one of the greatest examples of ancient Greek architecture." },
+      "Athens": { es: "Atenas", def: "The most famous Greek city-state, known for democracy, philosophy, drama, and the Parthenon.", defEs: "La ciudad-estado más famosa de Grecia, conocida por democracia y filosofía.", example: "Athens was the center of Greek culture and the birthplace of democracy." },
+      "Sparta": { es: "Esparta", def: "A Greek city-state famous for its powerful military, strict laws, and warriors trained from childhood.", defEs: "Ciudad-estado griega famosa por su ejército y educación militar severa.", example: "Spartan soldiers were feared across Greece for their discipline and courage." },
+      "geography": { es: "geografía", def: "The study of land, water, climate, and how people and places are arranged on Earth.", defEs: "Estudio de la tierra, agua, clima y cómo están organizadas las personas.", example: "Greece's mountainous geography created separate city-states with their own governments." },
+      "mythology": { es: "mitología", def: "A collection of stories about gods, goddesses, and heroes that a culture tells to explain the world.", defEs: "Augustineas sobre dioses y héroes que una cultura cuenta para explicar el mundo.", example: "Greek mythology includes stories of Zeus, Athena, Heracles, and many other gods." },
+      "Pericles": { es: "Pericles", def: "The great Athenian leader (495-429 BCE) who led Athens during its Golden Age, a time of democracy, art, and culture.", defEs: "Líder ateniense que dirigió Atenas durante su Era Dorada de democracia y arte.", example: "Pericles' government funded the Parthenon and encouraged freedom of speech." },
+      "Golden Age": { es: "Era Dorada", def: "A period of great cultural, artistic, and political success for a civilization or country.", defEs: "Período de gran éxito cultural, artístico y político.", example: "The Golden Age of Pericles saw Athens reach its peak in democracy, drama, and philosophy." },
+      "Persian Wars": { es: "Guerras Persas", def: "A series of wars (490-479 BCE) between Greek city-states and the powerful Persian Empire.", defEs: "Series de guerras entre ciudades griegas y el Imperio Persa.", example: "The Greeks defeated the Persians at Marathon, Thermopylae, and Salamis." },
+      "Peloponnesian War": { es: "Guerra del Peloponeso", def: "A long war (431-404 BCE) between Athens and Sparta that weakened both and ended Athens' Golden Age.", defEs: "Guerra larga entre Atenas y Esparta que debilitó ambas ciudades.", example: "The Peloponnesian War proved that even a great city like Athens could lose to a military power." },
+      "philosophy": { es: "filosofía", def: "The love of wisdom — the study of truth, meaning, knowledge, and how to live well.", defEs: "Amor a la sabiduría — estudio de la verdad, significado y cómo vivir bien.", example: "Greek philosophy asked big questions about justice, beauty, and how we know things." },
+      "Socrates": { es: "Sócrates", def: "An ancient Greek philosopher (470-399 BCE) who believed wisdom comes from questioning everything and examining your beliefs.", defEs: "Filósofo griego antiguo que creía en el cuestionamiento constante.", example: "Socrates was executed for supposedly corrupting young people with his ideas." },
+      "Plato": { es: "Platón", def: "An ancient Greek philosopher (428-348 BCE) and student of Socrates who wrote about justice, the state, and ideas.", defEs: "Filósofo griego antiguo, estudiante de Sócrates, que escribió sobre la justicia.", example: "Plato's 'Republic' is one of the most influential books ever written." },
+      "Aristotle": { es: "Aristóteles", def: "An ancient Greek philosopher (384-322 BCE) who studied logic, science, ethics, and politics.", defEs: "Filósofo griego antiguo que estudió lógica, ciencia, ética y política.", example: "Aristotle's ideas about logic and science influenced Western thought for 2,000 years." },
+      "Alexander the Great": { es: "Alejandro Magno", def: "Macedonian king (356-323 BCE) who conquered the Persian Empire and much of the known world, spreading Greek culture.", defEs: "Rey macedonio que conquistó el Imperio Persa y difundió la cultura griega.", example: "Alexander died at 32 in Babylon after building an empire from Greece to India." },
+      "Hellenistic": { es: "Helenístico", def: "Relating to the culture that blended Greek and Eastern ideas after Alexander the Great's conquests.", defEs: "Relativo a la cultura que mezclaba ideas griegas y orientales después de Alejandro Magno.", example: "The Hellenistic period spread Greek philosophy and science across Asia." },
+      "republic": { es: "república", def: "A government where power rests with citizens and their elected representatives — not with a king or emperor.", defEs: "Gobierno donde el poder descansa en ciudadanos y sus representantes.", example: "The Roman Republic was governed by elected officials and a Senate." },
+      "patrician": { es: "patricio", def: "A member of the wealthy landowner class in ancient Rome — originally the only people who could hold government office.", defEs: "Miembro de la clase de terratenientes ricos de Roma antigua.", example: "Patricians controlled the Senate and most government positions." },
+      "plebeian": { es: "plebeyo", def: "A common citizen of ancient Rome — farmers, workers, or poorer people without patrician status.", defEs: "Ciudadano común de Roma antigua, sin estatus patricio.", example: "Plebeians fought for the right to vote and hold office." },
+      "Senate": { es: "Senado", def: "The governing body of the Roman Republic, made up of wealthy landowners (patricians) who made laws.", defEs: "El cuerpo gobernante de la República Romana compuesto por propietarios ricos.", example: "The Roman Senate had about 300 members who debated and voted on laws." },
+      "consul": { es: "cónsul", def: "One of two chief officials elected to run the Roman Republic and lead its armies.", defEs: "Uno de dos funcionarios principales de la República Romana.", example: "Consuls served for one year and had power over the army and law." },
+      "legion": { es: "legión", def: "A large military unit of the Roman army, usually about 5,000 soldiers with strict discipline and organization.", defEs: "Unidad militar grande del ejército romano, unos 5,000 soldados.", example: "Roman legions were the most powerful military units in the ancient world." },
+      "gladiator": { es: "gladiador", def: "A trained fighter in ancient Rome who fought other gladiators or wild animals in arenas for entertainment.", defEs: "Luchador entrenado que peleaba en arenas para entretenimiento.", example: "Gladiators were often slaves or condemned criminals forced to fight." },
+      "Colosseum": { es: "Coliseo", def: "A huge arena in Rome where gladiators fought and crowds watched — built under the Flavian emperors.", defEs: "Arena enorme en Roma donde peleaban los gladiadores.", example: "The Colosseum could hold over 50,000 spectators for gladiator fights." },
+      "aqueduct": { es: "acueducto", def: "A structure built by Romans to carry water from distant sources into cities through gravity-fed channels.", defEs: "Estructura que los romanos construyeron para llevar agua a las ciudades.", example: "Roman aqueducts brought clean water to every major city in the empire." },
+      "Pax Romana": { es: "Paz Romana", def: "A period of relative peace and stability throughout the Roman Empire lasting about 200 years (27 BCE-180 CE).", defEs: "Período de paz y estabilidad en todo el Imperio Romano.", example: "During the Pax Romana, trade flourished and the empire grew wealthy." },
+      "Julius Caesar": { es: "Julio César", def: "A military general (100-44 BCE) who conquered Gaul (France), became dictator, and was assassinated on the Ides of March.", defEs: "General militar que conquistó la Galia y se convirtió en dictador.", example: "Julius Caesar crossed the Rubicon River and took over Rome." },
+      "Augustus": { es: "Augusto", def: "The first emperor of Rome (63 BCE-14 CE), who brought peace after the civil wars and established the Roman Empire.", defEs: "Primer emperador de Roma que estableció el Imperio Romano.", example: "Augustus ruled for over 40 years and created the Pax Romana." },
+      "Christianity": { es: "cristianismo", def: "A religion founded on the life and teachings of Jesus Christ, based on love, forgiveness, and resurrection.", defEs: "Religión fundada en la vida y enseñanzas de Jesús Cristo.", example: "Christianity began as a small Jewish sect but grew to be the dominant religion in the Roman Empire." },
+      "Jesus": { es: "Jesús", def: "The founder of Christianity, believed by Christians to be the son of God and the promised Messiah.", defEs: "El fundador del cristianismo, creído por los cristianos como el hijo de Dios.", example: "Jesus taught about forgiveness, love, and the kingdom of God." },
+      "Messiah": { es: "Mesías", def: "In Judaism and Christianity, the promised savior sent by God to bring salvation to humanity.", defEs: "En judaísmo y cristianismo, el salvador prometido enviado por Dios.", example: "Christians believe Jesus was the Messiah, while Jews still await the Messiah." },
+      "apostle": { es: "apóstol", def: "One of the 12 closest followers of Jesus who spread his teachings after his death.", defEs: "Uno de los 12 seguidores más cercanos de Jesús que difundieron sus enseñanzas.", example: "The apostles were Peter, James, John, Matthew, and others who founded the early Church." },
+      "Paul": { es: "Pablo", def: "An early Christian leader who wrote letters to churches and spread Christianity throughout the Roman Empire.", defEs: "Un líder cristiano temprano que escribió cartas a las iglesias.", example: "Paul's letters became part of the New Testament and shaped Christian theology." },
+      "Bible": { es: "Biblia", def: "The holy book of Christianity, containing the Old Testament and New Testament.", defEs: "El libro sagrado del cristianismo que contiene el Antiguo y Nuevo Testamento.", example: "The Bible was the most printed book in the Western world by the 1500s." },
+      "pope": { es: "Papa", def: "The head of the Roman Catholic Church and bishop of Rome — considered the successor of the apostle Peter.", defEs: "Jefe de la Iglesia Católica Romana, obispo de Roma.", example: "The pope lives in Vatican City and is the spiritual leader of over a billion Catholics." },
+      "Constantine": { es: "Constantino", def: "Roman emperor (306-337 CE) who legalized Christianity and moved the capital to Constantinople (modern-day Istanbul).", defEs: "Emperador romano que legalizó el cristianismo.", example: "Constantine's support transformed Christianity from an illegal religion to the favored faith of Rome." },
+      "Edict of Milan": { es: "Edicto de Milán", def: "An order issued by Constantine in 313 CE that legalized Christianity in the Roman Empire.", defEs: "Una orden emitida por Constantino en 313 d.C. que legalizó el cristianismo.", example: "The Edict of Milan allowed Christians to worship openly and build churches." },
+      "fall of Rome": { es: "caída de Roma", def: "The collapse of the Western Roman Empire in 476 CE, leading to the Middle Ages in Europe.", defEs: "Colapso del Imperio Romano Occidental en 476 d.C.", example: "The fall of Rome resulted from military weakness, inflation, barbarian invasions, and internal conflict." },
+      "Germanic tribes": { es: "tribus germánicas", def: "Groups of people from northern Europe (Germans, Goths, Vandals, Franks) who invaded and settled in the Roman Empire.", defEs: "Pueblos de Europa del norte que invadieron el Imperio Romano.", example: "Germanic tribes like the Visigoths and Vandals eventually conquered parts of the Western Roman Empire." },
+      "Roman law": { es: "ley romana", def: "The legal system of Rome, based on reason and justice, which influenced all modern Western legal systems.", defEs: "Sistema legal de Roma basado en razón y justicia.", example: "Roman law established the principle that all citizens should be treated equally before the law." },
+      "Latin": { es: "latín", def: "The language of the Romans, from which many modern European languages evolved (Spanish, French, Italian, Portuguese, Romanian).", defEs: "Idioma de los romanos, del que evolucionaron muchas lenguas modernas.", example: "Latin was the official language of the Roman Empire and later the Catholic Church." },
+      "empire": { es: "imperio", def: "A large political unit made up of many territories and peoples under a single ruler (an emperor).", defEs: "Unidad política grande de muchos territorios bajo un solo gobernante.", example: "The Roman Empire at its peak stretched from Spain to Mesopotamia." },
+      "polytheism": { es: "politeísmo", def: "Belief in many gods.", defEs: "Creencia en muchos dioses.", example: "Greek polytheism included Zeus, Athena, Apollo, and many others." },
+      "Punic Wars": { es: "Guerras Púnicas", def: "Three wars (264–146 BCE) between Rome and Carthage for control of the Mediterranean. Rome won all three.", defEs: "Tres guerras entre Roma y Cartago por el control del Mediterráneo. Roma ganó las tres.", example: "Hannibal crossed the Alps with elephants during the Second Punic War." },
+      "Citizenship": { es: "Ciudadanía", def: "The status of being a member of a city-state or nation with certain rights and responsibilities.", defEs: "La condición de ser miembro de una ciudad-estado con derechos y responsabilidades.", example: "In ancient Athens, citizenship was limited to free adult males." },
+      "Assembly": { es: "Asamblea", def: "A gathering of citizens in ancient Athens to vote on laws and decisions.", defEs: "Una reunión de ciudadanos en Atenas antigua para votar sobre leyes.", example: "The Athenian Assembly met regularly to decide on important issues." },
+      "Ostracism": { es: "Ostracismo", def: "A process in ancient Athens where citizens voted to exile a leader for ten years if they felt he threatened the city.", defEs: "Un proceso en Atenas donde los ciudadanos votaban para exiliar a un líder por diez años.", example: "Ostracism allowed Athenians to remove powerful leaders without violence." },
+      "Helot": { es: "Ilota", def: "A slave or serf in ancient Sparta who was treated very poorly and had no rights.", defEs: "Un esclavo en Esparta antigua que no tenía derechos.", example: "Helots worked the land for Spartan citizens but could be killed at any time." },
+      "Consul": { es: "Cónsul", def: "One of the two chief officials who led the Roman Republic, elected each year.", defEs: "Uno de los dos funcionarios principales de la República Romana, elegidos cada año.", example: "The consuls commanded the army and presided over the Senate." },
+      "Tribune": { es: "Tribuno", def: "A Roman official elected to represent the interests of common people (plebeians) in the Senate.", defEs: "Un funcionario romano elegido para representar los intereses del pueblo común.", example: "Tribunes could veto Senate decisions that hurt the common people." },
+      "Legion": { es: "Legión", def: "The basic unit of the Roman Army, consisting of about 5,000 trained soldiers.", defEs: "La unidad básica del Ejército Romano de aproximadamente 5,000 soldados.", example: "Roman legions were professional soldiers who served for 25 years." },
+      "Twelve Tables": { es: "Las Doce Tablas", def: "The earliest written laws of Rome, created around 450 BCE, establishing basic legal rights.", defEs: "Las leyes más antiguas escritas de Roma que establecían derechos legales básicos.", example: "The Twelve Tables protected property rights and established punishment for crimes." },
+      "Caesar": { es: "César", def: "A title for Roman emperors, originally the family name of Julius Caesar who conquered Gaul and ruled Rome.", defEs: "Un título para emperadores romanos, originalmente el nombre de Julio César.", example: "Julius Caesar's military victories and popularity made him extremely powerful." },
+      "Gospel": { es: "Evangelio", def: "An account of the life and teachings of Jesus Christ, written by his followers Matthew, Mark, Luke, and John.", defEs: "Un relato de la vida y enseñanzas de Jesucristo escrito por sus seguidores.", example: "The four Gospels are the main sources for understanding Jesus' message." },
+      "Apostle": { es: "Apóstol", def: "One of the twelve followers of Jesus chosen to spread his message and establish the Church.", defEs: "Uno de los doce seguidores de Jesús elegidos para difundir su mensaje.", example: "The Apostles traveled throughout the Roman Empire preaching Christianity." },
+      "Pope": { es: "Papa", def: "The head of the Roman Catholic Church, based in Rome, considered the successor to Saint Peter.", defEs: "El líder de la Iglesia Católica Romana, considerado sucesor de San Pedro.", example: "The Pope is the spiritual leader of over a billion Catholics worldwide." }
+    }
+  },
+  3: {
+    title: "Postclassical Civilizations",
+    icon: "⛪",
+    vocab: {
+      "Constantinople": { es: "Constantinopla", def: "Capital of the Byzantine Empire (formerly the Greek city Byzantium), built by Constantine and controlling trade between Europe and Asia.", defEs: "Capital del Imperio Bizantino, construida por Constantino.", example: "Constantinople's location on the Bosphorus Strait made it a center for trade and culture for over 1,000 years." },
+      "Justinian": { es: "Justiniano", def: "Byzantine Emperor (527-565) who conquered territory, built the Hagia Sophia, and created Justinian's Code — a simplified version of Roman law.", defEs: "Emperador Bizantino que conquistó territorio y codificó la ley romana.", example: "Justinian's Code organized Roman law into clear rules that influenced legal systems worldwide." },
+      "Justinian's Code": { es: "Código de Justiniano", def: "A complete collection of Roman laws compiled under Emperor Justinian, which became the basis for many European legal systems.", defEs: "Una colección completa de leyes romanas compiladas bajo el Emperador Justiniano.", example: "Justinian's Code organized thousands of years of Roman law into a clear system." },
+      "Hagia Sophia": { es: "Santa Sofía", def: "A massive domed church built in Constantinople by Emperor Justinian in the 500s CE, one of the greatest buildings of the Byzantine Empire.", defEs: "Una iglesia con cúpula masiva construida en Constantinopla por el Emperador Justiniano.", example: "Hagia Sophia's enormous dome made it an architectural marvel of the ancient world." },
+      "mosaic": { es: "mosaico", def: "An art form made by arranging small colored tiles or stones to create an image or pattern — common in Byzantine churches.", defEs: "Obra de arte hecha con azulejos o piedras de colores pequeñas.", example: "Byzantine mosaics often showed religious figures with gold backgrounds." },
+      "Orthodox": { es: "Ortodoxa", def: "Relating to the Eastern Orthodox Christian Church, which broke away from the Roman Catholic Church during the Great Schism of 1054.", defEs: "Relativo a la Iglesia Cristiana Ortodoxa Oriental.", example: "The Orthodox Church follows traditions from early Christianity and the Byzantine Empire." },
+      "Roman Catholic": { es: "Católica Romana", def: "The Western Christian Church based in Rome, led by the Pope — it split from the Eastern Orthodox Church in 1054.", defEs: "Iglesia Cristiana Occidental con sede en Roma.", example: "The Roman Catholic Church spread Christianity across western Europe during the Middle Ages." },
+      "schism": { es: "cisma", def: "A permanent split or division — especially the 1054 split between Eastern Orthodox and Roman Catholic Christianity.", defEs: "División permanente, especialmente la división religiosa de 1054.", example: "The Great Schism of 1054 divided Christianity into eastern and western branches." },
+      "Cyrillic": { es: "Cirílico", def: "An alphabet developed by Cyril and Methodius for writing Slavic languages — still used in Russian, Bulgarian, and other languages.", defEs: "Alfabeto para lenguajes eslavos desarrollado por Cirilo y Metodio.", example: "The Cyrillic alphabet was adapted from Greek letters to fit Slavic sounds." },
+      "Kievan Rus": { es: "Rusia de Kiev", def: "An early East Slavic state centered on Kiev (modern-day Kyiv, Ukraine), influenced by Byzantine Christianity and culture.", defEs: "Estado eslavo temprano en Kiev, influenciado por la cultura bizantina.", example: "Kievan Rus adopted Christianity from the Byzantine Empire and became the ancestor of modern Russia." },
+      "Islam": { es: "Islam", def: "A major world religion founded by Muhammad in the 7th century, based on belief in one God (Allah) and the teachings of the Qur'an.", defEs: "Religión mundial fundada por Muhammad en el siglo VII.", example: "Islam is the second-largest religion in the world, with over 1.8 billion followers." },
+      "Muslim": { es: "musulmán/musulmana", def: "A person who follows the religion of Islam.", defEs: "Persona que sigue la religión del Islam.", example: "Muslims pray five times a day, fast during Ramadan, and give to the poor as pillars of their faith." },
+      "Muhammad": { es: "Mahoma", def: "The founder of Islam (c. 570-632), believed by Muslims to be the final prophet of God.", defEs: "Fundador del Islam, considerado el profeta final de Dios.", example: "Muhammad was born in Mecca and received revelations that form the Qur'an." },
+      "Qur'an": { es: "Corán", def: "The holy book of Islam, believed by Muslims to contain God's (Allah's) revelations to the Prophet Muhammad.", defEs: "El libro sagrado del islam que contiene las revelaciones de Dios al Profeta Muhammad.", example: "Muslims memorize and recite passages from the Qur'an every day." },
+      "Mecca": { es: "La Meca", def: "The holiest city in Islam, birthplace of Muhammad and the destination of the Hajj pilgrimage.", defEs: "La ciudad más sagrada del islam, lugar de nacimiento de Muhammad.", example: "All Muslims pray five times a day facing toward Mecca." },
+      "Medina": { es: "Medina", def: "The second holiest city in Islam, where Muhammad fled to escape persecution and established the first Islamic community.", defEs: "La segunda ciudad más sagrada del islam donde Muhammad estableció la primera comunidad islámica.", example: "Muhammad spent the last ten years of his life in Medina building the Islamic state." },
+      "hijra": { es: "hégira", def: "Muhammad's flight from Mecca to Medina in 622 CE — a major turning point in Islam and the start of the Islamic calendar.", defEs: "Huida de Mahoma de La Meca a Medina en 622 d.C.", example: "The hijra marks the beginning of the Islamic era and is celebrated by Muslims as a sacred event." },
+      "Five Pillars": { es: "Cinco Pilares", def: "The five core duties of Islam: believe in God (Allah) and Muhammad, pray five times daily, fast during Ramadan, give to the poor, and make the Hajj pilgrimage.", defEs: "Cinco deberes centrales del Islam.", example: "Following the Five Pillars is essential to Muslim faith and practice." },
+      "caliph": { es: "califa", def: "A leader of the Islamic community and empire after Muhammad — considered a successor to the Prophet.", defEs: "Líder de la comunidad islámica después de Mahoma.", example: "The first caliph, Abu Bakr, was chosen by the community to lead Islam after Muhammad's death." },
+      "Sunni": { es: "Sunní", def: "The largest branch of Islam, whose followers accept the first four caliphs as Muhammad's successors and follow the Sunnah.", defEs: "La rama más grande del islam que acepta los cuatro primeros califas como sucesores de Muhammad.", example: "About 85% of Muslims worldwide are Sunni." },
+      "Shi'a": { es: "Chiíta", def: "The second-largest branch of Islam whose followers believe that the Imams (Muhammad's descendants) are the true leaders of Muslims.", defEs: "La segunda rama más grande del islam que cree que los Imanes son los verdaderos líderes.", example: "Shi'a Muslims believe their leaders have special spiritual authority." },
+      "Battle of Tours": { es: "Batalla de Tours", def: "A 732 CE battle in southern France where Charles Martel and Frankish forces stopped the advancing Islamic army, preventing a Muslim conquest of western Europe.", defEs: "Batalla en 732 d.C. donde los francos detuvieron el avance musulmán.", example: "The Battle of Tours is sometimes called the turning point that saved Christian Europe from Muslim rule." },
+      "Islamic Golden Age": { es: "Edad de Oro Islámica", def: "A period of rapid advancement in Islamic culture, science, mathematics, medicine, and philosophy from about the 8th to 14th centuries.", defEs: "Período de avance rápido en la cultura islámica, ciencia y filosofía.", example: "During the Islamic Golden Age, scholars translated Greek texts and made breakthroughs in algebra and medicine." },
+      "al-Khwarizmi": { es: "al-Jwarizmi", def: "A Persian mathematician of the 9th century whose name gave us the word 'algorithm' — he wrote a book on solving equations (algebra).", defEs: "Matemático persa del siglo IX, creador del álgebra.", example: "Al-Khwarizmi's work on equations became the foundation of algebra used worldwide." },
+      "algebra": { es: "álgebra", def: "A branch of mathematics using symbols and equations to solve problems — developed by Islamic mathematicians like al-Khwarizmi.", defEs: "Rama de las matemáticas usando símbolos y ecuaciones.", example: "Algebra is essential in modern mathematics, engineering, and science." },
+      "astrolabe": { es: "astrolabio", def: "An instrument used to observe and measure the positions of stars and planets — invented/improved by Islamic scientists.", defEs: "Instrumento para observar las posiciones de las estrellas.", example: "Muslim astronomers used the astrolabe for navigation and calculating prayer times." },
+      "Charlemagne": { es: "Carlomagno", def: "King of the Franks (747-814) who united much of Western Europe and was crowned Holy Roman Emperor, spreading Christianity.", defEs: "Rey de los Francos que unificó gran parte de Europa Occidental.", example: "Charlemagne created a vast empire and supported education and the Church." },
+      "Franks": { es: "Francos", def: "A Germanic tribe that conquered much of western Europe after Rome fell and eventually ruled the largest kingdom of the early Middle Ages.", defEs: "Tribu germánica que conquistó Europa occidental.", example: "The Frankish kingdom, under Charlemagne, became the most powerful state in medieval Europe." },
+      "Holy Roman Empire": { es: "Sacro Imperio Romano Germánico", def: "A large European empire in Central and Western Europe that claimed to continue the tradition of the Roman Empire, lasting from about 800 to 1806 CE.", defEs: "Un vasto imperio europeo que continuó la tradición del Imperio Romano.", example: "The Holy Roman Empire was made up of hundreds of independent kingdoms and city-states." },
+      "missionary": { es: "misionero", def: "A person sent by a religious group to spread their faith to new areas and peoples.", defEs: "Persona enviada para difundir una fe religiosa.", example: "Christian missionaries traveled across Europe in the Middle Ages, converting pagan peoples." },
+      "monastery": { es: "monasterio", def: "A community of monks living together under religious rules, often centers of learning and copying books in medieval Europe.", defEs: "Comunidad de monjes que viven juntos bajo reglas religiosas.", example: "Monasteries preserved ancient texts and kept learning alive during the Middle Ages." },
+      "Benedictine": { es: "benedictino", def: "Following the rules of Saint Benedict — a monastic order that emphasized work, prayer, and study, common throughout medieval Europe.", defEs: "Orden monástica que seguía las reglas de San Benito.", example: "Benedictine monasteries were centers of learning and preserved many ancient books." },
+      "pope": { es: "Papa", def: "The head of the Roman Catholic Church, based in Rome — claimed to be the successor of Saint Peter.", defEs: "Cabeza de la Iglesia Católica Romana.", example: "The Pope is the spiritual leader of over a billion Catholics worldwide." },
+      "Angles": { es: "Anglos", def: "A Germanic tribe that invaded Britain after Rome fell, establishing the Anglo-Saxon kingdoms that eventually became England.", defEs: "Tribu germánica que invadió Bretaña después de la caída de Roma.", example: "The Angles, Saxons, and Jutes together created Anglo-Saxon England." },
+      "Saxons": { es: "Sajones", def: "A Germanic tribe that invaded and settled in Britain after Rome's collapse, giving their name to the Anglo-Saxon period.", defEs: "Tribu germánica que invadió y se asentó en Bretaña.", example: "The Saxon kingdoms in England eventually merged into the kingdom of Wessex." },
+      "Magyars": { es: "Magiares", def: "A nomadic people from Central Asia who settled in Hungary in the 9th century and became part of medieval Europe.", defEs: "Pueblo nómada de Asia Central que se asentó en Hungría.", example: "The Magyars, converted to Christianity, became an important part of medieval Central Europe." },
+      "Vikings": { es: "Vikingos", def: "Seafaring Norse people from Scandinavia who raided, traded, and settled across Europe, the Mediterranean, and North Africa from about 790 CE onward.", defEs: "Pueblo nórdico de Escandinavia que navegó y saqueó Europa.", example: "Viking raids terrified medieval Europe, but Vikings were also great traders and explorers." },
+      "feudalism": { es: "feudalismo", def: "A medieval system where land was held by a lord, who granted use of it to vassals (lesser nobles) in exchange for military service and loyalty.", defEs: "Sistema medieval de tenencia de tierra y lealtad entre señores y vasallos.", example: "Feudalism organized medieval society into layers of lords and vassals bound by duty." },
+      "lord": { es: "señor", def: "A noble landowner in medieval feudalism who granted land and protection to vassals in exchange for service and loyalty.", defEs: "Propietario noble de tierra que daba tierra a vasallos.", example: "A medieval lord controlled a castle, land, and the people who lived on it." },
+      "vassal": { es: "vasallo", def: "In medieval feudalism, a person (usually a lesser noble) who received land from a lord in exchange for military service and loyalty.", defEs: "Persona que recibía tierra de un señor a cambio de servicio.", example: "A vassal owed the lord military service and could be called to fight at any time." },
+      "Constantine": { es: "Constantino", def: "Roman emperor who legalized Christianity (Edict of Milan, 313 CE) and moved the capital to Constantinople in 330 CE.", defEs: "Emperador romano que legalizó el cristianismo y trasladó la capital a Constantinopla en 330 d.C.", example: "Constantine's conversion to Christianity changed the future of the Roman Empire." },
+      "Byzantine": { es: "bizantino", def: "Relating to the Eastern Roman Empire — centered at Constantinople — which lasted nearly 1,000 years after the fall of Western Rome.", defEs: "Relativo al Imperio Romano de Oriente, centrado en Constantinopla.", example: "The Byzantine Empire preserved Greek and Roman culture for centuries." },
+      "Eastern Orthodox": { es: "Ortodoxia oriental", def: "The branch of Christianity centered in Constantinople that split from the Roman Catholic Church in the Great Schism of 1054.", defEs: "Rama del cristianismo centrada en Constantinopla, separada de la Iglesia Católica Romana en 1054.", example: "Russia, Greece, and Serbia follow Eastern Orthodox Christianity." },
+      "Allah": { es: "Alá", def: "The Arabic word for God — the one God worshipped in Islam, the same God worshipped by Jews and Christians.", defEs: "Palabra árabe para Dios — el único Dios adorado en el Islam.", example: "Muslims pray to Allah five times each day." },
+      "monotheism": { es: "monoteísmo", def: "Belief in only one god.", defEs: "Creencia en un solo dios.", example: "Judaism, Christianity, and Islam are all monotheistic religions." },
+      "Sunnah": { es: "Sunnah", def: "The teachings and example of Muhammad — especially his sayings and actions — which Sunni Muslims follow along with the Qur'an.", defEs: "Enseñanzas y ejemplo de Muhammad que los musulmanes suníes siguen junto con el Corán.", example: "Sunni Islam emphasizes following both the Qur'an and the Sunnah." },
+      "Imam": { es: "imán", def: "In Shi'a Islam, a religious and political leader who is a descendant of Muhammad. In Sunni Islam, simply a prayer leader.", defEs: "En el Islam chiíta, un líder descendiente de Muhammad. En el Islam suní, un líder de oración.", example: "The Shi'a believe their Imams have special spiritual authority." },
+      "Schism": { es: "Cisma", def: "A split or division, especially referring to the 1054 split between Eastern Orthodox and Roman Catholic churches.", defEs: "Una división o ruptura, especialmente entre iglesias ortodoxas y católicas.", example: "The Great Schism divided Christianity into Eastern Orthodox and Western Catholic branches." },
+      "Icon": { es: "Icono", def: "A religious image or painting of Jesus, Mary, or saints, especially important in Eastern Orthodox Christianity.", defEs: "Una imagen religiosa de Jesús, María o santos, especialmente importante en el cristianismo ortodoxo.", example: "Orthodox Christians pray in front of icons but don't worship the images themselves." },
+      "Cyril": { es: "Cirilo", def: "A Greek Christian missionary who, with his brother Methodius, brought Christianity to Slavic peoples.", defEs: "Un misionero cristiano griego que llevó el cristianismo a los pueblos eslavos.", example: "Cyril created the Cyrillic alphabet so Slavs could read Christian texts in their own language." },
+      "Methodius": { es: "Metodio", def: "A Greek Christian missionary who, with his brother Cyril, converted Slavic peoples and helped establish the Eastern Orthodox Church in Eastern Europe.", defEs: "Un misionero cristiano que junto con Cirilo convirtió a los pueblos eslavos.", example: "Methodius worked with Cyril to translate the Bible into the Slavic language." },
+      "Mosque": { es: "Mezquita", def: "A building where Muslims gather to pray to Allah.", defEs: "Un edificio donde los musulmanes se reúnen para orar a Alá.", example: "The Blue Mosque in Istanbul is famous for its beautiful blue tiles." },
+      "Ramadan": { es: "Ramadán", def: "The ninth month of the Islamic calendar when Muslims fast from sunrise to sunset as an act of worship and remembrance.", defEs: "El noveno mes del calendario islámico cuando los musulmanes ayunan del amanecer al atardecer.", example: "During Ramadan, Muslims focus on prayer, reflection, and charity." },
+      "Hajj": { es: "Hajj", def: "The pilgrimage to Mecca that every Muslim is expected to make at least once in their lifetime if able.", defEs: "La peregrinación a La Meca que todo musulmán debe hacer al menos una vez en su vida.", example: "Muslims from all over the world gather in Mecca for the Hajj each year." },
+      "Caliphate": { es: "Califato", def: "The Islamic state ruled by a caliph, a leader who succeeded Muhammad as the head of the Islamic community.", defEs: "El estado islámico gobernado por un califa, líder que sucedió a Muhammad.", example: "The first caliphate expanded Islamic rule across the Middle East and North Africa." },
+      "Hijra": { es: "Hégira", def: "Muhammad's migration from Mecca to Medina in 622 CE to escape persecution, marking the beginning of the Islamic calendar.", defEs: "La migración de Muhammad de La Meca a Medina en 622 d.C. para escapar de la persecución.", example: "The Hijra is considered the foundation of the Islamic community." }
+    }
+  },
+  4: {
+    title: "Regional Interactions",
+    icon: "🌐",
+    vocab: {
+      "Silk Road": { es: "Ruta de la Seda", def: "A network of trade routes stretching from China to the Mediterranean, named for the valuable silk traded along it.", defEs: "Red de rutas comerciales desde China al Mediterráneo, llamada así por la seda valiosa.", example: "Merchants traveled the Silk Road for months, carrying silk, spices, and ideas between East and West." },
+      "Indian Ocean trade": { es: "comercio del Océano Índico", def: "Sea routes connecting East Africa, the Middle East, India, and Southeast Asia where merchants traded spices, cloth, and other goods.", defEs: "Rutas marítimas que conectaban el este de África, Oriente Medio, India y Asia del Sudeste.", example: "Indian Ocean trade was faster and safer than overland routes, making merchants wealthy." },
+      "trans-Saharan trade": { es: "comercio transahariano", def: "Trade routes crossing the Sahara Desert, linking West Africa to North Africa and the Mediterranean.", defEs: "Rutas de comercio que cruzaban el Sahara, vinculando África Occidental con el Mediterráneo.", example: "Caravans carried gold and salt across the Sahara for centuries." },
+      "caravan": { es: "caravana", def: "A group of merchants and animals (camels, donkeys) traveling together across deserts or long distances for safety and trade.", defEs: "Grupo de comerciantes y animales viajando juntos para comercio y seguridad.", example: "A trans-Saharan caravan could take months to cross from Mali to Morocco." },
+      "Shinto": { es: "Sintoísmo", def: "The ancient Japanese religion based on nature worship and reverence for spirits (kami) and ancestors.", defEs: "La religión japonesa antigua basada en la veneración de la naturaleza y los espíritus.", example: "Shinto shrines are found throughout Japan and feature gates called torii." },
+      "samurai": { es: "samurái", def: "A warrior in feudal Japan, serving a warlord (daimyo) and following a strict code of honor called Bushido.", defEs: "Guerrero en la Japan feudal que servía a un señor de guerra.", example: "Samurai were trained in sword fighting, archery, and loyalty from childhood." },
+      "shogun": { es: "shogun", def: "A military ruler of Japan who held real power while the emperor remained a figurehead, especially during feudal times.", defEs: "Gobernante militar del Japón que tenía el poder real.", example: "The shogun commanded armies of samurai and controlled vast territories." },
+      "daimyo": { es: "daimyo", def: "A local warlord in feudal Japan who ruled a territory and commanded samurai warriors.", defEs: "Señor de guerra local en la Japan feudal que gobernaba un territorio.", example: "Each daimyo controlled their own land and army of samurai." },
+      "feudal Japan": { es: "Japón feudal", def: "Japan during the period (~1100s–1600s) when power was held by local warlords (daimyo) rather than a central government.", defEs: "Período cuando el poder estaba en manos de señores de guerra locales.", example: "In feudal Japan, samurai fought for their daimyo in constant power struggles." },
+      "Axum": { es: "Axum", def: "An ancient African kingdom (100–940 CE) in what is now Ethiopia, powerful in trade and the first African kingdom to mint coins.", defEs: "Reino africano antiguo en lo que es ahora Etiopía, poderoso en comercio.", example: "Axum controlled trade ports on the Red Sea and the Indian Ocean, making it wealthy." },
+      "Zimbabwe": { es: "Zimbabwe", def: "An African kingdom (~1100–1400s) in southern Africa known for the stone ruins of Great Zimbabwe and control of gold trade.", defEs: "Reino africano del sur conocido por las ruinas de piedra de Gran Zimbabwe.", example: "Great Zimbabwe was a major trade hub where merchants sold gold, ivory, and cloth." },
+      "Ghana": { es: "Ghana", def: "An ancient West African empire (not the modern country) that controlled trade routes and became wealthy from gold and salt.", defEs: "Un imperio antiguo de África Occidental que fue rico por el comercio de oro y sal.", example: "Ghana's wealth came from controlling trade routes across the Sahara Desert." },
+      "Mali": { es: "Mali", def: "A West African empire (1230-1460) that replaced Ghana, known for its powerful rulers like Mansa Musa and the city of Timbuktu.", defEs: "Un imperio de África Occidental que reemplazó a Ghana, conocido por Mansa Musa.", example: "Mali was one of the largest and richest empires in medieval Africa." },
+      "Songhai": { es: "Songhai", def: "A West African empire that replaced Mali and controlled wealthy trade routes across the Sahara until the 1590s.", defEs: "Un imperio de África Occidental que reemplazó a Mali.", example: "Songhai became the most powerful state in West Africa before declining in the 1600s." },
+      "Mansa Musa": { es: "Mansa Musa", def: "The most famous ruler of the Mali Empire who made a rich pilgrimage to Mecca and brought Islam to West Africa.", defEs: "El gobernante más famoso del Imperio Mali que hizo una peregrinación rica a La Meca.", example: "Mansa Musa's pilgrimage spread the wealth and fame of Mali throughout the Islamic world." },
+      "Timbuktu": { es: "Tombuctú", def: "A major city in the Mali Empire in West Africa, famous for being a center of learning, trade, and Islamic scholarship.", defEs: "Una ciudad importante del Imperio Mali famosa por ser un centro de aprendizaje y comercio.", example: "Timbuktu had universities and libraries that made it one of the greatest cities in the Islamic world." },
+      "griot": { es: "griot", def: "A West African storyteller, historian, and musician who kept history and tradition alive through oral recitation.", defEs: "Narrador de historias de África Occidental que mantuvo la historia viva oralmente.", example: "A griot could recite the entire genealogy of a family or kingdom from memory." },
+      "Mayan": { es: "Maya", def: "An ancient civilization of Mesoamerica famous for mathematics, astronomy, writing, and magnificent pyramids.", defEs: "Una civilización antigua de Mesoamérica famosa por sus matemáticas, astronomía y pirámides.", example: "The Maya created a sophisticated calendar and writing system centuries before Columbus." },
+      "Aztec": { es: "Azteca", def: "A Mesoamerican civilization that built a vast empire in Mexico from about 1428 to 1521 CE, known for engineering and warfare.", defEs: "Una civilización mesoamericana que construyó un vasto imperio en México.", example: "The Aztec capital Tenochtitlan was one of the largest cities in the world at the time." },
+      "Inca": { es: "inca", def: "An empire in South America's Andes (~1438–1533 CE), the largest pre-Columbian American empire, known for roads and stonework.", defEs: "Imperio en los Andes de América del Sur, el más grande de Sudamérica.", example: "The Inca built 40,000 miles of roads connecting mountain cities." },
+      "Tenochtitlán": { es: "Tenochtitlán", def: "The capital of the Aztec Empire, built on an island in a lake, with causeways, canals, and a population over 200,000.", defEs: "Capital del Imperio Azteca, construida en una isla en un lago.", example: "Tenochtitlán was one of the largest cities in the world at the time of Spanish contact." },
+      "chinampa": { es: "chinampas", def: "Floating gardens built by the Aztecs in shallow lake water, allowing them to farm in areas that seemed unsuitable.", defEs: "Jardines flotantes construidos por los aztecas en aguas poco profundas.", example: "Chinampas were so productive that they supported the Aztec population in and around Tenochtitlán." },
+      "Machu Picchu": { es: "Machu Picchu", def: "A mountainous Inca city in the Andes, built around 1450 and hidden until rediscovered in 1911.", defEs: "Ciudad inca montañosa construida alrededor de 1450 en los Andes.", example: "Machu Picchu was likely a royal estate and religious site, not a 'lost city.'" },
+      "quipu": { es: "quipú", def: "An Inca recording system using knotted strings to track numbers, inventories, and possibly historical information.", defEs: "Sistema inca de grabación usando cuerdas anudadas.", example: "The Inca used quipu to keep track of taxes and population." },
+      "nation-state": { es: "estado nacional", def: "A centralized political unit with defined borders, shared culture or language, and a strong central government.", defEs: "Unidad política centralizada con fronteras definidas y gobierno fuerte.", example: "England, France, Spain, and Russia became nation-states in the late medieval period." },
+      "monarchy": { es: "monarquía", def: "A form of government ruled by a single person (monarch) such as a king or queen, often inheriting the throne.", defEs: "Forma de gobierno dirigida por una sola persona — rey o reina.", example: "Most European nation-states in 1400s were monarchies." },
+      "Magna Carta": { es: "Carta Magna", def: "A 1215 English document listing rights and limits on royal power, signed by King John under pressure from nobles.", defEs: "Documento inglés de 1215 que enumera derechos y límites del poder real.", example: "The Magna Carta is an early step toward the idea that even kings must follow the law." },
+      "Joan of Arc": { es: "Juana de Arco", def: "A French peasant girl who led military victories during the Hundred Years' War and was later burned as a heretic.", defEs: "Una muchacha francesa que lideró victorias militares durante la Guerra de los Cien Años.", example: "Joan of Arc claimed to hear voices from God and inspired the French to victory." },
+      "Reconquista": { es: "Reconquista", def: "The Christian campaign to reclaim Spain from Muslim rule (~700–1492), resulting in a united Christian Spain.", defEs: "Campaña cristiana para recuperar España del dominio musulmán.", example: "The Reconquista ended in 1492 when Granada, the last Muslim kingdom, fell to Catholic Spain." },
+      "Ivan the Great": { es: "Iván el Grande", def: "The Russian ruler (~1440–1505) who unified small principalities around Moscow and threw off Mongol rule.", defEs: "Gobernante ruso que unificó principados y derrotó el dominio mongol.", example: "Ivan the Great laid the foundation for the Russian Empire." },
+      "Crusades": { es: "Cruzadas", def: "A series of military expeditions (1095-1291) launched by European Christians to recapture the Holy Land from Muslim control.", defEs: "Una serie de expediciones militares lanzadas por cristianos europeos para recuperar Tierra Santa.", example: "The Crusades brought Europeans into contact with Islamic civilization and changed the medieval world." },
+      "Saladin": { es: "Saladino", def: "A Muslim military leader who led the Islamic forces against the Crusaders and recaptured Jerusalem in 1187.", defEs: "Un líder militar musulmán que reconquistó Jerusalén de los Cruzados.", example: "Saladin is remembered as a skilled general and a just ruler by both Muslims and Christians." },
+      "Mongol": { es: "mongol", def: "A nomadic people from Central Asia who, under Genghis Khan and his heirs, built the largest land empire in history.", defEs: "Pueblo nómada de Asia Central que construyó el imperio terrestre más grande.", example: "Mongol armies conquered from China to Eastern Europe in the 1200s." },
+      "Genghis Khan": { es: "Gengis Khan", def: "The founder of the Mongol Empire (~1162–1227), born Temüjin, who unified the Mongol clans and launched conquest.", defEs: "Fundador del Imperio Mongol que unificó los clanes y lanzó la conquista.", example: "Genghis Khan's armies stretched from Korea to the Black Sea." },
+      "Pax Mongolica": { es: "Pax Mongólica", def: "The period of relative peace and security across Mongol-controlled territories, allowing increased trade and communication.", defEs: "Período de paz relativa bajo control mongol que permitió comercio.", example: "The Pax Mongolica connected the Silk Road and allowed merchants to travel safely." },
+      "Kublai Khan": { es: "Kublai Kan", def: "A Mongol emperor who founded the Yuan Dynasty in China and continued his grandfather Genghis Khan's legacy of conquest.", defEs: "Un emperador mongol que fundó la Dinastía Yuan en China.", example: "Kublai Khan ruled the largest empire at that time and welcomed Marco Polo to his court." },
+      "fall of Constantinople": { es: "caída de Constantinopla", def: "The 1453 Ottoman siege and conquest of Constantinople, ending the Byzantine Empire and opening a new era.", defEs: "Sitio otomano en 1453 de Constantinopla, terminando el Imperio Bizantino.", example: "The fall of Constantinople sent Byzantine scholars and texts fleeing westward, spurring the Renaissance." },
+      "Ottoman": { es: "otomano", def: "A Turkish empire that rose in Anatolia and eventually stretched across North Africa, the Middle East, and the Balkans.", defEs: "Imperio turco que se extendía por el norte de África, Oriente Medio y los Balcanes.", example: "The Ottoman Empire captured Constantinople and became a major power for 400 years." },
+      "Black Death": { es: "La Peste Negra", def: "A devastating plague (1347-1351) that killed millions across Europe, Asia, and Africa, changing society forever.", defEs: "Una plaga devastadora que mató a millones en Europa, Asia y África.", example: "The Black Death killed about one-third of Europe's population." },
+      "bubonic plague": { es: "peste bubónica", def: "A deadly disease spread by rat fleas, causing swollen lymph nodes (buboes), fever, and death within days.", defEs: "Enfermedad mortal transmitida por pulgas de rata, causando ganglios inflamados.", example: "The bubonic plague spread along trade routes, hitting port cities hardest." },
+      "Hundred Years' War": { es: "Guerra de los Cien Años", def: "A series of conflicts (~1337–1453) between England and France over the French throne, ending with French victory.", defEs: "Series de conflictos entre Inglaterra y Francia sobre el trono francés.", example: "The Hundred Years' War devastated France but ultimately led to French national unity." },
+      "humanism": { es: "humanismo", def: "An intellectual movement emphasizing human potential, classical texts, and the study of human affairs rather than only theology.", defEs: "Movimiento intelectual que enfatiza el potencial humano y los textos clásicos.", example: "Renaissance humanists studied Latin and Greek texts to better understand human nature." },
+      "Renaissance": { es: "Renacimiento", def: "A period of European history (roughly 1300-1600) marked by a revival of interest in classical learning and art.", defEs: "Un período de la historia europea marcado por un renacimiento del interés en el aprendizaje clásico.", example: "The Renaissance began in Italy and spread throughout Europe, bringing scientific and cultural advancement." },
+      "Leonardo da Vinci": { es: "Leonardo da Vinci", def: "A Renaissance artist, scientist, and inventor (~1452–1519) famous for paintings, anatomical studies, and flying machine sketches.", defEs: "Artista, científico e inventor del Renacimiento famoso por sus pinturas y estudios.", example: "Leonardo da Vinci filled notebooks with observations and drawings of everything he studied." },
+      "Michelangelo": { es: "Miguel Ángel", def: "A Renaissance artist (1475-1564) famous for sculpting the statue of David and painting the ceiling of the Sistine Chapel.", defEs: "Un artista del Renacimiento famoso por esculpir a David y pintar el techo de la Capilla Sixtina.", example: "Michelangelo is considered one of the greatest artists of all time." },
+      "Petrarch": { es: "Petrarca", def: "An Italian poet and scholar of the Renaissance who helped launch the study of classical texts and is considered the father of humanism.", defEs: "Un poeta y erudito italiano del Renacimiento que impulsó el estudio de textos clásicos.", example: "Petrarch's love poetry influenced writers for centuries and helped define Renaissance literature." },
+      "Gutenberg": { es: "Gutenberg", def: "A German inventor who created the movable type printing press around 1440, revolutionizing the spread of information.", defEs: "Un inventor alemán que creó la imprenta de tipos móviles alrededor de 1440.", example: "Gutenberg's printing press allowed books to be produced quickly and cheaply." },
+      "vernacular": { es: "lengua vernacular", def: "The everyday spoken language of common people in a place, contrasted with Latin or other scholarly languages.", defEs: "Lengua cotidiana del pueblo común, diferente del latín.", example: "Dante wrote his great poem in Italian vernacular instead of Latin, making literature accessible." },
+      "Griot": { es: "Griot", def: "A West African storyteller and musician who preserved history, genealogy, and culture through spoken word and music.", defEs: "Un narrador y músico de África Occidental que preservaba la historia y la cultura.", example: "Griots were the keepers of oral tradition and passed down stories of great rulers and battles." },
+      "Swahili": { es: "Swahili", def: "The Bantu language spoken along the East African coast, mixed with Arabic, and also referring to the coastal trading culture.", defEs: "Un idioma hablado en la costa de África Oriental que mezclaba influencias árabes y africanas.", example: "Swahili traders dominated Indian Ocean commerce and spread Islam in East Africa." },
+      "Shogun": { es: "Shogun", def: "A military leader in Japan who held real political and military power while the emperor remained a figurehead.", defEs: "Un líder militar en Japón que tenía poder político y militar mientras el emperador era una figura decorativa.", example: "The shogun ruled Japan from about 1185 until the 1800s." },
+      "Samurai": { es: "Samurái", def: "Japanese warrior serving a daimyo (lord), following the code of honor called Bushido.", defEs: "Un guerrero japonés que servía a un daimio siguiendo el código del Bushido.", example: "Samurai trained in martial arts, sword fighting, and were expected to be loyal unto death." },
+      "Daimyo": { es: "Daimio", def: "A powerful feudal lord in Japan who controlled land and armies and answered to the shogun.", defEs: "Un señor feudal poderoso en Japón que controlaba tierras y ejércitos.", example: "Daimyo competed for power and territory throughout medieval Japan." },
+      "Zen": { es: "Zen", def: "A form of Buddhism that emphasizes meditation, simplicity, and finding enlightenment through direct experience.", defEs: "Una forma de budismo que enfatiza la meditación y la simplicidad.", example: "Zen Buddhism influenced Japanese art, poetry, and martial arts." },
+      "Chinampa": { es: "Chinampa", def: "A floating garden system used by the Aztecs and other Mesoamerican peoples to grow food on lakes and wetlands.", defEs: "Un sistema de jardines flotantes usado por los aztecas para cultivar alimentos en lagos.", example: "Chinampas allowed the Aztecs to grow enough food to support a huge population." },
+      "Cuzco": { es: "Cuzco", def: "The capital city of the Inca Empire, located high in the Andes Mountains.", defEs: "La ciudad capital del Imperio Inca, ubicada en los Andes.", example: "Cuzco was the center of Inca government and religion, connected by roads to all parts of the empire." },
+      "Quipu": { es: "Quipu", def: "A system of knotted cords used by the Inca to record information, numbers, and possibly stories.", defEs: "Un sistema de cuerdas anudadas usado por los Incas para registrar información.", example: "The quipu allowed the Inca to keep records across their vast empire without a written language." },
+      "Pachacuti": { es: "Pachacuti", def: "An Inca emperor (1438-1471) who greatly expanded the empire and reorganized it into its most powerful form.", defEs: "Un emperador inca que expandió el imperio y lo reorganizó en su forma más poderosa.", example: "Pachacuti doubled the size of the Inca Empire through both conquest and diplomacy." },
+      "Compass": { es: "Brújula", def: "A device that uses magnetism to show direction, invented in China and used for navigation.", defEs: "Un dispositivo que usa magnetismo para mostrar la dirección, inventado en China.", example: "The compass made ocean navigation safer and allowed Europeans to explore distant lands." },
+      "Gunpowder": { es: "Pólvora", def: "An explosive mixture invented in China that changed warfare and eventually spread to the Islamic world and Europe.", defEs: "Una mezcla explosiva inventada en China que cambió la guerra.", example: "Gunpowder weapons like cannons eventually made medieval castles obsolete." },
+      "Richard the Lionheart": { es: "Ricardo Corazón de León", def: "A Christian king of England who led the Third Crusade against Saladin but failed to recapture Jerusalem.", defEs: "Un rey cristiano de Inglaterra que lideró la Tercera Cruzada contra Saladino.", example: "Richard the Lionheart was famous for his military courage and skill in battle." },
+      "Humanism": { es: "Humanismo", def: "An intellectual movement that emphasized human potential, reason, and classical learning rather than religious authority.", defEs: "Un movimiento intelectual que enfatizaba el potencial humano y el aprendizaje clásico.", example: "Humanist scholars studied ancient Greek and Roman texts to understand human nature." },
+      "Printing Press": { es: "Imprenta", def: "A machine that uses movable type to print text and images on paper, invented by Gutenberg and transforming communication.", defEs: "Una máquina que usa tipos móviles para imprimir texto e imágenes en papel.", example: "The printing press made books affordable and helped spread ideas during the Renaissance." }
+    }
+  },
+  5: {
+    title: "Geography",
+    icon: "🌍",
+    vocab: {
+      "geography": { es: "geografía", def: "The study of land, water, climate, and how natural features shape human societies.", defEs: "El estudio de la tierra, agua, clima y cómo los rasgos naturales moldean la vida de las personas.", example: "Geography explains why most civilizations began near rivers." },
+      "geography shapes civilization": { es: "la geografía forma la civilización", def: "The idea that a region's climate, terrain, and natural resources influence how people live, trade, and build empires.", defEs: "La idea de que el clima y los recursos de una región influyen en cómo vive la gente.", example: "Mountains prevented Greece from uniting into one kingdom." },
+      "climate": { es: "clima", def: "The weather patterns and temperature of a region over a long time.", defEs: "Los patrones de clima y temperatura de una región a lo largo del tiempo.", example: "The dry climate of the Arabian Peninsula shaped Islamic expansion." },
+      "terrain": { es: "terreno", def: "The physical features of land — mountains, valleys, deserts, plains, coasts.", defEs: "Los rasgos físicos de la tierra: montañas, valles, desiertos, llanuras, costas.", example: "Rocky terrain made it hard for invaders to conquer Rome early on." },
+      "river valley": { es: "valle de río", def: "A low-lying area along a river where flooding deposits rich soil, making farming possible.", defEs: "Un área baja a lo largo de un río donde el agua deja tierra fértil.", example: "River valleys in Mesopotamia, Egypt, the Indus, and China were centers of early civilization." },
+      "Fertile Crescent": { es: "Media Luna Fértil", def: "An arc of fertile land stretching from the Mediterranean coast through Mesopotamia to the Persian Gulf.", defEs: "Un arco de tierra fértil desde el Mediterráneo hasta el Golfo Pérsico.", example: "The Fertile Crescent was home to Mesopotamia and the earliest cities." },
+      "Tigris River": { es: "Río Tigris", def: "One of the two main rivers of Mesopotamia, flowing from Turkey to the Persian Gulf.", defEs: "Uno de los dos ríos principales de Mesopotamia.", example: "The Tigris and Euphrates shaped the development of Sumer and Babylon." },
+      "Euphrates River": { es: "Río Éufrates", def: "One of the two main rivers of Mesopotamia, flowing from Turkey to the Persian Gulf.", defEs: "Uno de los dos ríos principales de Mesopotamia.", example: "Farmers built irrigation systems to control the Euphrates floods." },
+      "Nile River": { es: "Río Nilo", def: "The world's longest river, flowing north through Egypt to the Mediterranean — the life source of Egyptian civilization.", defEs: "El río más largo del mundo, que fluye a través de Egipto al Mediterráneo.", example: "The Nile's yearly floods left black soil that made Egypt the world's granary." },
+      "Mediterranean": { es: "Mediterráneo", def: "The sea between Europe, Africa, and Asia — a highway for trade and conquest in the ancient world.", defEs: "El mar entre Europa, África y Asia que fue una ruta de comercio antigua.", example: "Control of the Mediterranean was key to Roman power." },
+      "Indus River": { es: "Río Indo", def: "A major river in South Asia where early cities like Harappa and Mohenjo-Daro developed.", defEs: "Un río importante en Asia del Sur donde se desarrollaron las primeras ciudades.", example: "The Indus River Valley civilization had advanced city planning." },
+      "Huang He": { es: "Huang He", def: "The Yellow River of northern China, whose loess (yellow soil) supported early Chinese civilization.", defEs: "El Río Amarillo de China del norte.", example: "The Huang He's floods were so dangerous ancient Chinese called it 'China's Sorrow.'" },
+      "Canaan": { es: "Canaán", def: "An ancient region in the Levant (modern-day Israel/Palestine) where Hebrew peoples settled.", defEs: "Una región antigua donde se asentó el pueblo hebreo.", example: "Canaan's location made it a crossroads for trade and conflict." },
+      "Levant": { es: "Levante", def: "The eastern coast of the Mediterranean, including parts of modern Syria, Lebanon, Israel, and Palestine.", defEs: "La costa oriental del Mediterráneo en la región del Medio Oriente.", example: "The Levant was home to Phoenician sailors and Hebrew prophets." },
+      "Italy": { es: "Italia", def: "The peninsula in southern Europe where Rome was built, surrounded by seas but with harsh inland terrain.", defEs: "La península en el sur de Europa donde se construyó Roma.", example: "Italy's geography made Rome defensible but also forced it to expand overseas." },
+      "peninsula": { es: "península", def: "A piece of land almost surrounded by water, connected to mainland by a narrow strip.", defEs: "Una pieza de tierra casi rodeada de agua.", example: "Italy, Greece, and the Iberian Peninsula are major European peninsulas." },
+      "polis": { es: "polis", def: "An ancient Greek city-state — a self-governing city and its surrounding territory.", defEs: "Una ciudad-estado griega autogobernada.", example: "Athens and Sparta were rival poleis separated by mountains." },
+      "Bosphorus": { es: "Bósforo", def: "A narrow strait between Europe and Asia that connects the Mediterranean to the Black Sea and Caspian Sea.", defEs: "Un estrecho angosto entre Europa y Asia.", example: "Control of the Bosphorus made Constantinople the key to trade between continents." },
+      "Constantinople": { es: "Constantinopla", def: "The city on the Bosphorus (modern Istanbul) founded by Constantine as the capital of the Eastern Roman Empire.", defEs: "La ciudad en el Bósforo, capital del Imperio Romano Oriental.", example: "Constantinople's location at the crossroads made it one of history's greatest trading cities." },
+      "steppe": { es: "estepa", def: "A dry, grassy plain with little rainfall — typical landscape of Central Asia and southern Russia.", defEs: "Una llanura seca y herbosa con poco lluvia.", example: "The Eurasian steppes were home to nomadic peoples like the Angles, Saxons, and Huns." },
+      "nomadic": { es: "nómada", def: "Moving from place to place following animal herds or seasonal pastures, rather than settling in one place.", defEs: "Moviéndose de un lugar a otro siguiendo rebaños de animales.", example: "Nomadic peoples of Central Asia migrated into Europe during the Early Middle Ages." },
+      "migration": { es: "migración", def: "The movement of people from one region to another to settle in a new land.", defEs: "El movimiento de personas de una región a otra.", example: "The migration of Germanic tribes reshaped Europe after Rome's fall." },
+      "Arabian Peninsula": { es: "Península Arábiga", def: "A large desert peninsula between the Mediterranean and the Indian Ocean, home to Arabia and the birthplace of Islam.", defEs: "Una gran península desértica entre el Mediterráneo y el Océano Índico.", example: "The harsh desert climate of the Arabian Peninsula shaped Islamic culture." },
+      "Silk Road": { es: "Ruta de la Seda", def: "A network of trade routes connecting China to the Mediterranean, carrying goods, ideas, and religions for over 1,500 years.", defEs: "Una red de rutas comerciales que conectaba China con el Mediterráneo.", example: "The Silk Road brought Buddhism from India to China and silk to Europe." },
+      "Indian Ocean": { es: "Océano Índico", def: "The ocean between Africa, Asia, and Australia, a major trade route for spices, silk, and other goods.", defEs: "El océano entre África, Asia y Australia.", example: "Indian Ocean monsoon winds made maritime trade possible between Africa and Asia." },
+      "trans-Saharan trade": { es: "comercio transahariano", def: "Trade routes crossing the Sahara Desert, linking West Africa to North Africa and the Mediterranean.", defEs: "Rutas comerciales que cruzan el desierto del Sahara.", example: "Trans-Saharan trade brought gold and salt across Africa for centuries." },
+      "monsoon": { es: "monzón", def: "A seasonal wind pattern that brings heavy rains to some regions; predictable and used by sailors for navigation.", defEs: "Un patrón de viento estacional que trae lluvias pesadas.", example: "Indian Ocean monsoons made it possible for ships to sail between Africa and Asia." },
+      "Mesoamerica": { es: "Mesoamérica", def: "The region of Central America and southern Mexico where the Mayans, Aztecs, and other civilizations developed.", defEs: "La región de América Central y el sur de México.", example: "Mesoamerica's rainforests and mountains shaped the development of Mayan cities." },
+      "rainforest": { es: "selva tropical", def: "A dense forest with heavy rainfall, found in tropical regions — rich with plants and animals but challenging to settle.", defEs: "Un bosque denso con lluvia pesada.", example: "Mayan cities were built in the Mesoamerican rainforest." },
+      "Tenochtitlan": { es: "Tenochtitlán", def: "The capital city of the Aztec Empire, built on an island in Lake Texcoco; one of the largest cities in the world at its peak.", defEs: "La capital del Imperio Azteca, construida en una isla del Lago Texcoco.", example: "Tenochtitlan's location on a lake provided defense and food through fishing." },
+      "Inca": { es: "inca", def: "A South American civilization that built a vast empire in the mountains of Peru and surrounding regions.", defEs: "Una civilización sudamericana que construyó un vasto imperio en los Andes.", example: "The Inca Empire stretched for 2,000 miles along the spine of the Andes Mountains." },
+      "Andes Mountains": { es: "Cordillera de los Andes", def: "The longest mountain range in the world, running along the western coast of South America.", defEs: "La cordillera más larga del mundo en América del Sur.", example: "The Andes' high terrain made communication and unity across the Inca Empire a major challenge." },
+      "Machu Picchu": { es: "Machu Picchu", def: "A famous Inca mountain city built high in the Andes around 1450 CE, probably as a royal estate or religious center.", defEs: "Una famosa ciudad inca construida en las montañas.", example: "Machu Picchu's location on a mountain peak protected it and made it a sacred Inca site." },
+      "Peninsula": { es: "Península", def: "A piece of land surrounded by water on three sides, connected to a larger landmass.", defEs: "Un trozo de tierra rodeado de agua en tres lados.", example: "Italy and Greece are peninsulas that jut into the Mediterranean Sea." },
+      "Isthmus": { es: "Istmo", def: "A narrow strip of land that connects two larger pieces of land.", defEs: "Una faja angosta de tierra que conecta dos piezas más grandes de tierra.", example: "The Isthmus of Panama connects North and South America." },
+      "Delta": { es: "Delta", def: "The flat area where a river divides and flows into the ocean, forming a triangular shape.", defEs: "El área plana donde un río se divide y fluye hacia el océano.", example: "The Nile Delta is one of the most fertile areas in the world." },
+      "Monsoon": { es: "Monzón", def: "A seasonal wind that brings heavy rain to tropical and subtropical regions, especially important in South and Southeast Asia.", defEs: "Un viento estacional que trae lluvia pesada a regiones tropicales.", example: "The monsoon rains transformed agriculture in India and Southeast Asia." },
+      "Savanna": { es: "Sabana", def: "A flat, grassy landscape with scattered trees, found in tropical and subtropical regions like Africa.", defEs: "Un paisaje plano y herboso con árboles dispersos, encontrado especialmente en África.", example: "The African savanna is home to lions, elephants, and giraffes." },
+      "Steppe": { es: "Estepa", def: "A vast, flat, treeless plain with short grasses, found in temperate regions.", defEs: "Una llanura vasta y plana sin árboles con pastos cortos.", example: "The steppes of Central Asia were home to nomadic peoples who herded horses and cattle." },
+      "Tropical": { es: "Tropical", def: "Relating to warm regions near the equator with high rainfall and diverse plant and animal life.", defEs: "Relativo a regiones cálidas cerca del ecuador con lluvia abundante.", example: "Tropical rainforests contain more plant and animal species than any other ecosystem." },
+      "Temperate": { es: "Templado", def: "Relating to regions with mild temperatures — not too hot in summer or too cold in winter.", defEs: "Relativo a regiones con temperaturas moderadas, no demasiado calientes ni frías.", example: "Most developed nations are located in temperate zones." },
+      "Archipelago": { es: "Archipiélago", def: "A group of islands close to each other, often formed by volcanic activity.", defEs: "Un grupo de islas cercanas entre sí.", example: "Japan, Indonesia, and the Philippines are archipelagos in the Pacific Ocean." },
+      "Oasis": { es: "Oasis", def: "A fertile spot in a desert where water is available, supporting vegetation and settlements.", defEs: "Un lugar fértil en un desierto donde hay agua disponible.", example: "Oases were vital stopping points for caravans traveling across the Sahara Desert." },
+      "Cataract": { es: "Catarata", def: "A series of waterfalls or fast-flowing rapids in a river, often making navigation difficult.", defEs: "Una serie de cascadas o rápidos en un río.", example: "The Nile's cataracts made it difficult for ancient Egyptians to travel upriver." },
+      "Alluvial": { es: "Aluvial", def: "Referring to fertile soil deposited by rivers and floods, rich in nutrients for farming.", defEs: "Relativo al suelo fértil depositado por ríos e inundaciones.", example: "Alluvial plains like the Nile Valley are the most productive farmland." },
+      "Latitude": { es: "Latitud", def: "Lines on a map that run east-west and measure how far north or south a place is from the equator.", defEs: "Líneas en un mapa que miden qué tan al norte o al sur está un lugar del ecuador.", example: "Places near the equator have a latitude close to 0 degrees." },
+      "Longitude": { es: "Longitud", def: "Lines on a map that run north-south and measure how far east or west a place is from the Prime Meridian.", defEs: "Líneas en un mapa que miden qué tan al este u oeste está un lugar.", example: "Longitude lines help sailors and explorers determine their position on Earth." },
+      "Equator": { es: "Ecuador", def: "An imaginary line that divides the Earth into the Northern and Southern hemispheres.", defEs: "Una línea imaginaria que divide la Tierra en hemisferios norte y sur.", example: "The equator receives the most direct sunlight and is the warmest part of Earth." },
+      "Hemisphere": { es: "Hemisferio", def: "Half of the Earth, divided either by the equator (North/South) or by the Prime Meridian (East/West).", defEs: "La mitad de la Tierra, dividida por el ecuador o por el meridiano de Greenwich.", example: "Europe and Africa are in the Eastern Hemisphere." },
+      "Trade winds": { es: "Vientos alisios", def: "Predictable winds near the equator that blow from east to west, used by sailors to cross oceans.", defEs: "Vientos predecibles cerca del ecuador que soplan de este a oeste.", example: "Columbus used the trade winds to sail westward across the Atlantic Ocean." }
+    }
+  },
+  6: {
+    title: "Civics & Economics",
+    icon: "⚖️",
+    vocab: {
+      "civilization": { es: "civilización", def: "A complex society with cities, government, organized religion, and writing.", defEs: "Sociedad compleja con ciudades, gobierno, religión organizada y escritura.", example: "Ancient Egypt was a civilization that lasted over 3,000 years." },
+      "slavery": { es: "esclavitud", def: "The system of forcing people to work without pay or freedom, often bought and sold as property.", defEs: "Sistema de obligar a personas a trabajar sin paga ni libertad.", example: "Slavery was common in ancient Rome, Greece, and Egypt." },
+      "citizen": { es: "ciudadano", def: "A member of a state or nation with rights and duties, not a slave or foreigner.", defEs: "Miembro de un estado o nación con derechos y deberes.", example: "In Athens, male citizens could vote in the assembly." },
+      "democracy": { es: "democracia", def: "A government where power belongs to the people, either directly (voting on laws) or through representatives.", defEs: "Gobierno donde el poder pertenece al pueblo.", example: "Direct democracy in Athens let citizens vote on laws face-to-face." },
+      "oligarchy": { es: "oligarquía", def: "A government ruled by a small group of people, often the richest or most powerful.", defEs: "Gobierno dirigido por un pequeño grupo de personas.", example: "Sparta was an oligarchy ruled by two kings and a council of elders." },
+      "patrician": { es: "patricio", def: "A wealthy landowner and noble class in ancient Rome with the most power and rights.", defEs: "Clase rica y noble en la antigua Roma con poder y derechos.", example: "Patricians controlled the Senate and most government offices." },
+      "plebeian": { es: "plebeyo", def: "An ordinary citizen in ancient Rome — farmers, merchants, and craftspeople without noble birth.", defEs: "Ciudadano ordinario en la antigua Roma sin nacimiento noble.", example: "Plebeians fought for the right to hold office and have representatives in government." },
+      "tribune": { es: "tribuno", def: "In Rome, an official chosen to protect plebeian rights and veto unjust laws.", defEs: "Oficial en Roma elegido para proteger los derechos de los plebeyos.", example: "Tribunes could block any law they thought hurt the common people." },
+      "consul": { es: "cónsul", def: "One of two top officials in the Roman Republic, elected to lead the government and army.", defEs: "Uno de los dos principales funcionarios en la República Romana.", example: "Julius Caesar was a consul before he became dictator." },
+      "Senate": { es: "Senado", def: "The main governing body of Rome, made up of wealthy patricians who made laws and policy.", defEs: "Cuerpo principal de gobierno de Roma.", example: "The Roman Senate had about 300 members who controlled taxes and war." },
+      "republic": { es: "república", def: "A form of government where power is held by elected officials and the people (not a monarch).", defEs: "Forma de gobierno donde el poder está en manos de funcionarios electos.", example: "The Roman Republic lasted 500 years before becoming an empire." },
+      "Twelve Tables": { es: "Doce Tablas", def: "Rome's first written law code (450 BCE), which set basic rights and rules for all people.", defEs: "Primer código de leyes escrito de Roma, que estableció derechos básicos.", example: "The Twelve Tables protected property rights and set punishments for crimes." },
+      "hierarchy": { es: "jerarquía", def: "A ranking system where some people have more power, rights, or status than others.", defEs: "Sistema de clasificación donde algunas personas tienen más poder y derechos.", example: "Egyptian society had a clear hierarchy: pharaoh, nobles, priests, and slaves." },
+      "feudalism": { es: "feudalismo", def: "A medieval system where lords owned land and peasants (serfs) worked it in exchange for protection.", defEs: "Sistema medieval donde los señores eran dueños de tierras.", example: "Feudalism organized medieval European society for about 1,000 years." },
+      "vassal": { es: "vasallo", def: "A person who pledged loyalty and service to a noble or king in exchange for land and protection.", defEs: "Persona que prometió lealtad a un señor a cambio de tierra y protección.", example: "A vassal swore an oath of loyalty to his lord." },
+      "fief": { es: "feudo", def: "Land granted by a lord to a vassal as payment for loyalty and military service.", defEs: "Tierra otorgada por un señor a un vasallo.", example: "A knight received a fief and promised to fight for his lord." },
+      "serf": { es: "siervo", def: "A peasant bound to the land in medieval Europe, forced to work for the lord but not enslaved.", defEs: "Campesino ligado a la tierra en la Europa medieval.", example: "Serfs farmed the lord's land and gave him part of the harvest." },
+      "manor": { es: "señorío", def: "A large estate in medieval Europe run by a lord, where serfs lived and worked the land.", defEs: "Gran propiedad en la Europa medieval dirigida por un señor.", example: "A manor included the lord's castle, farmland, and the villages of serfs." },
+      "manorialism": { es: "señorialismo", def: "The medieval economic system based on manors and the lord-serf relationship.", defEs: "Sistema económico medieval basado en señoríos y la relación señor-siervo.", example: "Manorialism tied people to the land and kept them bound to their lord." },
+      "humanism": { es: "humanismo", def: "A Renaissance movement that celebrated human potential, classical learning, and individual creativity.", defEs: "Movimiento del Renacimiento que celebró el potencial humano y el aprendizaje clásico.", example: "Humanist scholars studied Greek and Roman texts to understand human nature." },
+      "patronage": { es: "mecenazgo", def: "When a wealthy person (patron) financially supports an artist or scholar to create works.", defEs: "Cuando una persona rica apoya económicamente a un artista o erudito.", example: "The Medici family used patronage to support Leonardo da Vinci and Michelangelo." },
+      "city-state": { es: "ciudad-estado", def: "An independent city and surrounding area that acts like its own country with its own government.", defEs: "Ciudad y área circundante independiente que actúa como su propio país.", example: "Renaissance Italy was divided into city-states like Venice, Florence, and Milan." },
+      "vernacular": { es: "vernáculo", def: "The common spoken language of ordinary people in a region, not Latin or formal language.", defEs: "Lenguaje hablado común de la gente ordinaria, no latín.", example: "Dante wrote The Divine Comedy in Italian vernacular instead of Latin." },
+      "trade": { es: "comercio", def: "The exchange of goods and services between people, cities, or countries.", defEs: "Intercambio de bienes y servicios entre personas, ciudades o países.", example: "The Silk Road was a major trade route connecting China to the Mediterranean." },
+      "economy": { es: "economía", def: "The system of production, trade, and use of resources and goods in a society.", defEs: "Sistema de producción, comercio y uso de recursos y bienes.", example: "Medieval economies were based on farming, with lords and serfs as the main groups." },
+      "merchant": { es: "comerciante", def: "A person who buys and sells goods for profit.", defEs: "Persona que compra y vende bienes por ganancias.", example: "Arab merchants controlled the trans-Saharan gold-salt trade." },
+      "Silk Road": { es: "Ruta de la Seda", def: "A network of trade routes connecting China to Central Asia, Persia, and the Mediterranean.", defEs: "Red de rutas comerciales que conectaban China con Asia Central y Persia.", example: "The Silk Road carried silk, spices, and ideas between East and West." },
+      "trans-Saharan trade": { es: "comercio transahariano", def: "Trade routes across the Sahara Desert connecting West African kingdoms to North Africa.", defEs: "Rutas comerciales a través del Desierto del Sahara.", example: "Gold from Mali and salt from the Sahara were traded across the trans-Saharan routes." },
+      "Mansa Musa": { es: "Mansa Musa", def: "Ruler of Mali (1312–1337) who became famous for his wealth and pilgrimage to Mecca.", defEs: "Gobernante de Mali conocido por su riqueza y peregrinación a La Meca.", example: "Mansa Musa's gold made Mali one of the richest kingdoms in the world." },
+      "divine": { es: "divino", def: "Holy or related to God; treated as sacred or having god-like power.", defEs: "Sagrado o relacionado con Dios.", example: "Egyptian pharaohs were seen as divine beings, not just ordinary rulers." },
+      "authority": { es: "autoridad", def: "The power or right to give orders, make decisions, and enforce rules.", defEs: "Poder o derecho de dar órdenes y tomar decisiones.", example: "The Roman Senate had the authority to pass laws and declare war." },
+      "Oligarchy": { es: "Oligarquía", def: "A form of government in which power rests with a small group of wealthy, powerful, or educated people.", defEs: "Una forma de gobierno donde el poder descansa en un pequeño grupo de personas ricas.", example: "Sparta was an oligarchy ruled by two kings and a council of elders." },
+      "Patrician": { es: "Patricio", def: "A member of the wealthy landowner class in ancient Rome who had political power and privileges.", defEs: "Un miembro de la clase de propietarios ricos en la antigua Roma.", example: "Patricians controlled the Senate and made most of the important decisions." },
+      "Plebeian": { es: "Plebeyo", def: "A common person in ancient Rome — not a slave, but not a patrician either — with limited political rights.", defEs: "Una persona común en la antigua Roma sin derechos políticos completos.", example: "Plebeians worked as farmers, merchants, and craftspeople." },
+      "Republic": { es: "República", def: "A form of government in which power is held by the people and their elected representatives, not a king.", defEs: "Una forma de gobierno donde el poder está en manos del pueblo y sus representantes.", example: "The Roman Republic lasted about 500 years before becoming an empire." },
+      "Dictator": { es: "Dictador", def: "In ancient Rome, a person given temporary absolute power during emergencies; later, a ruler with unlimited power.", defEs: "Una persona con poder absoluto temporal durante emergencias en la antigua Roma.", example: "Julius Caesar was declared dictator for life, which angered senators." },
+      "Emperor": { es: "Emperador", def: "The supreme ruler of an empire, especially referring to Roman leaders like Augustus and later Byzantine rulers.", defEs: "El gobernante supremo de un imperio, especialmente en Roma.", example: "Augustus became the first emperor of Rome and ruled for over 40 years." },
+      "Manor": { es: "Señorío", def: "A large estate in medieval Europe controlled by a lord, worked by peasants and serfs who lived on the land.", defEs: "Una gran finca en la Europa medieval controlada por un señor.", example: "Medieval peasants lived and worked on manors where they paid taxes to the lord." },
+      "Fief": { es: "Feudo", def: "An estate or land granted by a feudal lord to a vassal in exchange for loyalty and military service.", defEs: "Una tierra concedida por un señor feudal a un vasallo a cambio de lealtad.", example: "A noble knight might receive a fief as a reward for serving the king." },
+      "Vassal": { es: "Vasallo", def: "A person who pledged loyalty and service to a feudal lord in exchange for land and protection.", defEs: "Una persona que prometía lealtad y servicio a un señor feudal.", example: "Vassals promised to fight for their lords and follow their commands." },
+      "Serf": { es: "Siervo", def: "A peasant bound to the land in feudal Europe — not a slave but without freedom to leave or choose their work.", defEs: "Un campesino ligado a la tierra sin libertad para marcharse.", example: "Serfs worked the lord's fields and gave him part of their crops." },
+      "Feudalism": { es: "Feudalismo", def: "A system of government and society in medieval Europe based on the exchange of land for loyalty and military service.", defEs: "Un sistema de gobierno medieval basado en el intercambio de tierras por lealtad.", example: "Feudalism provided order and protection in medieval Europe but kept most people poor and powerless." },
+      "Manorialism": { es: "Manorialismo", def: "The economic system of medieval Europe centered on the manor, where peasants worked the lord's land in exchange for protection and the right to farm their own plots.", defEs: "El sistema económico medieval centrado en el señorío.", example: "Manorialism tied peasants to specific lands and their lords." },
+      "Guild": { es: "Gremio", def: "An association of craftspeople and merchants in medieval towns who controlled the training, standards, and prices of their trades.", defEs: "Una asociación de artesanos que controlaban el entrenamiento y estándares de sus oficios.", example: "A mason had to join the stonemasons' guild and serve as an apprentice before becoming a master builder." },
+      "Burgher": { es: "Burgués", def: "A wealthy merchant or townsperson in medieval Europe, often gaining power through trade and banking.", defEs: "Un comerciante o ciudadano adinerado en la Europa medieval.", example: "Burghers challenged the power of feudal lords by controlling wealth and trade." },
+      "Apprentice": { es: "Aprendiz", def: "A young person learning a trade from a master craftsperson, working without pay in exchange for training.", defEs: "Una persona joven aprendiendo un oficio de un maestro artesano.", example: "An apprentice worked for seven years before becoming a journeyman." }
+    }
+  }
+};
+
+/* =======================================================================
+   STATE
+   ======================================================================= */
+const STORAGE_KEY = "whi_vocab_duo_v1";
+
+function freshState() {
+  return {
+    name: "Historian",
+    hearts: 5,
+    maxHearts: 5,
+    gems: 0,
+    xp: 0,
+    level: 1,
+    streak: 0,
+    lastDayActive: null,
+    lastHeartLoss: 0,
+    streakFreezes: 0,
+    xpBoost: null, // { expiresAt: timestamp }
+    unlocked: { "1-1": true },  // skillId → unlocked
+    completed: {},  // skillId → { stars: 1..3, attempts, xpEarned }
+    lessonsDone: 0,
+    freeMode: false // true = skip around freely
+  };
+}
+
+let STATE = freshState();
+let LESSON = null; // live lesson state
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) STATE = Object.assign(freshState(), JSON.parse(raw));
+    // Merge nested defaults
+    if (!STATE.unlocked) STATE.unlocked = { "1-1": true };
+    if (!STATE.completed) STATE.completed = {};
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+}
+
+/* Heart regen — 1 heart per 15 min */
+const HEART_REGEN_MS = 15 * 60 * 1000;
+function refillHeartsIfDue() {
+  if (STATE.hearts >= STATE.maxHearts) return;
+  const now = Date.now();
+  const elapsed = now - (STATE.lastHeartLoss || 0);
+  const gained = Math.floor(elapsed / HEART_REGEN_MS);
+  if (gained > 0) {
+    STATE.hearts = Math.min(STATE.maxHearts, STATE.hearts + gained);
+    STATE.lastHeartLoss = (STATE.lastHeartLoss || 0) + gained * HEART_REGEN_MS;
+    save();
+  }
+}
+
+/* Daily streak */
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function updateStreakOnActivity() {
+  const today = todayStr();
+  if (STATE.lastDayActive === today) return;
+  if (STATE.lastDayActive) {
+    const last = new Date(STATE.lastDayActive);
+    const now = new Date(today);
+    const diff = Math.round((now - last) / 86400000);
+    if (diff === 1) STATE.streak += 1;
+    else if (diff === 2 && STATE.streakFreezes > 0) STATE.streakFreezes -= 1;
+    else STATE.streak = 1;
+  } else STATE.streak = 1;
+  STATE.lastDayActive = today;
+}
+
+/* =======================================================================
+   SKILL / PATH STRUCTURE
+   5 skills per unit, each tests ~vocab_count/5 words
+   skillId format: "unitNum-skillIdx"
+   ======================================================================= */
+function skillsForUnit(unitNum) {
+  const unit = UNITS[unitNum];
+  const terms = Object.keys(unit.vocab);
+  const nSkills = 5;
+  const chunks = [];
+  for (let i = 0; i < nSkills; i++) {
+    const start = Math.floor((i * terms.length) / nSkills);
+    const end = Math.floor(((i + 1) * terms.length) / nSkills);
+    chunks.push(terms.slice(start, end));
+  }
+  const SKILL_STAGES = [
+    { name: "Discover",  icon: "📜" },
+    { name: "Explore",   icon: "🏺" },
+    { name: "Navigate",  icon: "🧭" },
+    { name: "Understand", icon: "🏛️" },
+    { name: "Master",    icon: "⭐" }
+  ];
+  return chunks.map((words, idx) => ({
+    id: unitNum + "-" + (idx + 1),
+    index: idx,
+    unit: unitNum,
+    words,
+    name: SKILL_STAGES[idx].name,
+    icon: SKILL_STAGES[idx].icon
+  }));
+}
+
+function allSkills() {
+  const list = [];
+  for (let u = 1; u <= 6; u++) skillsForUnit(u).forEach(s => list.push(s));
+  return list;
+}
+
+function isSkillUnlocked(skillId) {
+  if (STATE.freeMode) return true;
+  return !!STATE.unlocked[skillId];
+}
+function isSkillMastered(skillId) {
+  const c = STATE.completed[skillId];
+  return c && c.stars >= 3;
+}
+function skillStars(skillId) {
+  return (STATE.completed[skillId] && STATE.completed[skillId].stars) || 0;
+}
+function setFreeMode(enabled) {
+  STATE.freeMode = !!enabled;
+  save();
+  renderPath();
+  if (typeof sfxTap === "function") sfxTap();
+}
+
+function nextSkillId(skillId) {
+  const [u, i] = skillId.split("-").map(Number);
+  const unitSkills = skillsForUnit(u);
+  if (i < unitSkills.length) return u + "-" + (i + 1);
+  // Move to next unit
+  if (u < 6) return (u + 1) + "-1";
+  return null;
+}
+function unlockNext(skillId) {
+  const next = nextSkillId(skillId);
+  if (next && !STATE.unlocked[next]) STATE.unlocked[next] = true;
+}
+
+/* =======================================================================
+   RENDER — Path view
+   ======================================================================= */
+function renderPath() {
+  const container = document.getElementById("unitsContainer");
+  container.innerHTML = "";
+  // Free-mode class on pathView so CSS can restyle locked nodes
+  const pathView = document.getElementById("pathView");
+  if (pathView) pathView.classList.toggle("free-mode", !!STATE.freeMode);
+  const qb = document.getElementById("modeQuestBtn");
+  const fb = document.getElementById("modeFreeBtn");
+  const hint = document.getElementById("modeHint");
+  if (qb) qb.classList.toggle("active", !STATE.freeMode);
+  if (fb) fb.classList.toggle("active", !!STATE.freeMode);
+  if (hint) {
+    hint.innerHTML = STATE.freeMode
+      ? "<strong>Free Practice</strong> — tap any skill in any unit. Hearts + XP still count."
+      : "Quest Mode — complete each lesson to unlock the next.";
+  }
+  for (let u = 1; u <= 6; u++) {
+    const unit = UNITS[u];
+    const skills = skillsForUnit(u);
+    const masteredCount = skills.filter(s => isSkillMastered(s.id)).length;
+    const totalSkills = skills.length;
+
+    const section = document.createElement("div");
+    section.className = "unit-section";
+    const header = document.createElement("div");
+    header.className = "unit-header";
+    header.innerHTML = `
+      <div class="unit-header-icon">${unit.icon}</div>
+      <div class="unit-header-info">
+        <div class="unit-header-sub">Unit ${u}</div>
+        <div class="unit-header-title">${unit.title}</div>
+      </div>
+      <div class="unit-header-progress">${masteredCount}/${totalSkills} ⭐</div>
+    `;
+    section.appendChild(header);
+
+    const pathEl = document.createElement("div");
+    pathEl.className = "skill-path";
+    skills.forEach((skill, idx) => {
+      const unlocked = isSkillUnlocked(skill.id);
+      const mastered = isSkillMastered(skill.id);
+      const stars = skillStars(skill.id);
+      const current = unlocked && !mastered && (idx === 0 || isSkillMastered(skills[idx - 1].id));
+      const node = document.createElement("button");
+      node.className = "skill-node" + (unlocked ? "" : " locked") + (mastered ? " mastered" : "") + (current && !mastered ? " current" : "");
+      node.disabled = !unlocked;
+      node.innerHTML = `
+        <div class="skill-bubble">${skill.icon}</div>
+        <div class="skill-label">${skill.name}${stars > 0 ? " ★".repeat(stars) : ""}</div>
+      `;
+      if (unlocked) node.onclick = () => startLesson(skill.id);
+      else if (STATE.freeMode) { node.disabled = false; node.onclick = () => startLesson(skill.id); }
+      pathEl.appendChild(node);
+    });
+    section.appendChild(pathEl);
+    container.appendChild(section);
+  }
+}
+
+/* =======================================================================
+   LESSON ENGINE
+   ======================================================================= */
+const LESSON_LENGTH = 10; // 10 exercises per lesson
+
+function startLesson(skillId) {
+  refillHeartsIfDue();
+  if (STATE.hearts <= 0) { showView("noHeartsView"); return; }
+  const [u, i] = skillId.split("-").map(Number);
+  const skill = skillsForUnit(u).find(s => s.id === skillId);
+  if (!skill) return;
+  const words = skill.words.slice();
+  // Build exercise list
+  const exercises = [];
+  for (let k = 0; k < LESSON_LENGTH; k++) {
+    const word = words[k % words.length];
+    exercises.push(buildExercise(word, u, k));
+  }
+  // Shuffle
+  for (let k = exercises.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [exercises[k], exercises[j]] = [exercises[j], exercises[k]];
+  }
+  LESSON = {
+    skillId,
+    unit: u,
+    exercises,
+    index: 0,
+    correct: 0,
+    wrong: 0,
+    heartsLost: 0,
+    xpEarned: 0,
+    startedHearts: STATE.hearts
+  };
+  showView("lessonView");
+  renderExercise();
+}
+
+function buildExercise(term, unitNum, seed) {
+  const v = UNITS[unitNum].vocab[term];
+  // Pick an exercise type — rotate for variety
+  const types = ["enes", "esen", "def2term", "term2def", "cloze"];
+  // Every 4th becomes a match-grid
+  if (seed > 0 && seed % 4 === 3) return buildMatchExercise(term, unitNum);
+  const type = types[seed % types.length];
+  const distractors = pickDistractors(term, unitNum, 3);
+  if (type === "enes") {
+    return {
+      type: "mc",
+      kind: "enes",
+      prompt: term,
+      promptLabel: "Translate to Spanish",
+      correct: v.es,
+      options: shuffleWithCorrect(v.es, distractors.map(t => getTerm(t).es)),
+      term, explanation: v.def
+    };
+  }
+  if (type === "esen") {
+    return {
+      type: "mc",
+      kind: "esen",
+      prompt: v.es,
+      promptLabel: "What's this in English?",
+      correct: term,
+      options: shuffleWithCorrect(term, distractors),
+      term, explanation: v.def
+    };
+  }
+  if (type === "def2term") {
+    return {
+      type: "mc",
+      kind: "def2term",
+      prompt: v.def,
+      promptLabel: "Which term means this?",
+      correct: term,
+      options: shuffleWithCorrect(term, distractors),
+      term, explanation: v.def
+    };
+  }
+  if (type === "term2def") {
+    return {
+      type: "mc",
+      kind: "term2def",
+      prompt: term,
+      promptLabel: "What does this word mean?",
+      correct: v.def,
+      options: shuffleWithCorrect(v.def, distractors.map(t => getTerm(t).def)),
+      term, explanation: v.example || v.def
+    };
+  }
+  if (type === "cloze") {
+    let sentence = v.example || ("The word " + term + " is important.");
+    const re = new RegExp("\\b" + term.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "s?\\b", "gi");
+    let blanked = sentence.replace(re, '<span class="blank">_____</span>');
+    if (blanked === sentence) {
+      blanked = v.def + "<br><br>What word is this describing? <span class=\"blank\">_____</span>";
+    }
+    return {
+      type: "cloze",
+      kind: "cloze",
+      prompt: blanked,
+      promptLabel: "Fill in the blank",
+      correct: term,
+      options: shuffleWithCorrect(term, distractors),
+      term, explanation: v.def
+    };
+  }
+  return null;
+}
+
+function buildMatchExercise(term, unitNum) {
+  const pool = pickDistractors(term, unitNum, 3);
+  const terms = [term, ...pool];
+  const pairs = terms.map(t => ({ term: t, def: getTerm(t).def }));
+  return {
+    type: "match",
+    kind: "match",
+    prompt: "Match each term with its definition",
+    promptLabel: "Tap to match",
+    pairs,
+    term
+  };
+}
+
+function shuffleWithCorrect(correct, distractors) {
+  const all = [correct, ...distractors];
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return { items: all, correctIdx: all.indexOf(correct) };
+}
+
+function pickDistractors(target, unitNum, n) {
+  const unit = UNITS[unitNum];
+  const pool = Object.keys(unit.vocab).filter(t => t !== target);
+  if (pool.length < n) {
+    // add cross-unit
+    Object.values(UNITS).forEach(u => {
+      Object.keys(u.vocab).forEach(t => { if (t !== target && !pool.includes(t)) pool.push(t); });
+    });
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, n);
+}
+
+function getTerm(term) {
+  for (const u of Object.values(UNITS)) {
+    if (u.vocab[term]) return u.vocab[term];
+  }
+  return { es: "", def: "", defEs: "", example: "" };
+}
+
+/* -------- Exercise rendering -------- */
+function renderExercise() {
+  const ex = LESSON.exercises[LESSON.index];
+  const body = document.getElementById("lessonBody");
+  document.getElementById("lessonProgress").style.width = ((LESSON.index / LESSON_LENGTH) * 100) + "%";
+  document.getElementById("lessonHearts").textContent = STATE.hearts;
+  const bottom = document.getElementById("lessonBottom");
+  bottom.className = "lesson-bottom";
+  const btn = document.getElementById("lessonBtn");
+  btn.className = "duo-btn";
+  btn.textContent = "Check";
+  btn.disabled = true;
+
+  if (ex.type === "mc" || ex.type === "cloze") {
+    const isCloze = ex.type === "cloze";
+    body.innerHTML = `
+      <div class="lesson-prompt-label">${ex.promptLabel}</div>
+      ${isCloze ? `<div class="lesson-cloze">${ex.prompt}</div>` : `
+        <div class="lesson-prompt">
+          <div class="lesson-mascot">🦉</div>
+          <div class="lesson-bubble">${ex.kind === 'def2term' ? ex.prompt : ''}</div>
+        </div>
+        ${ex.kind !== 'def2term' ? `<div class="lesson-target-word">${ex.prompt}</div>` : ''}
+      `}
+      <div class="${ex.options.items.length <= 2 ? 'options-list' : 'options-grid'}" id="optionsContainer">
+        ${ex.options.items.map((opt, i) => `<button class="option-btn" data-idx="${i}" onclick="selectOption(${i})">${opt}</button>`).join("")}
+      </div>
+    `;
+    LESSON.selectedIdx = null;
+  } else if (ex.type === "match") {
+    LESSON.matchState = { selected: null, matched: 0, missed: 0 };
+    // Build tiles
+    const tiles = [];
+    ex.pairs.forEach((p, i) => {
+      tiles.push({ txt: p.term, pair: i, kind: "term" });
+      tiles.push({ txt: trim(p.def, 55), pair: i, kind: "def" });
+    });
+    for (let k = tiles.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [tiles[k], tiles[j]] = [tiles[j], tiles[k]];
+    }
+    body.innerHTML = `
+      <div class="lesson-prompt-label">${ex.promptLabel}</div>
+      <div class="lesson-prompt">
+        <div class="lesson-mascot">🦉</div>
+        <div class="lesson-bubble">${ex.prompt}</div>
+      </div>
+      <div class="match-grid" id="matchGrid">
+        ${tiles.map((t, i) => `<button class="match-tile" data-idx="${i}" data-pair="${t.pair}" data-kind="${t.kind}" onclick="matchTap(${i})">${t.txt}</button>`).join("")}
+      </div>
+    `;
+    // For match, check button is hidden (auto-completes)
+    btn.textContent = "Skip";
+    btn.disabled = false;
+  }
+}
+
+function trim(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+function selectOption(idx) {
+  sfxSelect();
+  const ex = LESSON.exercises[LESSON.index];
+  if (!ex || (ex.type !== "mc" && ex.type !== "cloze")) return;
+  const container = document.getElementById("optionsContainer");
+  container.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+  container.querySelector(`[data-idx="${idx}"]`).classList.add("selected");
+  LESSON.selectedIdx = idx;
+  document.getElementById("lessonBtn").disabled = false;
+}
+
+function matchTap(idx) {
+  const ms = LESSON.matchState;
+  const grid = document.getElementById("matchGrid");
+  const tile = grid.querySelector(`[data-idx="${idx}"]`);
+  if (!tile || tile.classList.contains("matched")) return;
+  if (!ms.selected) {
+    ms.selected = { idx, pair: tile.dataset.pair, kind: tile.dataset.kind, el: tile };
+    tile.classList.add("selected");
+    sfxTap();
+    return;
+  }
+  if (ms.selected.idx === idx) {
+    ms.selected.el.classList.remove("selected");
+    ms.selected = null;
+    return;
+  }
+  if (ms.selected.pair === tile.dataset.pair && ms.selected.kind !== tile.dataset.kind) {
+    ms.selected.el.classList.remove("selected");
+    ms.selected.el.classList.add("matched");
+    tile.classList.add("matched");
+    ms.matched += 1;
+    ms.selected = null;
+    sfxCorrect();
+    if (ms.matched >= LESSON.exercises[LESSON.index].pairs.length) {
+      setTimeout(() => finishExercise(ms.missed <= 1), 300);
+    }
+  } else {
+    ms.selected.el.classList.add("wrong-flash");
+    tile.classList.add("wrong-flash");
+    ms.missed += 1;
+    sfxWrong();
+    setTimeout(() => {
+      ms.selected.el.classList.remove("wrong-flash", "selected");
+      tile.classList.remove("wrong-flash");
+      ms.selected = null;
+    }, 380);
+  }
+}
+
+function handleLessonBtn() {
+  const btn = document.getElementById("lessonBtn");
+  if (btn.dataset.mode === "continue") return continueLesson();
+  const ex = LESSON.exercises[LESSON.index];
+  if (ex.type === "match") {
+    // Skip equals giving up this exercise = wrong
+    finishExercise(false);
+    return;
+  }
+  // Grade MC/Cloze
+  const correct = LESSON.selectedIdx === ex.options.correctIdx;
+  // Mark options
+  const container = document.getElementById("optionsContainer");
+  container.querySelectorAll(".option-btn").forEach((b, i) => {
+    b.disabled = true;
+    if (i === ex.options.correctIdx) b.classList.add("correct");
+    else if (i === LESSON.selectedIdx) b.classList.add("wrong");
+  });
+  finishExercise(correct);
+}
+
+function finishExercise(correct) {
+  const ex = LESSON.exercises[LESSON.index];
+  const bottom = document.getElementById("lessonBottom");
+  const btn = document.getElementById("lessonBtn");
+  if (correct) {
+    LESSON.correct += 1;
+    LESSON.xpEarned += 10;
+    sfxCorrect();
+    bottom.className = "lesson-bottom correct";
+    bottom.innerHTML = `
+      <div class="feedback-msg correct"><span>🎉</span><span>Nice work!</span></div>
+      <button class="duo-btn" id="lessonBtn" data-mode="continue" onclick="handleLessonBtn()">Continue</button>
+    `;
+  } else {
+    LESSON.wrong += 1;
+    loseHeart();
+    sfxWrong();
+    bottom.className = "lesson-bottom wrong";
+    const correctAnswer = (ex.type === "match")
+      ? "Too many misses — the answer will show next time."
+      : ex.options.items[ex.options.correctIdx];
+    bottom.innerHTML = `
+      <div class="feedback-msg wrong"><span>✗</span><span>Not quite.</span></div>
+      <div class="feedback-correct-answer">Correct answer: <strong>${correctAnswer}</strong>${ex.explanation ? "<br>" + ex.explanation : ""}</div>
+      <button class="duo-btn" id="lessonBtn" data-mode="continue" onclick="handleLessonBtn()">Got it</button>
+    `;
+  }
+  updateTopbar();
+}
+
+function continueLesson() {
+  LESSON.index += 1;
+  if (STATE.hearts <= 0) {
+    // Out of hearts mid-lesson
+    showView("noHeartsView");
+    return;
+  }
+  if (LESSON.index >= LESSON.exercises.length) {
+    finishLesson();
+    return;
+  }
+  renderExercise();
+}
+
+function loseHeart() {
+  if (STATE.hearts > 0) {
+    STATE.hearts -= 1;
+    LESSON.heartsLost += 1;
+    if (STATE.hearts === STATE.maxHearts - 1) STATE.lastHeartLoss = Date.now();
+    sfxHeartLoss();
+  }
+  save();
+}
+
+function finishLesson() {
+  const total = LESSON.correct + LESSON.wrong;
+  const acc = total > 0 ? LESSON.correct / total : 0;
+  let stars = 1;
+  if (acc >= 0.9) stars = 3;
+  else if (acc >= 0.7) stars = 2;
+  // Apply XP boost if active
+  let xp = LESSON.xpEarned;
+  if (STATE.xpBoost && STATE.xpBoost.expiresAt > Date.now()) xp *= 2;
+  const gems = 20 + (stars === 3 ? 30 : stars === 2 ? 10 : 0);
+  // Save progress
+  const prev = STATE.completed[LESSON.skillId] || { stars: 0, attempts: 0 };
+  STATE.completed[LESSON.skillId] = {
+    stars: Math.max(prev.stars, stars),
+    attempts: prev.attempts + 1,
+    xpEarned: (prev.xpEarned || 0) + xp
+  };
+  unlockNext(LESSON.skillId);
+  const prevLevel = STATE.level;
+  STATE.xp += xp;
+  STATE.gems += gems;
+  STATE.level = 1 + Math.floor(STATE.xp / 100);
+  STATE.lessonsDone += 1;
+  // Sound cues
+  setTimeout(() => sfxComplete(), 200);
+  if (STATE.level > prevLevel) setTimeout(() => sfxLevelUp(), 1200);
+  updateStreakOnActivity();
+  save();
+  renderResults(stars, xp, gems);
+  showView("resultsView");
+}
+
+function renderResults(stars, xp, gems) {
+  // Star pings as they animate in
+  for (let i = 0; i < stars; i++) setTimeout(() => sfxStar(), 200 + i * 250);
+  const el = document.getElementById("resultsContent");
+  const total = LESSON.correct + LESSON.wrong;
+  const acc = total > 0 ? Math.round((LESSON.correct / total) * 100) : 0;
+  el.innerHTML = `
+    <div class="results-mascot">🦉</div>
+    <h1>Lesson Complete!</h1>
+    <div class="results-stars">
+      <span class="results-star ${stars >= 1 ? 'earned' : ''}">⭐</span>
+      <span class="results-star ${stars >= 2 ? 'earned' : ''}">⭐</span>
+      <span class="results-star ${stars >= 3 ? 'earned' : ''}">⭐</span>
+    </div>
+    <div class="results-stats">
+      <div class="results-stat">
+        <div class="results-stat-label">XP</div>
+        <div class="results-stat-value">+${xp}</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-label">Gems</div>
+        <div class="results-stat-value">+${gems}</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-label">Accuracy</div>
+        <div class="results-stat-value">${acc}%</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-label">Streak</div>
+        <div class="results-stat-value">${STATE.streak} 🔥</div>
+      </div>
+    </div>
+    <button class="duo-btn" onclick="showView('pathView'); renderPath(); updateTopbar();">Continue</button>
+  `;
+}
+
+function exitLessonConfirm() {
+  if (!LESSON || LESSON.index === 0) {
+    showView("pathView"); renderPath(); updateTopbar();
+    return;
+  }
+  if (confirm("Exit lesson? Your progress in this lesson will be lost.")) {
+    LESSON = null;
+    showView("pathView"); renderPath(); updateTopbar();
+  }
+}
+
+/* =======================================================================
+   VIEWS / NAV
+   ======================================================================= */
+function showView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  // Hide top bar + bottom nav during lesson
+  const hideBars = id === "lessonView";
+  document.getElementById("topbar").style.display = hideBars ? "none" : "";
+  document.getElementById("bottomNav").classList.toggle("hidden", hideBars || id === "resultsView");
+  window.scrollTo({ top: 0, behavior: "auto" });
+  // Update bottom nav active
+  document.querySelectorAll(".bnav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.target === id);
+  });
+  if (id === "profileView") renderProfile();
+  if (id === "shopView") renderShop();
+  if (id === "pathView") renderPath();
+  if (typeof updateMusicForView === "function") updateMusicForView(id);
+}
+
+function navTo(id) {
+  showView(id);
+}
+
+/* =======================================================================
+   TOP BAR / PROFILE / SHOP
+   ======================================================================= */
+function updateTopbar() {
+  refillHeartsIfDue();
+  document.getElementById("tbHearts").textContent = STATE.hearts;
+  document.getElementById("tbGems").textContent = STATE.gems;
+  document.getElementById("tbStreak").textContent = STATE.streak;
+  document.getElementById("tbXP").textContent = STATE.xp;
+}
+
+function renderProfile() {
+  document.getElementById("profileName").textContent = STATE.name;
+  document.getElementById("profileLevel").textContent = STATE.level;
+  const xpIntoLevel = STATE.xp % 100;
+  document.getElementById("profileXpBar").style.width = xpIntoLevel + "%";
+  document.getElementById("profileXpLabel").textContent = xpIntoLevel + " / 100 XP";
+  document.getElementById("statTotalXP").textContent = STATE.xp;
+  document.getElementById("statStreak").textContent = STATE.streak;
+  // Count unique words learned (terms that appear in any completed skill)
+  let learnedWords = 0;
+  Object.keys(STATE.completed).forEach(skillId => {
+    const [u, i] = skillId.split("-").map(Number);
+    const s = skillsForUnit(u).find(x => x.id === skillId);
+    if (s) learnedWords += s.words.length;
+  });
+  document.getElementById("statWords").textContent = learnedWords;
+  document.getElementById("statLessons").textContent = STATE.lessonsDone;
+}
+
+function renderShop() {
+  document.getElementById("shopGems").textContent = STATE.gems;
+  // Disable buttons if can't afford
+  document.getElementById("buyHeartsBtn").disabled = STATE.gems < 350 || STATE.hearts >= STATE.maxHearts;
+  document.getElementById("buyBoostBtn").disabled = STATE.gems < 200;
+  document.getElementById("buyFreezeBtn").disabled = STATE.gems < 100;
+}
+
+/* =======================================================================
+   SHOP ACTIONS
+   ======================================================================= */
+function buyHeartRefill() {
+  if (STATE.gems < 350) { alert("Not enough gems."); return; }
+  STATE.gems -= 350;
+  STATE.hearts = STATE.maxHearts;
+  sfxPurchase();
+  save();
+  updateTopbar();
+  renderShop();
+  showView("pathView");
+  renderPath();
+}
+function buyXpBoost() {
+  if (STATE.gems < 200) return;
+  STATE.gems -= 200;
+  STATE.xpBoost = { expiresAt: Date.now() + 15 * 60 * 1000 };
+  sfxPurchase();
+  save();
+  updateTopbar(); renderShop();
+}
+function buyStreakFreeze() {
+  if (STATE.gems < 100) return;
+  STATE.gems -= 100;
+  STATE.streakFreezes += 1;
+  sfxPurchase();
+  save();
+  updateTopbar(); renderShop();
+}
+
+/* =======================================================================
+   MODALS
+   ======================================================================= */
+function showHeartsModal() {
+  refillHeartsIfDue();
+  const mins = Math.max(0, Math.ceil(((STATE.lastHeartLoss + HEART_REGEN_MS) - Date.now()) / 60000));
+  document.getElementById("heartsModalTitle").textContent = STATE.hearts + " Hearts";
+  document.getElementById("heartsModalMsg").textContent =
+    STATE.hearts >= STATE.maxHearts
+      ? "You have all your hearts. Go do a lesson!"
+      : "Next heart in about " + mins + " minute" + (mins === 1 ? "" : "s") + ".";
+  document.getElementById("heartsModal").classList.add("open");
+}
+function closeModal() {
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
+}
+
+function saveName() {
+  const inp = document.getElementById("nameInput");
+  STATE.name = (inp.value.trim() || "Historian").slice(0, 20);
+  save();
+  closeModal();
+  // Update hero text
+  const hero = document.querySelector(".path-hero p");
+  if (hero) hero.innerHTML = hero.innerHTML.replace("NAME_PLACEHOLDER", STATE.name);
+}
+
+function confirmReset() { document.getElementById("resetModal").classList.add("open"); }
+function doReset() {
+  localStorage.removeItem(STORAGE_KEY);
+  STATE = freshState();
+  save();
+  closeModal();
+  updateTopbar();
+  renderPath();
+  showView("pathView");
+}
+
+
+/* =======================================================================
+   SOUND EFFECTS + PROCEDURAL MUSIC (Duolingo-cheerful)
+   Web Audio API, no external files, shared mute toggle.
+   ======================================================================= */
+let audioCtx = null;
+let soundEnabled = localStorage.getItem("whi_duo_sound") !== "0";
+let musicGainNode = null;
+
+function initAudioCtx() {
+  if (audioCtx) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (Ctx) audioCtx = new Ctx();
+}
+
+function toneTo(freq, duration, type, vol, delay) {
+  type = type || "sine"; vol = vol || 0.2; delay = delay || 0;
+  if (!soundEnabled) return;
+  initAudioCtx();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + duration + 0.02);
+}
+
+function sweepTo(fStart, fEnd, duration, type, vol) {
+  type = type || "sine"; vol = vol || 0.18;
+  if (!soundEnabled) return;
+  initAudioCtx();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const t0 = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(fStart, t0);
+  osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + duration);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + duration + 0.02);
+}
+
+/* SFX palette — tuned to feel Duolingo-ish (bright, major, playful) */
+function sfxCorrect() {       // cheerful two-note rise
+  duckMusic(0.35);
+  toneTo(659, 0.10, "sine", 0.22);     // E5
+  toneTo(988, 0.18, "sine", 0.22, 0.08); // B5
+}
+function sfxWrong() {         // soft descending "mnh"
+  duckMusic(0.5);
+  toneTo(330, 0.15, "triangle", 0.18);
+  toneTo(247, 0.25, "triangle", 0.15, 0.10);
+}
+function sfxTap() {           // tiny tick
+  duckMusic(0.06);
+  toneTo(1200, 0.03, "sine", 0.08);
+}
+function sfxSelect() {        // bright click
+  duckMusic(0.08);
+  toneTo(880, 0.05, "triangle", 0.15);
+}
+function sfxHeartLoss() {     // muted thud
+  duckMusic(0.35);
+  toneTo(180, 0.12, "sawtooth", 0.12);
+  toneTo(140, 0.18, "sawtooth", 0.10, 0.08);
+}
+function sfxStar() {          // sparkly ping (per star earned)
+  duckMusic(0.3);
+  toneTo(1568, 0.10, "sine", 0.18);    // G6
+  toneTo(2093, 0.14, "sine", 0.18, 0.06); // C7
+}
+function sfxComplete() {      // lesson done fanfare
+  duckMusic(0.9);
+  const notes = [523, 659, 784, 1047, 1319]; // C, E, G, C, E
+  notes.forEach((n, i) => toneTo(n, 0.15, "triangle", 0.22, i * 0.08));
+}
+function sfxLevelUp() {       // big happy sweep
+  duckMusic(1.2);
+  sweepTo(400, 1200, 0.35, "triangle", 0.22);
+  toneTo(1568, 0.25, "sine", 0.22, 0.30);
+}
+function sfxPurchase() {      // shimmer
+  duckMusic(0.4);
+  toneTo(784, 0.06, "sine", 0.15);
+  toneTo(1047, 0.08, "sine", 0.15, 0.05);
+  toneTo(1319, 0.10, "sine", 0.15, 0.10);
+}
+
+/* =======================================================================
+   MUSIC — light C-major pentatonic loop, 90 BPM
+   Uses one master gain node so we can duck and mute cleanly.
+   ======================================================================= */
+const MUSIC = {
+  playing: false,
+  beat: 0,
+  nextNoteTime: 0,
+  interval: null,
+  baseGain: 0.10,
+  currentView: "pathView"
+};
+const M_TEMPO = 90;
+const M_SEC_PER_BEAT = 60 / M_TEMPO;
+const M_BEATS_PER_BAR = 4;
+const M_LOOP_BARS = 8;
+const M_LOOP_BEATS = M_BEATS_PER_BAR * M_LOOP_BARS;
+
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+// C major / A minor pentatonic feel — bright, simple, loopy
+const M_CHORDS = [
+  { root: 48, notes: [60, 64, 67] },   // C major (C4, E4, G4)
+  { root: 45, notes: [57, 60, 64] },   // A minor
+  { root: 41, notes: [57, 60, 65] },   // F major
+  { root: 43, notes: [59, 62, 67] }    // G major
+];
+const M_MELODY_NOTES = [72, 76, 79, 74, 72, 79, 76, 74]; // C5 E5 G5 D5 C5 G5 E5 D5
+
+function ensureMusicGain() {
+  initAudioCtx();
+  if (!audioCtx || musicGainNode) return;
+  musicGainNode = audioCtx.createGain();
+  musicGainNode.gain.value = 0;
+  musicGainNode.connect(audioCtx.destination);
+}
+
+function musicPad(midi, time, duration) {
+  if (!audioCtx || !musicGainNode) return;
+  const o1 = audioCtx.createOscillator();
+  const o2 = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  o1.type = "sine"; o2.type = "triangle";
+  o1.frequency.value = midiToFreq(midi);
+  o2.frequency.value = midiToFreq(midi) * 1.007;
+  filter.type = "lowpass";
+  filter.frequency.value = 1600;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(0.07, time + 0.3);
+  g.gain.linearRampToValueAtTime(0.04, time + duration * 0.7);
+  g.gain.linearRampToValueAtTime(0.0001, time + duration);
+  o1.connect(filter); o2.connect(filter); filter.connect(g); g.connect(musicGainNode);
+  o1.start(time); o2.start(time);
+  o1.stop(time + duration + 0.05); o2.stop(time + duration + 0.05);
+}
+function musicMelody(midi, time, duration) {
+  if (!audioCtx || !musicGainNode) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = "triangle";
+  o.frequency.value = midiToFreq(midi);
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(0.055, time + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.001, time + duration);
+  o.connect(g); g.connect(musicGainNode);
+  o.start(time); o.stop(time + duration + 0.05);
+}
+function musicBass(midi, time, duration) {
+  if (!audioCtx || !musicGainNode) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = "sine";
+  o.frequency.value = midiToFreq(midi - 12);
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(0.12, time + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.001, time + duration);
+  o.connect(g); g.connect(musicGainNode);
+  o.start(time); o.stop(time + duration + 0.05);
+}
+function musicHiHat(time) {
+  if (!audioCtx || !musicGainNode) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = "square";
+  o.frequency.value = 4200;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(0.006, time + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.03);
+  o.connect(g); g.connect(musicGainNode);
+  o.start(time); o.stop(time + 0.04);
+}
+
+function musicScheduleBeat(beatIdx, time) {
+  const barInLoop = Math.floor(beatIdx / M_BEATS_PER_BAR);
+  const beatInBar = beatIdx % M_BEATS_PER_BAR;
+  const chord = M_CHORDS[barInLoop % M_CHORDS.length];
+
+  if (beatInBar === 0) {
+    // Pad for whole bar
+    chord.notes.forEach(n => musicPad(n, time, M_SEC_PER_BEAT * M_BEATS_PER_BAR * 0.98));
+    musicBass(chord.root, time, M_SEC_PER_BEAT * 1.6);
+  }
+  if (beatInBar === 2) {
+    musicBass(chord.root, time, M_SEC_PER_BEAT * 1.0);
+  }
+  // Hi-hat offbeats for a little energy
+  musicHiHat(time);
+  // Melody on beats 1 and 3, rotating through the 8-note pattern
+  if (beatInBar === 0 || beatInBar === 2) {
+    const idx = (barInLoop * 2 + (beatInBar === 2 ? 1 : 0)) % M_MELODY_NOTES.length;
+    musicMelody(M_MELODY_NOTES[idx], time, M_SEC_PER_BEAT * 0.8);
+  }
+  // Accent on beat 4 occasionally
+  if (beatInBar === 3 && barInLoop % 2 === 1) {
+    const accentNote = M_MELODY_NOTES[(barInLoop * 2 + 1) % M_MELODY_NOTES.length] + 12;
+    musicMelody(accentNote, time, M_SEC_PER_BEAT * 0.4);
+  }
+}
+
+function musicScheduler() {
+  if (!MUSIC.playing || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const LOOKAHEAD = 0.2;
+  while (MUSIC.nextNoteTime < now + LOOKAHEAD) {
+    musicScheduleBeat(MUSIC.beat, MUSIC.nextNoteTime);
+    MUSIC.nextNoteTime += M_SEC_PER_BEAT;
+    MUSIC.beat = (MUSIC.beat + 1) % M_LOOP_BEATS;
+  }
+}
+
+function startMusic() {
+  if (!soundEnabled || MUSIC.playing) return;
+  initAudioCtx();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().then(() => { if (soundEnabled) _startMusicInner(); });
+    return;
+  }
+  _startMusicInner();
+}
+function _startMusicInner() {
+  ensureMusicGain();
+  if (!musicGainNode) return;
+  MUSIC.playing = true;
+  MUSIC.beat = 0;
+  MUSIC.nextNoteTime = audioCtx.currentTime + 0.05;
+  const now = audioCtx.currentTime;
+  musicGainNode.gain.cancelScheduledValues(now);
+  musicGainNode.gain.setValueAtTime(musicGainNode.gain.value, now);
+  musicGainNode.gain.linearRampToValueAtTime(MUSIC.baseGain, now + 0.8);
+  if (!MUSIC.interval) MUSIC.interval = setInterval(musicScheduler, 50);
+}
+function stopMusic(fadeSec) {
+  if (!MUSIC.playing) return;
+  if (fadeSec === undefined) fadeSec = 0.4;
+  MUSIC.playing = false;
+  if (!audioCtx || !musicGainNode) return;
+  const now = audioCtx.currentTime;
+  musicGainNode.gain.cancelScheduledValues(now);
+  musicGainNode.gain.setValueAtTime(musicGainNode.gain.value, now);
+  musicGainNode.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+  setTimeout(() => {
+    if (MUSIC.interval) { clearInterval(MUSIC.interval); MUSIC.interval = null; }
+  }, fadeSec * 1000 + 80);
+}
+function duckMusic(duration) {
+  if (!MUSIC.playing || !musicGainNode) return;
+  duration = duration || 0.3;
+  const now = audioCtx.currentTime;
+  musicGainNode.gain.cancelScheduledValues(now);
+  const cur = musicGainNode.gain.value || MUSIC.baseGain;
+  musicGainNode.gain.setValueAtTime(cur, now);
+  musicGainNode.gain.linearRampToValueAtTime(MUSIC.baseGain * 0.3, now + 0.04);
+  musicGainNode.gain.linearRampToValueAtTime(MUSIC.baseGain, now + duration);
+}
+
+/* Decide music state based on current view */
+function updateMusicForView(viewId) {
+  MUSIC.currentView = viewId;
+  if (!soundEnabled) { stopMusic(0.25); return; }
+  // Music on for: pathView, lessonView, shopView, profileView
+  // Music off for: resultsView, noHeartsView
+  if (viewId === "resultsView" || viewId === "noHeartsView") stopMusic(0.35);
+  else startMusic();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem("whi_duo_sound", soundEnabled ? "1" : "0"); } catch (e) {}
+  const btn = document.getElementById("soundToggleBtn");
+  if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+  if (soundEnabled) {
+    sfxTap();
+    updateMusicForView(MUSIC.currentView);
+  } else {
+    stopMusic(0.25);
+  }
+}
+
+/* Unlock audio on first user gesture */
+document.addEventListener("click", function unlockAudio() {
+  initAudioCtx();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if (soundEnabled && MUSIC.currentView !== "resultsView" && MUSIC.currentView !== "noHeartsView") {
+    startMusic();
+  }
+  document.removeEventListener("click", unlockAudio);
+}, { once: true });
+document.addEventListener("touchstart", function unlockAudio2() {
+  initAudioCtx();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if (soundEnabled && MUSIC.currentView !== "resultsView" && MUSIC.currentView !== "noHeartsView") {
+    startMusic();
+  }
+  document.removeEventListener("touchstart", unlockAudio2);
+}, { once: true });
+
+/* Pause music when tab hidden */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopMusic(0.15);
+  else if (soundEnabled) setTimeout(() => updateMusicForView(MUSIC.currentView), 120);
+});
+
+
+/* =======================================================================
+   DARK / LIGHT MODE
+   Persists in localStorage. Applied on DOMContentLoaded so no flash.
+   ======================================================================= */
+function isDarkMode() { return document.body.classList.contains("dark-mode"); }
+function applyTheme(dark) {
+  document.body.classList.toggle("dark-mode", !!dark);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = dark ? "☀️" : "🌙";
+  try { localStorage.setItem("whi_duo_theme", dark ? "dark" : "light"); } catch (e) {}
+}
+function toggleTheme() {
+  applyTheme(!isDarkMode());
+  if (typeof sfxTap === "function") sfxTap();
+}
+function loadTheme() {
+  try {
+    const saved = localStorage.getItem("whi_duo_theme");
+    if (saved === "dark") applyTheme(true);
+    else if (saved === "light") applyTheme(false);
+    else {
+      // Default: match system preference
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(prefersDark);
+    }
+  } catch (e) {}
+}
+
+/* =======================================================================
+   INIT
+   ======================================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  loadTheme();
+  load();
+  refillHeartsIfDue();
+  updateTopbar();
+  renderPath();
+  // Sound toggle icon
+  const sbtn = document.getElementById("soundToggleBtn");
+  if (sbtn) sbtn.textContent = soundEnabled ? "🔊" : "🔇";
+  // First-time name entry
+  if (!STATE.lastDayActive) {
+    setTimeout(() => document.getElementById("nameModal").classList.add("open"), 500);
+  } else {
+    // Update hero text with saved name
+    const hero = document.querySelector(".path-hero p");
+    if (hero) hero.innerHTML = hero.innerHTML.replace("NAME_PLACEHOLDER", STATE.name);
+  }
+  // Heart regen tick every minute
+  setInterval(() => {
+    refillHeartsIfDue();
+    updateTopbar();
+  }, 60000);
+});
+</script>
+</body>
+</html>

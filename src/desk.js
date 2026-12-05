@@ -74,6 +74,7 @@ async function handlePost(request, env, who) {
     if (kindKey === "resource") lessonId = null;
     const stars = Math.max(0, Math.min(4, Number(f.get("stars")) || 0));
     const topic = text("topic", 60) || null;
+    const series = text("series", 80) || null;
     if (!title) return problem(who, "Please give the activity a name.");
 
     let src = "";
@@ -94,8 +95,8 @@ async function handlePost(request, env, who) {
     }
 
     await env.DB.prepare(
-      "INSERT INTO materials (title, subject, level, topic, kind, lesson_id, stars, src, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(title, subject, level, topic, kind, lessonId, stars, src, who.name).run();
+      "INSERT INTO materials (title, subject, level, topic, kind, lesson_id, stars, src, created_by, series) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(title, subject, level, topic, kind, lessonId, stars, src, who.name, series).run();
     return redirect("/desk?done=material#materials");
   }
   if (action === "mat_hide") {
@@ -123,7 +124,7 @@ async function deskPage(env, who, done) {
     env.DB.prepare("SELECT id, body, created_by, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 10").all(),
     env.DB.prepare("SELECT id, title, subject, class_date, due_date FROM lessons WHERE active = 1 ORDER BY COALESCE(class_date, created_at) DESC LIMIT 20").all(),
     env.DB.prepare(
-      `SELECT m.id, m.title, m.subject, m.level, m.kind, m.stars, m.topic, m.created_at, l.title AS lesson
+      `SELECT m.id, m.title, m.subject, m.level, m.kind, m.stars, m.topic, m.series, m.created_at, l.title AS lesson
        FROM materials m LEFT JOIN lessons l ON l.id = m.lesson_id
        WHERE m.active = 1 ORDER BY m.created_at DESC LIMIT 40`
     ).all(),
@@ -134,6 +135,8 @@ async function deskPage(env, who, done) {
   const kindOptions = Object.entries(KINDS).map(([k, v]) => `<option value="${k}" data-stars="${v.stars}">${v.name}</option>`).join("");
   const lessonOptions = `<option value="">No lesson (regular activity)</option>` +
     lessons.results.map((l) => `<option value="${l.id}">${esc(l.title)}${l.class_date ? " · " + dayText(l.class_date) : ""}</option>`).join("");
+  const { results: seriesRows } = await env.DB.prepare("SELECT DISTINCT series FROM materials WHERE active = 1 AND series IS NOT NULL ORDER BY series").all();
+  const seriesList = seriesRows.map((r) => `<option value="${esc(r.series)}">`).join("");
   const topicList = [...TOPICS.sol, ...TOPICS.workkeys].map((t) => `<option value="${esc(t)}">`).join("");
 
   const doneMsg = { announce: "Announcement posted.", lesson: "Lesson added.", material: "Activity added." }[done];
@@ -148,7 +151,7 @@ async function deskPage(env, who, done) {
 
   const kindName = { resource: "Activity", main: "Must do", extra: "Extra" };
   const matList = mats.results.map((m) => `
-    <li class="row"><span><a href="/m/${m.id}">${esc(m.title)}</a><br><span class="small muted">${SUBJECTS[m.subject] ? SUBJECTS[m.subject].name : ""} · ${LEVELS[m.level] ? LEVELS[m.level].name : ""} · ${m.lesson && m.kind === "resource" ? "From class" : kindName[m.kind] || ""}${m.topic ? " · " + esc(m.topic) : ""}${m.lesson ? " · " + esc(m.lesson) : ""}${m.stars ? " · " + starText(m.stars) : ""}</span></span>
+    <li class="row"><span><a href="/m/${m.id}">${esc(m.title)}</a><br><span class="small muted">${SUBJECTS[m.subject] ? SUBJECTS[m.subject].name : ""} · ${LEVELS[m.level] ? LEVELS[m.level].name : ""} · ${m.lesson && m.kind === "resource" ? "From class" : kindName[m.kind] || ""}${m.topic ? " · " + esc(m.topic) : ""}${m.series ? " · " + esc(m.series) : ""}${m.lesson ? " · " + esc(m.lesson) : ""}${m.stars ? " · " + starText(m.stars) : ""}</span></span>
     ${hideButton("mat_hide", m.id, "activity")}</li>`).join("");
 
   return page("Posting desk", `
@@ -205,6 +208,10 @@ async function deskPage(env, who, done) {
         <label for="mp">Test topic (for SOL and WorkKeys)</label>
         <input id="mp" name="topic" list="topics" maxlength="60" placeholder="Biology, Reading, Applied Math…">
         <datalist id="topics">${topicList}</datalist>
+        <label for="mser">Series (optional)</label>
+        <input id="mser" name="series" maxlength="80" list="serieslist" placeholder="Worldwalker episodes">
+        <datalist id="serieslist">${seriesList}</datalist>
+        <p class="small muted" style="margin:4px 0 0">Activities with the same series name are folded together on the subject page.</p>
         <label for="mstar">Stars for finishing it</label>
         <select id="mstar" name="stars">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}"${n === 1 ? " selected" : ""}>${n ? starText(n) : "No stars"}</option>`).join("")}</select>
         <label for="mf">File (HTML, PDF or picture, under 10 MB)</label>

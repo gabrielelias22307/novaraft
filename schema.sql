@@ -102,3 +102,6 @@ CREATE TABLE IF NOT EXISTS private_messages (
   seen_by_leader INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS private_student ON private_messages (student_code, id);
+
+-- Added for SOL training: activities with the same series name are folded together.
+ALTER TABLE materials ADD COLUMN series TEXT;

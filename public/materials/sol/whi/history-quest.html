@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#4c1d95">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="History Quest">
+<meta name="description" content="World History to 1500 SOL study arcade — bilingual (English / Español) for ELL students.">
+<title>🏛️ History Quest — World History to 1500 SOL</title>
+<style>
+:root{
+  --bg:#eaf2ff; --bg2:#f4f9ff;
+  --card:#ffffff; --card2:#f2f6ff;
+  --ink:#132043; --ink-dim:#5b6a8f; --ink-faint:#8a97b8;
+  --line:#d9e3f7;
+  --origins:#c77d33; --classical:#2f6bff; --postclassical:#0d9488; --regional:#8b5cf6; --geography:#12b76a; --civics:#e11d63;
+  --star:#f5b81a; --flame:#ff6a2b; --good:#12b76a; --bad:#ef4757;
+  --accent:#2f6bff;
+  --radius:18px; --radius-sm:12px; --tap:52px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body.dark{
+  --bg:#0a1330; --bg2:#0e1a3d; --card:#152449; --card2:#1c2f5c;
+  --ink:#eaf1ff; --ink-dim:#9fb0d8; --ink-faint:#6b7ba6; --line:#26386b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;}
+body{background-image:radial-gradient(ellipse at 15% -5%,rgba(47,107,255,.14),transparent 55%),
+  radial-gradient(ellipse at 90% 5%,rgba(139,92,246,.12),transparent 50%),
+  radial-gradient(ellipse at 50% 110%,rgba(18,183,106,.10),transparent 55%);
+  padding-top:calc(60px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;}
+input{font-size:16px;font-family:inherit;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px;}
+
+/* TOP BAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:90;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+  padding:8px max(14px,env(safe-area-inset-left)) 8px max(14px,env(safe-area-inset-right));
+  padding-top:calc(8px + env(safe-area-inset-top,0px));min-height:56px;}
+body.dark .topbar{background:rgba(10,19,48,.86);}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.2px;display:flex;align-items:center;gap:7px;margin-right:auto;}
+.brand .logo{font-size:22px;}
+.tb-btn{width:44px;height:44px;border-radius:12px;background:var(--card2);display:flex;align-items:center;
+  justify-content:center;font-size:20px;border:1px solid var(--line);}
+.tb-btn:active{transform:scale(.94);}
+.lang-toggle{display:inline-flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;font-weight:800;font-size:14px;}
+.lang-toggle button{padding:7px 13px;color:var(--accent);min-width:44px;}
+.lang-toggle button.on{background:var(--accent);color:#fff;}
+
+/* SHELL */
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;}
+.screen{display:none;} .screen.on{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* STATS ROW */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 8px;text-align:center;box-shadow:0 4px 14px rgba(20,40,90,.05);}
+.stat .n{font-size:24px;font-weight:800;line-height:1.1;}
+.stat .l{font-size:12px;color:var(--ink-dim);font-weight:600;margin-top:2px;}
+.stat.exam .n{color:var(--accent);} .stat.tap{cursor:pointer;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#c77d33,#7c3aed);color:#fff;border-radius:var(--radius);
+  padding:18px 18px;margin-bottom:18px;box-shadow:0 10px 26px rgba(124,58,237,.30);}
+.hero h1{margin:0 0 4px;font-size:22px;font-weight:800;}
+.hero p{margin:0;opacity:.92;font-size:15px;}
+.hero .lvl{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.bar{flex:1;height:12px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;}
+.bar > i{display:block;height:100%;background:var(--star);border-radius:99px;transition:width .5s;}
+
+.section-title{font-size:14px;font-weight:800;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.6px;margin:22px 2px 12px;}
+
+/* CATEGORY CARDS */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 14px;text-align:left;
+  box-shadow:0 6px 18px rgba(20,40,90,.06);position:relative;overflow:hidden;min-height:118px;display:flex;flex-direction:column;}
+.cat:active{transform:scale(.97);}
+.cat .ic{font-size:30px;}
+.cat .nm{font-weight:800;font-size:15px;margin-top:6px;line-height:1.2;}
+.cat .es{font-size:13px;color:var(--ink-dim);font-weight:600;}
+.cat .pg{margin-top:auto;padding-top:10px;font-size:12px;color:var(--ink-faint);font-weight:700;}
+.cat .pgbar{height:7px;background:var(--card2);border-radius:99px;margin-top:4px;overflow:hidden;}
+.cat .pgbar > i{display:block;height:100%;border-radius:99px;transition:width .5s;}
+.cat[data-c=origins]{border-top:5px solid var(--origins);} .cat[data-c=origins] .pgbar>i{background:var(--origins);}
+.cat[data-c=classical]{border-top:5px solid var(--classical);} .cat[data-c=classical] .pgbar>i{background:var(--classical);}
+.cat[data-c=postclassical]{border-top:5px solid var(--postclassical);} .cat[data-c=postclassical] .pgbar>i{background:var(--postclassical);}
+.cat[data-c=regional]{border-top:5px solid var(--regional);} .cat[data-c=regional] .pgbar>i{background:var(--regional);}
+.cat[data-c=geography]{border-top:5px solid var(--geography);} .cat[data-c=geography] .pgbar>i{background:var(--geography);}
+.cat[data-c=civics]{border-top:5px solid var(--civics);} .cat[data-c=civics] .pgbar>i{background:var(--civics);}
+
+/* BIG BUTTONS */
+.bigbtns{display:flex;gap:12px;margin:18px 0 6px;}
+.pbtn{flex:1;border-radius:var(--radius);padding:16px 10px;font-weight:800;font-size:17px;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);}
+.pbtn.play{background:linear-gradient(135deg,#12b76a,#0e9d5b);color:#fff;box-shadow:0 8px 20px rgba(18,183,106,.30);}
+.pbtn.vocab{background:var(--card);border:2px solid var(--accent);color:var(--accent);}
+.pbtn:active{transform:scale(.97);}
+
+/* QUIZ */
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
+.qcat{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;}
+.qcount{font-size:14px;font-weight:700;color:var(--ink-dim);}
+.qprog{height:9px;background:var(--card2);border-radius:99px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);}
+.qprog > i{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#8b5cf6);border-radius:99px;transition:width .4s;}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;box-shadow:0 8px 24px rgba(20,40,90,.08);}
+.stem-row{display:flex;align-items:flex-start;gap:10px;}
+.stem{flex:1;font-size:20px;font-weight:800;line-height:1.4;}
+.stem-es{font-size:16px;color:var(--ink-dim);font-weight:600;font-style:italic;margin-top:2px;}
+.spk{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:var(--card2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:21px;}
+.spk:active{transform:scale(.9);background:var(--accent);}
+.spk.sm{width:36px;height:36px;font-size:17px;}
+.esline{display:flex;align-items:center;gap:8px;margin-top:6px;}
+mark.vocab{background:linear-gradient(180deg,transparent 55%,rgba(245,184,26,.55) 55%);color:inherit;
+  font-weight:800;padding:0 1px;border-radius:3px;}
+
+.choices{display:flex;flex-direction:column;gap:11px;margin-top:18px;}
+.choice{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius-sm);
+  padding:14px 14px;font-size:16px;font-weight:600;display:flex;align-items:flex-start;gap:11px;min-height:var(--tap);line-height:1.35;}
+.choice:active{transform:scale(.99);}
+.choice .letter{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--card2);color:var(--ink-dim);
+  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.choice .ctext{flex:1;} .choice .ces{display:block;font-size:14px;color:var(--ink-dim);font-weight:600;font-style:italic;margin-top:2px;}
+.choice.correct{border-color:var(--good);background:rgba(18,183,106,.10);}
+.choice.correct .letter{background:var(--good);color:#fff;}
+.choice.wrong{border-color:var(--bad);background:rgba(239,71,87,.09);}
+.choice.wrong .letter{background:var(--bad);color:#fff;}
+.choice:disabled{opacity:1;cursor:default;}
+.choice.dim{opacity:.5;}
+
+/* fill input */
+.fillbox{margin-top:16px;display:flex;gap:9px;}
+.fillbox input{flex:1;padding:14px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--card2);font-weight:700;}
+.fillbox input:focus{border-color:var(--accent);outline:none;}
+
+.feedback{margin-top:16px;border-radius:var(--radius-sm);padding:14px;font-size:15px;line-height:1.5;display:none;}
+.feedback.show{display:block;animation:fade .2s;}
+.feedback.ok{background:rgba(18,183,106,.12);border:1px solid var(--good);}
+.feedback.no{background:rgba(239,71,87,.10);border:1px solid var(--bad);}
+.feedback .ftag{font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.feedback .fes{color:var(--ink-dim);font-style:italic;margin-top:5px;display:block;}
+.nextbtn{width:100%;margin-top:16px;background:linear-gradient(135deg,#2f6bff,#1e50d6);color:#fff;font-weight:800;
+  font-size:17px;padding:15px;border-radius:var(--radius);min-height:var(--tap);}
+.nextbtn:active{transform:scale(.98);}
+.submitbtn{width:100%;margin-top:16px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;padding:14px;border-radius:var(--radius);min-height:var(--tap);}
+
+/* VOCAB CARD */
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 18px;text-align:center;
+  box-shadow:0 8px 24px rgba(20,40,90,.08);min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.vcard .vic{font-size:64px;}
+.vcard .vterm{font-size:28px;font-weight:800;margin-top:10px;}
+.vcard .vterm-es{font-size:19px;color:var(--accent);font-weight:700;}
+.vcard .vdef{margin-top:16px;font-size:16px;line-height:1.55;text-align:left;background:var(--card2);border-radius:var(--radius-sm);padding:14px;}
+.vcard .vdef .ves{color:var(--ink-dim);font-style:italic;display:block;margin-top:8px;}
+.vnav{display:flex;gap:12px;margin-top:16px;align-items:center;}
+.vnav button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:14px;font-weight:800;font-size:16px;min-height:var(--tap);}
+.vnav button.prim{background:var(--accent);color:#fff;border-color:var(--accent);}
+.vnav button:active{transform:scale(.97);}
+.vmeta{font-size:13px;color:var(--ink-faint);font-weight:700;text-align:center;margin-top:12px;}
+
+/* RESULTS */
+.results{text-align:center;padding:10px 0;}
+.results .big{font-size:60px;}
+.results h2{font-size:26px;font-weight:800;margin:8px 0 2px;}
+.results .score{font-size:44px;font-weight:800;margin:14px 0 2px;}
+.results .sub{color:var(--ink-dim);font-size:15px;}
+.rrow{display:flex;gap:12px;margin-top:22px;}
+.rrow button{flex:1;border-radius:var(--radius);padding:15px;font-weight:800;font-size:16px;min-height:var(--tap);}
+.rrow .again{background:linear-gradient(135deg,#12b76a,#0e9d5b);color:#fff;}
+.rrow .home{background:var(--card);border:2px solid var(--line);}
+
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink-dim);font-size:15px;margin-bottom:14px;padding:8px 4px;}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:120;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal.on{display:flex;animation:fade .2s;}
+.msheet{background:var(--card);border-radius:var(--radius);padding:22px 18px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);}
+.msheet h3{margin:0 0 4px;font-size:20px;font-weight:800;}
+.msheet p{margin:0 0 14px;color:var(--ink-dim);font-size:14px;}
+.msheet label{font-size:13px;font-weight:700;color:var(--ink-dim);display:block;margin:12px 0 5px;}
+.msheet input,.msheet select{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card2);font-weight:700;}
+.msheet .mbtns{display:flex;gap:10px;margin-top:18px;}
+.msheet .mbtns button{flex:1;padding:13px;border-radius:12px;font-weight:800;font-size:15px;}
+.msheet .save{background:var(--accent);color:#fff;} .msheet .cancel{background:var(--card2);border:1px solid var(--line);}
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);}
+.setrow:last-of-type{border-bottom:none;}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:800;font-size:15px;z-index:130;
+  opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="logo">🏛️</span><span>History Quest</span></div>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="langEn" onclick="setLang('en')">EN</button>
+    <button id="langEs" onclick="setLang('es')">ES</button>
+  </div>
+  <button class="tb-btn" id="soundBtn" onclick="toggleSound()" aria-label="Sound">🔊</button>
+  <button class="tb-btn" onclick="openSettings()" aria-label="Settings">⚙️</button>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="screen on" id="scHome">
+    <div class="hero">
+      <h1 id="heroTitle">World History to 1500</h1>
+      <p id="heroSub">Practice for your test. ¡Practica para tu examen!</p>
+      <div class="lvl">
+        <span style="font-weight:800" id="lvlLabel">Lv 1</span>
+        <div class="bar"><i id="lvlBar" style="width:0%"></i></div>
+        <span style="font-weight:800" id="lvlStars">0★</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stStreak">🔥 0</div><div class="l" data-t="streak">Streak</div></div>
+      <div class="stat"><div class="n" id="stStars">⭐ 0</div><div class="l" data-t="stars">Stars</div></div>
+      <div class="stat exam tap" onclick="openExam()"><div class="n" id="stExam">—</div><div class="l" data-t="examin">Test in</div></div>
+    </div>
+
+    <div class="bigbtns">
+      <button class="pbtn play" onclick="startQuiz('all')"><span>▶️</span><span data-t="play">Play mixed</span></button>
+      <button class="pbtn vocab" onclick="startVocab('all')"><span>🃏</span><span data-t="vocab">Vocab</span></button>
+    </div>
+
+    <div class="section-title" data-t="topics">Topics · Temas</div>
+    <div class="cats" id="catGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="scQuiz">
+    <button class="back" onclick="confirmHome()">‹ <span data-t="back">Back</span></button>
+    <div class="qhead">
+      <div class="qcat" id="qCat"></div>
+      <div class="qcount" id="qCount"></div>
+    </div>
+    <div class="qprog"><i id="qProg" style="width:0%"></i></div>
+    <div class="qcard" id="qCard"></div>
+  </div>
+
+  <!-- VOCAB -->
+  <div class="screen" id="scVocab">
+    <button class="back" onclick="showHome()">‹ <span data-t="back">Back</span></button>
+    <div class="qhead"><div class="qcat" id="vCatName"></div><div class="qcount" id="vCount"></div></div>
+    <div class="vcard" id="vCard"></div>
+    <div class="vnav">
+      <button onclick="vocabPrev()">‹ <span data-t="prev">Back</span></button>
+      <button class="prim" onclick="vocabNext()"><span data-t="next">Next</span> ›</button>
+    </div>
+    <div class="vmeta" id="vMeta"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="scResults">
+    <div class="results" id="resBody"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="setModal">
+  <div class="msheet">
+    <h3 data-t="settings">Settings</h3>
+    <div class="setrow"><span data-t="darkmode">Dark mode 🌙</span><button class="tb-btn" onclick="toggleDark()" id="darkBtn">☀️</button></div>
+    <div class="setrow"><span data-t="sound2">Read-aloud sound 🔊</span><button class="tb-btn" onclick="toggleSound()" id="soundBtn2">🔊</button></div>
+    <label data-t="examdate">Test date (SOL)</label>
+    <input type="date" id="examInput">
+    <label data-t="voicespeed">Read-aloud speed</label>
+    <select id="rateInput">
+      <option value="0.7">🐢 Slow</option>
+      <option value="0.85" selected>Normal</option>
+      <option value="1">🐇 Fast</option>
+    </select>
+    <div class="mbtns">
+      <button class="cancel" onclick="closeSettings()" data-t="close">Close</button>
+      <button class="save" onclick="saveSettings2()" data-t="save">Save</button>
+    </div>
+    <button style="width:100%;margin-top:14px;color:var(--bad);font-weight:700;font-size:14px" onclick="resetProgress()" data-t="reset">Reset all progress</button>
+  </div>
+</div>
+
+<!-- EXAM MODAL -->
+<div class="modal" id="examModal">
+  <div class="msheet">
+    <h3 data-t="examdate">Test date (SOL)</h3>
+    <p data-t="examhint">Set your World History SOL test date to see the countdown.</p>
+    <input type="date" id="examInput2">
+    <div class="mbtns">
+      <button class="cancel" onclick="closeExam()" data-t="close">Close</button>
+      <button class="save" onclick="saveExam()" data-t="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====================== DATA (injected) ====================== */
+const VOCAB = [{"cat": "origins", "icon": "🪨", "en": "Paleolithic Era", "es": "Era Paleolítica", "defEn": "The Old Stone Age, when early humans were hunter-gatherers who used simple stone tools and fire.", "defEs": "La Edad de Piedra Antigua, cuando los primeros humanos eran cazadores-recolectores que usaban herramientas de piedra y fuego."}, {"cat": "origins", "icon": "🌾", "en": "Neolithic Revolution", "es": "Revolución Neolítica", "defEn": "When people learned to farm and raise animals, about 8000 B.C. It let them live in one place.", "defEs": "Cuando la gente aprendió a cultivar y criar animales, hacia 8000 a.C. Les permitió vivir en un solo lugar."}, {"cat": "origins", "icon": "🏹", "en": "Hunter-gatherer", "es": "Cazador-recolector", "defEn": "A person who gets food by hunting animals and gathering plants, instead of farming.", "defEs": "Una persona que consigue comida cazando animales y recolectando plantas, en lugar de cultivar."}, {"cat": "origins", "icon": "🏙️", "en": "Civilization", "es": "Civilización", "defEn": "A complex society with cities, government, writing, and jobs beyond farming.", "defEs": "Una sociedad compleja con ciudades, gobierno, escritura y trabajos más allá de la agricultura."}, {"cat": "origins", "icon": "✍️", "en": "Cuneiform", "es": "Cuneiforme", "defEn": "One of the first writing systems, made with wedge marks on clay, used in Mesopotamia.", "defEs": "Uno de los primeros sistemas de escritura, hecho con marcas en forma de cuña sobre arcilla, usado en Mesopotamia."}, {"cat": "origins", "icon": "𓂀", "en": "Hieroglyphics", "es": "Jeroglíficos", "defEn": "The picture-writing system used by ancient Egypt.", "defEs": "El sistema de escritura con dibujos usado por el antiguo Egipto."}, {"cat": "origins", "icon": "✡️", "en": "Judaism", "es": "Judaísmo", "defEn": "The religion of the ancient Hebrews and the first major monotheism (belief in one God).", "defEs": "La religión de los antiguos hebreos y el primer gran monoteísmo (creencia en un solo Dios)."}, {"cat": "origins", "icon": "🕉️", "en": "Hinduism", "es": "Hinduismo", "defEn": "A major religion from India with many gods, and beliefs in reincarnation and karma.", "defEs": "Una gran religión de la India con muchos dioses y creencias en la reencarnación y el karma."}, {"cat": "origins", "icon": "☸️", "en": "Buddhism", "es": "Budismo", "defEn": "A religion started in India by the Buddha that teaches an end to suffering through right living.", "defEs": "Una religión iniciada en la India por Buda que enseña el fin del sufrimiento a través del buen vivir."}, {"cat": "origins", "icon": "📜", "en": "Confucianism", "es": "Confucianismo", "defEn": "A Chinese way of thinking from Confucius about respect, family, and good behavior in society.", "defEs": "Una forma de pensar china de Confucio sobre el respeto, la familia y el buen comportamiento en la sociedad."}, {"cat": "origins", "icon": "👑", "en": "Dynasty", "es": "Dinastía", "defEn": "A line of rulers from the same family who pass power from parent to child.", "defEs": "Una serie de gobernantes de la misma familia que pasan el poder de padres a hijos."}, {"cat": "classical", "icon": "🏛️", "en": "Democracy", "es": "Democracia", "defEn": "A government where citizens hold power and vote. It began in ancient Athens, Greece.", "defEs": "Un gobierno donde los ciudadanos tienen el poder y votan. Comenzó en la antigua Atenas, Grecia."}, {"cat": "classical", "icon": "🏙️", "en": "City-state", "es": "Ciudad-estado", "defEn": "An independent city that rules itself and the land around it, like Athens or Sparta.", "defEs": "Una ciudad independiente que se gobierna a sí misma y a la tierra a su alrededor, como Atenas o Esparta."}, {"cat": "classical", "icon": "🤔", "en": "Philosophy", "es": "Filosofía", "defEn": "The study of big ideas about life, truth, and how to live. Socrates, Plato, and Aristotle were Greek philosophers.", "defEs": "El estudio de grandes ideas sobre la vida, la verdad y cómo vivir. Sócrates, Platón y Aristóteles fueron filósofos griegos."}, {"cat": "classical", "icon": "🌍", "en": "Hellenistic culture", "es": "Cultura helenística", "defEn": "The blend of Greek and Eastern culture spread by Alexander the Great across his empire.", "defEs": "La mezcla de cultura griega y oriental difundida por Alejandro Magno por todo su imperio."}, {"cat": "classical", "icon": "🏺", "en": "Mythology", "es": "Mitología", "defEn": "Stories about gods and heroes that a culture used to explain the world, like Greek and Roman myths.", "defEs": "Historias sobre dioses y héroes que una cultura usaba para explicar el mundo, como los mitos griegos y romanos."}, {"cat": "classical", "icon": "⚔️", "en": "Empire", "es": "Imperio", "defEn": "A large area with many peoples and lands ruled by one government or leader.", "defEs": "Una zona grande con muchos pueblos y tierras gobernada por un solo gobierno o líder."}, {"cat": "classical", "icon": "✝️", "en": "Christianity", "es": "Cristianismo", "defEn": "A monotheistic religion based on the teachings of Jesus. It began in the Roman Empire and spread widely.", "defEs": "Una religión monoteísta basada en las enseñanzas de Jesús. Comenzó en el Imperio romano y se difundió mucho."}, {"cat": "classical", "icon": "🌉", "en": "Aqueduct", "es": "Acueducto", "defEn": "A Roman structure that carried water long distances into cities.", "defEs": "Una estructura romana que llevaba agua a las ciudades por largas distancias."}, {"cat": "classical", "icon": "🕊️", "en": "Pax Romana", "es": "Pax Romana", "defEn": "The 'Roman Peace,' about 200 years of peace and stability across the Roman Empire.", "defEs": "La 'Paz Romana', unos 200 años de paz y estabilidad en todo el Imperio romano."}, {"cat": "postclassical", "icon": "🏰", "en": "Byzantine Empire", "es": "Imperio bizantino", "defEn": "The Eastern Roman Empire, centered at Constantinople, that lasted about 1000 years after Rome fell.", "defEs": "El Imperio romano de Oriente, centrado en Constantinopla, que duró unos 1000 años tras la caída de Roma."}, {"cat": "postclassical", "icon": "⚖️", "en": "Justinian's Code", "es": "Código de Justiniano", "defEn": "The Byzantine emperor Justinian's collection and update of Roman laws.", "defEs": "La recopilación y actualización de las leyes romanas hecha por el emperador bizantino Justiniano."}, {"cat": "postclassical", "icon": "☪️", "en": "Islam", "es": "Islam", "defEn": "A monotheistic religion founded by Muhammad around 600 A.D., based on the Quran.", "defEs": "Una religión monoteísta fundada por Mahoma hacia el año 600 d.C., basada en el Corán."}, {"cat": "postclassical", "icon": "📖", "en": "Quran", "es": "Corán", "defEn": "The holy book of Islam, believed by Muslims to be the word of God given to Muhammad.", "defEs": "El libro sagrado del Islam, que los musulmanes creen es la palabra de Dios dada a Mahoma."}, {"cat": "postclassical", "icon": "🕌", "en": "Mosque", "es": "Mezquita", "defEn": "A building where Muslims gather to pray.", "defEs": "Un edificio donde los musulmanes se reúnen para orar."}, {"cat": "postclassical", "icon": "🤴", "en": "Charlemagne", "es": "Carlomagno", "defEn": "A Frankish king who united much of Western Europe around 800 A.D. and revived the idea of the Roman Empire.", "defEs": "Un rey franco que unió gran parte de Europa Occidental hacia el año 800 d.C. y revivió la idea del Imperio romano."}, {"cat": "postclassical", "icon": "⛪", "en": "Middle Ages", "es": "Edad Media", "defEn": "The period in Europe from about 500 to 1500 A.D., between the fall of Rome and the Renaissance.", "defEs": "El período en Europa de unos 500 a 1500 d.C., entre la caída de Roma y el Renacimiento."}, {"cat": "postclassical", "icon": "🙏", "en": "Monastery", "es": "Monasterio", "defEn": "A place where monks live, pray, and preserved learning during the Middle Ages.", "defEs": "Un lugar donde los monjes viven, oran y conservaron el conocimiento durante la Edad Media."}, {"cat": "regional", "icon": "🐫", "en": "Silk Road", "es": "Ruta de la Seda", "defEn": "A network of trade routes across Asia that carried goods and ideas between China, the Middle East, and Europe.", "defEs": "Una red de rutas comerciales por Asia que llevaba bienes e ideas entre China, el Medio Oriente y Europa."}, {"cat": "regional", "icon": "🌍", "en": "Mali", "es": "Malí", "defEn": "A rich West African empire known for gold and its ruler Mansa Musa and the city of Timbuktu.", "defEs": "Un rico imperio de África Occidental conocido por el oro, su gobernante Mansa Musa y la ciudad de Tombuctú."}, {"cat": "regional", "icon": "💰", "en": "Mansa Musa", "es": "Mansa Musa", "defEn": "The wealthy king of Mali famous for his gold and his pilgrimage to Mecca.", "defEs": "El rico rey de Malí famoso por su oro y su peregrinación a La Meca."}, {"cat": "regional", "icon": "🏯", "en": "Samurai", "es": "Samurái", "defEn": "A warrior class in feudal Japan who served lords and followed a strict code of honor.", "defEs": "Una clase guerrera del Japón feudal que servía a los señores y seguía un estricto código de honor."}, {"cat": "regional", "icon": "⛩️", "en": "Shinto", "es": "Sintoísmo", "defEn": "The traditional religion of Japan that honors nature spirits called kami.", "defEs": "La religión tradicional de Japón que honra a los espíritus de la naturaleza llamados kami."}, {"cat": "regional", "icon": "🌽", "en": "Maya", "es": "Maya", "defEn": "An early American civilization in Mexico and Central America known for writing, math, and pyramids.", "defEs": "Una civilización americana temprana en México y Centroamérica conocida por la escritura, las matemáticas y las pirámides."}, {"cat": "regional", "icon": "🦅", "en": "Aztec", "es": "Azteca", "defEn": "A powerful empire in central Mexico with its capital at Tenochtitlan.", "defEs": "Un poderoso imperio en el centro de México con su capital en Tenochtitlan."}, {"cat": "regional", "icon": "🏔️", "en": "Inca", "es": "Inca", "defEn": "A large empire in the Andes Mountains of South America, known for roads and stone cities.", "defEs": "Un gran imperio en los Andes de Sudamérica, conocido por sus caminos y ciudades de piedra."}, {"cat": "regional", "icon": "✝️", "en": "Crusades", "es": "Cruzadas", "defEn": "A series of religious wars where European Christians tried to take the Holy Land from Muslims.", "defEs": "Una serie de guerras religiosas donde los cristianos europeos intentaron tomar Tierra Santa de los musulmanes."}, {"cat": "regional", "icon": "🐎", "en": "Mongols", "es": "Mongoles", "defEn": "Nomadic warriors from Central Asia who built the largest land empire in history under Genghis Khan.", "defEs": "Guerreros nómadas de Asia Central que construyeron el imperio terrestre más grande de la historia bajo Gengis Kan."}, {"cat": "regional", "icon": "💀", "en": "Black Death", "es": "Peste Negra", "defEn": "A deadly plague that killed about one-third of Europe's people in the 1300s.", "defEs": "Una peste mortal que mató a cerca de un tercio de la población de Europa en el siglo XIV."}, {"cat": "regional", "icon": "🎨", "en": "Renaissance", "es": "Renacimiento", "defEn": "A 'rebirth' of art and learning in Europe starting in Italy around 1350, inspired by Greece and Rome.", "defEs": "Un 'renacer' del arte y el saber en Europa que comenzó en Italia hacia 1350, inspirado en Grecia y Roma."}, {"cat": "regional", "icon": "💡", "en": "Humanism", "es": "Humanismo", "defEn": "A Renaissance way of thinking that focused on human potential, achievements, and the individual.", "defEs": "Una forma de pensar del Renacimiento que se centraba en el potencial humano, los logros y el individuo."}, {"cat": "geography", "icon": "🏞️", "en": "River valley civilization", "es": "Civilización del valle de un río", "defEn": "An early civilization that grew along a river, like the Nile or Tigris-Euphrates, using its water and rich soil.", "defEs": "Una civilización temprana que creció junto a un río, como el Nilo o el Tigris-Éufrates, usando su agua y suelo fértil."}, {"cat": "geography", "icon": "🌊", "en": "Mesopotamia", "es": "Mesopotamia", "defEn": "The 'land between rivers' (Tigris and Euphrates), one of the first civilizations, in modern Iraq.", "defEs": "La 'tierra entre ríos' (Tigris y Éufrates), una de las primeras civilizaciones, en el actual Irak."}, {"cat": "geography", "icon": "🏜️", "en": "Nile River", "es": "Río Nilo", "defEn": "The long river in Egypt whose yearly floods made farming possible in the desert.", "defEs": "El largo río de Egipto cuyas inundaciones anuales hicieron posible la agricultura en el desierto."}, {"cat": "geography", "icon": "🗺️", "en": "Peninsula", "es": "Península", "defEn": "Land almost surrounded by water. Greece and Italy are peninsulas, which helped their sea trade.", "defEs": "Tierra casi rodeada de agua. Grecia e Italia son penínsulas, lo que ayudó a su comercio marítimo."}, {"cat": "geography", "icon": "🚢", "en": "Mediterranean Sea", "es": "Mar Mediterráneo", "defEn": "The sea that connected Greece, Rome, Egypt, and other lands for trade and travel.", "defEs": "El mar que conectó a Grecia, Roma, Egipto y otras tierras para el comercio y los viajes."}, {"cat": "geography", "icon": "🌧️", "en": "Monsoon", "es": "Monzón", "defEn": "Seasonal winds in South Asia that bring heavy rain, important for farming in India.", "defEs": "Vientos estacionales en el sur de Asia que traen fuertes lluvias, importantes para la agricultura en la India."}, {"cat": "geography", "icon": "🏛️", "en": "Constantinople", "es": "Constantinopla", "defEn": "The capital of the Byzantine Empire, placed where Europe meets Asia — a great trade location.", "defEs": "La capital del Imperio bizantino, ubicada donde Europa se encuentra con Asia — un gran punto de comercio."}, {"cat": "geography", "icon": "🏜️", "en": "Sahara Desert", "es": "Desierto del Sahara", "defEn": "The huge desert in North Africa that trade caravans crossed to reach West African kingdoms.", "defEs": "El enorme desierto del norte de África que las caravanas comerciales cruzaban para llegar a los reinos de África Occidental."}, {"cat": "civics", "icon": "🗳️", "en": "Citizenship", "es": "Ciudadanía", "defEn": "Being a member of a community or state with rights and duties, like voting. Important in Greece and Rome.", "defEs": "Ser miembro de una comunidad o estado con derechos y deberes, como votar. Fue importante en Grecia y Roma."}, {"cat": "civics", "icon": "🏛️", "en": "Republic", "es": "República", "defEn": "A government where citizens elect leaders to represent them. Rome was a republic before it became an empire.", "defEs": "Un gobierno donde los ciudadanos eligen líderes para representarlos. Roma fue una república antes de ser un imperio."}, {"cat": "civics", "icon": "🛡️", "en": "Feudalism", "es": "Feudalismo", "defEn": "A medieval system where lords gave land to vassals in exchange for military service and loyalty.", "defEs": "Un sistema medieval donde los señores daban tierra a los vasallos a cambio de servicio militar y lealtad."}, {"cat": "civics", "icon": "🏰", "en": "Manorialism", "es": "Sistema señorial", "defEn": "The medieval economy where peasants (serfs) farmed a lord's land in exchange for protection.", "defEs": "La economía medieval donde los campesinos (siervos) cultivaban la tierra de un señor a cambio de protección."}, {"cat": "civics", "icon": "🧱", "en": "Caste system", "es": "Sistema de castas", "defEn": "A strict social order in India that divides people into fixed groups from birth.", "defEs": "Un orden social estricto en la India que divide a las personas en grupos fijos desde el nacimiento."}, {"cat": "civics", "icon": "🏳️", "en": "Nation-state", "es": "Estado-nación", "defEn": "A country united under one government with its own land and people, like England, France, and Spain by the late Middle Ages.", "defEs": "Un país unido bajo un solo gobierno con su propia tierra y pueblo, como Inglaterra, Francia y España al final de la Edad Media."}, {"cat": "civics", "icon": "💵", "en": "Trade", "es": "Comercio", "defEn": "The buying and selling or exchange of goods between people and lands, which spread wealth and ideas.", "defEs": "La compra, venta o intercambio de bienes entre personas y tierras, que difundió riqueza e ideas."}];
+const QUESTIONS = [{"cat": "origins", "standard": "WHI.2b", "type": "mc", "stemEn": "How did hunter-gatherers of the Paleolithic Era get their food?", "stemEs": "¿Cómo conseguían comida los cazadores-recolectores de la Era Paleolítica?", "choices": [{"en": "By hunting animals and gathering plants", "es": "Cazando animales y recolectando plantas"}, {"en": "By farming large fields", "es": "Cultivando grandes campos"}, {"en": "By buying it in markets", "es": "Comprándola en mercados"}, {"en": "By raising cattle", "es": "Criando ganado"}], "answer": 0, "whyRightEn": "Paleolithic people were hunter-gatherers who hunted animals and gathered wild plants; farming came later.", "whyRightEs": "Los pueblos paleolíticos eran cazadores-recolectores que cazaban animales y recolectaban plantas silvestres; la agricultura llegó después.", "whyWrongEn": "Farming and herding began later, in the Neolithic Revolution.", "whyWrongEs": "La agricultura y la ganadería empezaron después, en la Revolución Neolítica."}, {"cat": "origins", "standard": "WHI.2b", "type": "mc", "stemEn": "Which two things did Paleolithic people learn to use as tools for survival?", "stemEs": "¿Qué dos cosas aprendieron a usar los pueblos paleolíticos para sobrevivir?", "choices": [{"en": "Stone tools and fire", "es": "Herramientas de piedra y fuego"}, {"en": "Iron and electricity", "es": "Hierro y electricidad"}, {"en": "Gunpowder and steel", "es": "Pólvora y acero"}, {"en": "Paper and ink", "es": "Papel y tinta"}], "answer": 0, "whyRightEn": "Early humans used simple stone tools and fire to hunt, cook, and stay warm.", "whyRightEs": "Los primeros humanos usaron herramientas de piedra y fuego para cazar, cocinar y mantenerse calientes.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.2c", "type": "mc", "stemEn": "The Neolithic Revolution was the change to:", "stemEs": "La Revolución Neolítica fue el cambio hacia:", "choices": [{"en": "Farming and raising animals", "es": "La agricultura y la cría de animales"}, {"en": "Hunting only", "es": "Solo la caza"}, {"en": "Building factories", "es": "La construcción de fábricas"}, {"en": "Sailing across oceans", "es": "Navegar por los océanos"}], "answer": 0, "whyRightEn": "Learning to farm and raise animals let people settle in one place and build stable communities.", "whyRightEs": "Aprender a cultivar y criar animales permitió a la gente asentarse en un lugar y crear comunidades estables.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.2d", "type": "mc", "stemEn": "How do archaeological discoveries help us learn about early peoples?", "stemEs": "¿Cómo nos ayudan los descubrimientos arqueológicos a conocer a los primeros pueblos?", "choices": [{"en": "They give new evidence that changes what we know", "es": "Dan nueva evidencia que cambia lo que sabemos"}, {"en": "They prove writing existed first", "es": "Prueban que la escritura existió primero"}, {"en": "They tell us nothing useful", "es": "No nos dicen nada útil"}, {"en": "They only show modern life", "es": "Solo muestran la vida moderna"}], "answer": 0, "whyRightEn": "Digging up tools, bones, and art gives new evidence that keeps changing our knowledge of early humans.", "whyRightEs": "Desenterrar herramientas, huesos y arte da nueva evidencia que sigue cambiando lo que sabemos de los primeros humanos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.3d", "type": "mc", "stemEn": "Judaism is important in history because it was one of the first religions to teach:", "stemEs": "El judaísmo es importante en la historia porque fue una de las primeras religiones en enseñar:", "choices": [{"en": "Belief in one God (monotheism)", "es": "La creencia en un solo Dios (monoteísmo)"}, {"en": "Belief in many gods", "es": "La creencia en muchos dioses"}, {"en": "That there are no gods", "es": "Que no hay dioses"}, {"en": "Worship of the emperor", "es": "La adoración del emperador"}], "answer": 0, "whyRightEn": "Judaism, the religion of the ancient Hebrews, was an early monotheism — belief in one God.", "whyRightEs": "El judaísmo, la religión de los antiguos hebreos, fue un monoteísmo temprano: la creencia en un solo Dios.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.3e", "type": "mc", "stemEn": "Why was the development of writing so important for early civilizations?", "stemEs": "¿Por qué fue tan importante el desarrollo de la escritura para las primeras civilizaciones?", "choices": [{"en": "It let people record laws, trade, and history", "es": "Permitió registrar leyes, comercio e historia"}, {"en": "It ended all wars", "es": "Terminó con todas las guerras"}, {"en": "It replaced farming", "es": "Reemplazó la agricultura"}, {"en": "It made people hunters again", "es": "Volvió cazadores a las personas"}], "answer": 0, "whyRightEn": "Writing (like cuneiform and hieroglyphics) let people keep records of laws, trade, and events.", "whyRightEs": "La escritura (como el cuneiforme y los jeroglíficos) permitió llevar registros de leyes, comercio y hechos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.3e", "type": "mc", "stemEn": "Cuneiform, one of the first writing systems, was developed in:", "stemEs": "El cuneiforme, uno de los primeros sistemas de escritura, se desarrolló en:", "choices": [{"en": "Mesopotamia", "es": "Mesopotamia"}, {"en": "Greece", "es": "Grecia"}, {"en": "Japan", "es": "Japón"}, {"en": "The Americas", "es": "Las Américas"}], "answer": 0, "whyRightEn": "Cuneiform was made with wedge marks on clay tablets in Mesopotamia.", "whyRightEs": "El cuneiforme se hacía con marcas en forma de cuña sobre tablillas de arcilla en Mesopotamia.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4a", "type": "mc", "stemEn": "The Persian Empire was known for its religion Zoroastrianism and for:", "stemEs": "El Imperio persa era conocido por su religión, el zoroastrismo, y por:", "choices": [{"en": "A well-organized imperial bureaucracy", "es": "Una burocracia imperial bien organizada"}, {"en": "Having no government", "es": "No tener gobierno"}, {"en": "Rejecting all trade", "es": "Rechazar todo comercio"}, {"en": "Building pyramids", "es": "Construir pirámides"}], "answer": 0, "whyRightEn": "Persia governed its huge empire with an organized bureaucracy of officials.", "whyRightEs": "Persia gobernaba su enorme imperio con una burocracia organizada de funcionarios.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4b", "type": "mc", "stemEn": "In ancient India, the Aryan migrations helped create the:", "stemEs": "En la antigua India, las migraciones arias ayudaron a crear el:", "choices": [{"en": "Caste system", "es": "Sistema de castas"}, {"en": "Roman Senate", "es": "Senado romano"}, {"en": "Silk Road", "es": "Ruta de la Seda"}, {"en": "Feudal system", "es": "Sistema feudal"}], "answer": 0, "whyRightEn": "The caste system divided Indian society into fixed social groups from birth.", "whyRightEs": "El sistema de castas dividió la sociedad india en grupos sociales fijos desde el nacimiento.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4c", "type": "mc", "stemEn": "Hinduism teaches a belief in:", "stemEs": "El hinduismo enseña la creencia en:", "choices": [{"en": "Reincarnation and karma", "es": "La reencarnación y el karma"}, {"en": "Only one God", "es": "Un solo Dios"}, {"en": "No afterlife", "es": "Ninguna vida después de la muerte"}, {"en": "Worship of Roman gods", "es": "La adoración de dioses romanos"}], "answer": 0, "whyRightEn": "Hinduism includes belief in many gods, reincarnation (rebirth), and karma.", "whyRightEs": "El hinduismo incluye la creencia en muchos dioses, la reencarnación (renacimiento) y el karma.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4d", "type": "mc", "stemEn": "Buddhism began in India and was founded by:", "stemEs": "El budismo comenzó en la India y fue fundado por:", "choices": [{"en": "The Buddha (Siddhartha Gautama)", "es": "Buda (Siddhartha Gautama)"}, {"en": "Confucius", "es": "Confucio"}, {"en": "Muhammad", "es": "Mahoma"}, {"en": "Julius Caesar", "es": "Julio César"}], "answer": 0, "whyRightEn": "The Buddha taught a path to end suffering; Buddhism later spread across Asia.", "whyRightEs": "Buda enseñó un camino para terminar con el sufrimiento; el budismo luego se difundió por Asia.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4e", "type": "mc", "stemEn": "Ancient China built the Great Wall mainly to:", "stemEs": "La antigua China construyó la Gran Muralla principalmente para:", "choices": [{"en": "Protect against invaders from the north", "es": "Protegerse de los invasores del norte"}, {"en": "Store water", "es": "Almacenar agua"}, {"en": "Grow crops", "es": "Cultivar alimentos"}, {"en": "Honor the Buddha", "es": "Honrar a Buda"}], "answer": 0, "whyRightEn": "China built the Great Wall to defend its empire from northern invaders.", "whyRightEs": "China construyó la Gran Muralla para defender su imperio de los invasores del norte.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4f", "type": "mc", "stemEn": "Confucianism taught Chinese society to value:", "stemEs": "El confucianismo enseñó a la sociedad china a valorar:", "choices": [{"en": "Respect, family, and social order", "es": "El respeto, la familia y el orden social"}, {"en": "War and conquest", "es": "La guerra y la conquista"}, {"en": "Ignoring elders", "es": "Ignorar a los mayores"}, {"en": "Rejecting all rulers", "es": "Rechazar a todos los gobernantes"}], "answer": 0, "whyRightEn": "Confucianism stressed respect for family, elders, and proper behavior to keep social order.", "whyRightEs": "El confucianismo destacó el respeto por la familia, los mayores y el buen comportamiento para mantener el orden social.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.3d", "type": "mc", "stemEn": "The ancient Hebrews are important because their religion, Judaism, spread the idea of:", "stemEs": "Los antiguos hebreos son importantes porque su religión, el judaísmo, difundió la idea de:", "choices": [{"en": "One God and moral law", "es": "Un solo Dios y una ley moral"}, {"en": "Many nature gods", "es": "Muchos dioses de la naturaleza"}, {"en": "God-kings", "es": "Reyes-dioses"}, {"en": "No rules", "es": "Ninguna regla"}], "answer": 0, "whyRightEn": "Judaism spread monotheism and a code of moral laws that influenced later religions.", "whyRightEs": "El judaísmo difundió el monoteísmo y un código de leyes morales que influyó en religiones posteriores.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.4f", "type": "mc", "stemEn": "Taoism, another Chinese belief, taught people to:", "stemEs": "El taoísmo, otra creencia china, enseñaba a las personas a:", "choices": [{"en": "Live in harmony with nature", "es": "Vivir en armonía con la naturaleza"}, {"en": "Conquer other lands", "es": "Conquistar otras tierras"}, {"en": "Worship the emperor as a god", "es": "Adorar al emperador como un dios"}, {"en": "Reject family life", "es": "Rechazar la vida familiar"}], "answer": 0, "whyRightEn": "Taoism taught living simply and in harmony with nature and the natural flow of life.", "whyRightEs": "El taoísmo enseñaba vivir de forma sencilla y en armonía con la naturaleza y el flujo natural de la vida.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "origins", "standard": "WHI.2c", "type": "fill", "stemEn": "Type the name of the revolution when people first learned to farm (English or Spanish).", "stemEs": "Escribe el nombre de la revolución cuando la gente aprendió a cultivar por primera vez (inglés o español).", "answers": ["neolithic", "neolithic revolution", "agricultural revolution", "neolitica", "neolítica", "revolucion neolitica", "revolución neolítica"], "whyRightEn": "The Neolithic (Agricultural) Revolution began farming and let people settle down.", "whyRightEs": "La Revolución Neolítica (agrícola) inició la agricultura y permitió a la gente asentarse."}, {"cat": "origins", "standard": "WHI.4c", "type": "fill", "stemEn": "Type the major religion from India that teaches reincarnation and karma (English or Spanish).", "stemEs": "Escribe la gran religión de la India que enseña la reencarnación y el karma (inglés o español).", "answers": ["hinduism", "hindu", "hinduismo"], "whyRightEn": "Hinduism teaches reincarnation, karma, and belief in many gods.", "whyRightEs": "El hinduismo enseña la reencarnación, el karma y la creencia en muchos dioses."}, {"cat": "origins", "standard": "WHI.4e", "type": "mc", "stemEn": "China was often ruled by a dynasty, which means power was passed:", "stemEs": "China solía ser gobernada por una dinastía, lo que significa que el poder pasaba:", "choices": [{"en": "Through the same ruling family", "es": "A través de la misma familia gobernante"}, {"en": "By popular vote", "es": "Por voto popular"}, {"en": "To the strongest warrior", "es": "Al guerrero más fuerte"}, {"en": "To priests only", "es": "Solo a los sacerdotes"}], "answer": 0, "whyRightEn": "A dynasty is a line of rulers from the same family who pass power from parent to child.", "whyRightEs": "Una dinastía es una serie de gobernantes de la misma familia que pasan el poder de padres a hijos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5c", "type": "mc", "stemEn": "Democracy, or rule by the citizens, first developed in:", "stemEs": "La democracia, o el gobierno de los ciudadanos, se desarrolló primero en:", "choices": [{"en": "Athens, Greece", "es": "Atenas, Grecia"}, {"en": "Rome, Italy", "es": "Roma, Italia"}, {"en": "Cairo, Egypt", "es": "El Cairo, Egipto"}, {"en": "Beijing, China", "es": "Pekín, China"}], "answer": 0, "whyRightEn": "Athens created the first democracy, where citizens took part in government.", "whyRightEs": "Atenas creó la primera democracia, donde los ciudadanos participaban en el gobierno.", "whyWrongEn": "Rome had a republic, which is a different type of government.", "whyWrongEs": "Roma tenía una república, que es otro tipo de gobierno."}, {"cat": "classical", "standard": "WHI.5c", "type": "mc", "stemEn": "How were the Greek city-states of Athens and Sparta different?", "stemEs": "¿En qué se diferenciaban las ciudades-estado griegas de Atenas y Esparta?", "choices": [{"en": "Athens valued democracy and learning; Sparta valued the military", "es": "Atenas valoraba la democracia y el saber; Esparta, lo militar"}, {"en": "Both were exactly the same", "es": "Ambas eran exactamente iguales"}, {"en": "Athens was a military camp; Sparta was democratic", "es": "Atenas era un campamento militar; Esparta era democrática"}, {"en": "Neither had any government", "es": "Ninguna tenía gobierno"}], "answer": 0, "whyRightEn": "Athens focused on democracy, art, and learning, while Sparta focused on military strength.", "whyRightEs": "Atenas se centraba en la democracia, el arte y el saber, mientras que Esparta se centraba en la fuerza militar.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5f", "type": "mc", "stemEn": "Socrates, Plato, and Aristotle are famous ancient Greeks known for their work in:", "stemEs": "Sócrates, Platón y Aristóteles son famosos griegos antiguos conocidos por su trabajo en:", "choices": [{"en": "Philosophy", "es": "La filosofía"}, {"en": "Farming", "es": "La agricultura"}, {"en": "Shipbuilding", "es": "La construcción de barcos"}, {"en": "Weaving", "es": "El tejido"}], "answer": 0, "whyRightEn": "These three thinkers shaped Western philosophy — the study of big ideas about life and truth.", "whyRightEs": "Estos tres pensadores dieron forma a la filosofía occidental: el estudio de grandes ideas sobre la vida y la verdad.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5g", "type": "mc", "stemEn": "Alexander the Great spread Greek culture across his empire, creating what is called:", "stemEs": "Alejandro Magno difundió la cultura griega por su imperio, creando lo que se llama:", "choices": [{"en": "Hellenistic culture", "es": "La cultura helenística"}, {"en": "The Pax Romana", "es": "La Pax Romana"}, {"en": "Feudalism", "es": "El feudalismo"}, {"en": "The Renaissance", "es": "El Renacimiento"}], "answer": 0, "whyRightEn": "Alexander blended Greek and Eastern ways into Hellenistic culture that spread widely.", "whyRightEs": "Alejandro mezcló las costumbres griegas y orientales en la cultura helenística que se difundió ampliamente.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5d", "type": "mc", "stemEn": "The Greeks united to defeat a foreign invader in the:", "stemEs": "Los griegos se unieron para derrotar a un invasor extranjero en las:", "choices": [{"en": "Persian Wars", "es": "Guerras Médicas (contra Persia)"}, {"en": "Punic Wars", "es": "Guerras Púnicas"}, {"en": "Crusades", "es": "Cruzadas"}, {"en": "Mongol conquests", "es": "Conquistas mongolas"}], "answer": 0, "whyRightEn": "In the Persian Wars, Greek city-states joined together to defeat the invading Persian Empire.", "whyRightEs": "En las Guerras Médicas, las ciudades-estado griegas se unieron para derrotar al Imperio persa invasor.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6c", "type": "mc", "stemEn": "Before it was an empire, Rome was a republic, which means:", "stemEs": "Antes de ser un imperio, Roma era una república, lo que significa:", "choices": [{"en": "Citizens elected leaders to represent them", "es": "Los ciudadanos elegían líderes para representarlos"}, {"en": "One king had all the power", "es": "Un rey tenía todo el poder"}, {"en": "There was no government", "es": "No había gobierno"}, {"en": "Priests ruled everything", "es": "Los sacerdotes gobernaban todo"}], "answer": 0, "whyRightEn": "In the Roman Republic, citizens elected officials, like senators, to make laws for them.", "whyRightEs": "En la República romana, los ciudadanos elegían funcionarios, como los senadores, para hacer sus leyes.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6f", "type": "mc", "stemEn": "Julius Caesar and Augustus Caesar are linked to which change in Rome?", "stemEs": "Julio César y Augusto César están ligados a ¿qué cambio en Roma?", "choices": [{"en": "The fall of the Republic and rise of emperors", "es": "La caída de la República y el ascenso de los emperadores"}, {"en": "The start of democracy", "es": "El inicio de la democracia"}, {"en": "The building of the Great Wall", "es": "La construcción de la Gran Muralla"}, {"en": "The founding of Athens", "es": "La fundación de Atenas"}], "answer": 0, "whyRightEn": "Their rise to power ended the Roman Republic and began rule by emperors.", "whyRightEs": "Su llegada al poder terminó la República romana y comenzó el gobierno de los emperadores.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6g", "type": "mc", "stemEn": "The Pax Romana was a long period of:", "stemEs": "La Pax Romana fue un largo período de:", "choices": [{"en": "Roman peace and stability", "es": "Paz y estabilidad romanas"}, {"en": "Constant war", "es": "Guerra constante"}, {"en": "Famine and plague", "es": "Hambruna y peste"}, {"en": "Foreign rule over Rome", "es": "Dominio extranjero sobre Roma"}], "answer": 0, "whyRightEn": "The Pax Romana ('Roman Peace') brought about 200 years of peace and prosperity to the empire.", "whyRightEs": "La Pax Romana ('Paz Romana') trajo unos 200 años de paz y prosperidad al imperio.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6h", "type": "mc", "stemEn": "Christianity began in the Roman Empire and is based on the teachings of:", "stemEs": "El cristianismo comenzó en el Imperio romano y se basa en las enseñanzas de:", "choices": [{"en": "Jesus", "es": "Jesús"}, {"en": "Muhammad", "es": "Mahoma"}, {"en": "Confucius", "es": "Confucio"}, {"en": "the Buddha", "es": "Buda"}], "answer": 0, "whyRightEn": "Christianity, a monotheistic religion based on Jesus's teachings, spread through the Roman Empire.", "whyRightEs": "El cristianismo, una religión monoteísta basada en las enseñanzas de Jesús, se difundió por el Imperio romano.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6k", "type": "mc", "stemEn": "One important reason the Western Roman Empire fell was:", "stemEs": "Una razón importante de la caída del Imperio romano de Occidente fue:", "choices": [{"en": "Invasions by outside groups and weak government", "es": "Las invasiones de grupos externos y un gobierno débil"}, {"en": "Too much democracy", "es": "Demasiada democracia"}, {"en": "Lack of any army", "es": "La falta de un ejército"}, {"en": "The Renaissance", "es": "El Renacimiento"}], "answer": 0, "whyRightEn": "Invasions, a weak economy, and poor government all helped cause the fall of the Western Roman Empire.", "whyRightEs": "Las invasiones, una economía débil y un mal gobierno ayudaron a causar la caída del Imperio romano de Occidente.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6j", "type": "mc", "stemEn": "The Romans made lasting contributions to Western civilization in:", "stemEs": "Los romanos hicieron aportes duraderos a la civilización occidental en:", "choices": [{"en": "Law, architecture, and engineering", "es": "El derecho, la arquitectura y la ingeniería"}, {"en": "Only farming", "es": "Solo la agricultura"}, {"en": "Nothing that lasted", "es": "Nada que durara"}, {"en": "Space travel", "es": "Los viajes espaciales"}], "answer": 0, "whyRightEn": "Roman law, roads, aqueducts, and architecture still influence the world today.", "whyRightEs": "El derecho romano, los caminos, los acueductos y la arquitectura aún influyen en el mundo de hoy.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5f", "type": "mc", "stemEn": "Greek achievements in drama, science, and math show their strength in:", "stemEs": "Los logros griegos en teatro, ciencia y matemáticas muestran su fuerza en:", "choices": [{"en": "Learning and the arts", "es": "El saber y las artes"}, {"en": "Sailing only", "es": "Solo la navegación"}, {"en": "Building pyramids", "es": "La construcción de pirámides"}, {"en": "Ignoring education", "es": "Ignorar la educación"}], "answer": 0, "whyRightEn": "Ancient Greece made major contributions in drama, science, math, and philosophy.", "whyRightEs": "La antigua Grecia hizo grandes aportes en teatro, ciencia, matemáticas y filosofía.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.6i", "type": "mc", "stemEn": "In the late Roman Empire, the Christian Church became important because it:", "stemEs": "En el Imperio romano tardío, la Iglesia cristiana se volvió importante porque:", "choices": [{"en": "Gave people order and unity as Rome weakened", "es": "Dio a la gente orden y unidad mientras Roma se debilitaba"}, {"en": "Built the Great Wall", "es": "Construyó la Gran Muralla"}, {"en": "Started the Silk Road", "es": "Inició la Ruta de la Seda"}, {"en": "Ended all religions", "es": "Terminó con todas las religiones"}], "answer": 0, "whyRightEn": "As Roman government weakened, the Church provided leadership, order, and unity for people.", "whyRightEs": "Al debilitarse el gobierno romano, la Iglesia dio liderazgo, orden y unidad a la gente.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5c", "type": "fill", "stemEn": "Type the word for government by the citizens, which began in Athens (English or Spanish).", "stemEs": "Escribe la palabra para el gobierno de los ciudadanos, que comenzó en Atenas (inglés o español).", "answers": ["democracy", "democracia"], "whyRightEn": "Democracy — rule by the citizens — began in ancient Athens.", "whyRightEs": "La democracia — el gobierno de los ciudadanos — comenzó en la antigua Atenas."}, {"cat": "classical", "standard": "WHI.6h", "type": "fill", "stemEn": "Type the religion, based on the teachings of Jesus, that spread through the Roman Empire.", "stemEs": "Escribe la religión, basada en las enseñanzas de Jesús, que se difundió por el Imperio romano.", "answers": ["christianity", "christian", "cristianismo"], "whyRightEn": "Christianity spread through the Roman Empire and became a major world religion.", "whyRightEs": "El cristianismo se difundió por el Imperio romano y se convirtió en una gran religión mundial."}, {"cat": "classical", "standard": "WHI.5b", "type": "mc", "stemEn": "Greek mythology was a collection of stories about:", "stemEs": "La mitología griega era un conjunto de historias sobre:", "choices": [{"en": "Gods and heroes that explained the world", "es": "Dioses y héroes que explicaban el mundo"}, {"en": "Real historical battles only", "es": "Solo batallas históricas reales"}, {"en": "Farming techniques", "es": "Técnicas de agricultura"}, {"en": "How to build ships", "es": "Cómo construir barcos"}], "answer": 0, "whyRightEn": "The Greeks used myths about gods and heroes to explain nature and human life.", "whyRightEs": "Los griegos usaban mitos sobre dioses y héroes para explicar la naturaleza y la vida humana.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.7b", "type": "mc", "stemEn": "The Byzantine emperor Justinian is best known for:", "stemEs": "El emperador bizantino Justiniano es más conocido por:", "choices": [{"en": "Organizing Roman laws into Justinian's Code", "es": "Organizar las leyes romanas en el Código de Justiniano"}, {"en": "Starting Islam", "es": "Iniciar el Islam"}, {"en": "Building the Great Wall", "es": "Construir la Gran Muralla"}, {"en": "Founding Rome", "es": "Fundar Roma"}], "answer": 0, "whyRightEn": "Justinian collected and updated Roman law into a single code that influenced later law.", "whyRightEs": "Justiniano recopiló y actualizó el derecho romano en un solo código que influyó en leyes posteriores.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.7a", "type": "mc", "stemEn": "The capital of the Byzantine Empire was:", "stemEs": "La capital del Imperio bizantino era:", "choices": [{"en": "Constantinople", "es": "Constantinopla"}, {"en": "Rome", "es": "Roma"}, {"en": "Mecca", "es": "La Meca"}, {"en": "Athens", "es": "Atenas"}], "answer": 0, "whyRightEn": "Constantinople was the Byzantine capital, placed where Europe meets Asia.", "whyRightEs": "Constantinopla era la capital bizantina, ubicada donde Europa se encuentra con Asia.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.7d", "type": "mc", "stemEn": "A major dispute in the Byzantine world led to a split between:", "stemEs": "Una gran disputa en el mundo bizantino llevó a una división entre:", "choices": [{"en": "The Roman Catholic Church and the Greek Orthodox Church", "es": "La Iglesia católica romana y la Iglesia ortodoxa griega"}, {"en": "Islam and Buddhism", "es": "El Islam y el budismo"}, {"en": "Athens and Sparta", "es": "Atenas y Esparta"}, {"en": "China and Japan", "es": "China y Japón"}], "answer": 0, "whyRightEn": "Disagreements split Christianity into the Roman Catholic Church and the Greek Orthodox Church.", "whyRightEs": "Los desacuerdos dividieron al cristianismo en la Iglesia católica romana y la Iglesia ortodoxa griega.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.7c", "type": "mc", "stemEn": "The Byzantine Empire helped Western civilization by:", "stemEs": "El Imperio bizantino ayudó a la civilización occidental al:", "choices": [{"en": "Preserving Greek and Roman knowledge", "es": "Conservar el conocimiento griego y romano"}, {"en": "Destroying all old books", "es": "Destruir todos los libros antiguos"}, {"en": "Ending all trade", "es": "Terminar todo el comercio"}, {"en": "Banning art", "es": "Prohibir el arte"}], "answer": 0, "whyRightEn": "The Byzantines saved and passed on Greek and Roman learning, art, and law.", "whyRightEs": "Los bizantinos conservaron y transmitieron el saber, el arte y el derecho griegos y romanos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.8a", "type": "mc", "stemEn": "Islam is a monotheistic religion founded around 600 A.D. by:", "stemEs": "El Islam es una religión monoteísta fundada hacia el año 600 d.C. por:", "choices": [{"en": "Muhammad", "es": "Mahoma"}, {"en": "Jesus", "es": "Jesús"}, {"en": "the Buddha", "es": "Buda"}, {"en": "Charlemagne", "es": "Carlomagno"}], "answer": 0, "whyRightEn": "Muhammad founded Islam; Muslims follow the teachings of the holy book, the Quran.", "whyRightEs": "Mahoma fundó el Islam; los musulmanes siguen las enseñanzas del libro sagrado, el Corán.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.8a", "type": "mc", "stemEn": "The holy book of Islam is the:", "stemEs": "El libro sagrado del Islam es el:", "choices": [{"en": "Quran", "es": "Corán"}, {"en": "Torah", "es": "Torá"}, {"en": "Bible", "es": "Biblia"}, {"en": "Book of Confucius", "es": "Libro de Confucio"}], "answer": 0, "whyRightEn": "The Quran is the holy book of Islam, believed to be the word of God given to Muhammad.", "whyRightEs": "El Corán es el libro sagrado del Islam, que se cree es la palabra de Dios dada a Mahoma.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.8c", "type": "mc", "stemEn": "An important early split within Islam was between:", "stemEs": "Una división temprana importante dentro del Islam fue entre:", "choices": [{"en": "Sunni and Shi'a Muslims", "es": "Los musulmanes suníes y chiíes"}, {"en": "Catholics and Protestants", "es": "Católicos y protestantes"}, {"en": "Hindus and Buddhists", "es": "Hindúes y budistas"}, {"en": "Greeks and Romans", "es": "Griegos y romanos"}], "answer": 0, "whyRightEn": "Islam divided into Sunni and Shi'a groups over who should lead the Muslim community.", "whyRightEs": "El Islam se dividió en los grupos suní y chií por quién debía liderar la comunidad musulmana.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.8d", "type": "mc", "stemEn": "Islamic civilization is known for important achievements in:", "stemEs": "La civilización islámica es conocida por importantes logros en:", "choices": [{"en": "Science, math, and medicine", "es": "La ciencia, las matemáticas y la medicina"}, {"en": "Nothing important", "es": "Nada importante"}, {"en": "Only farming", "es": "Solo la agricultura"}, {"en": "Building pyramids", "es": "La construcción de pirámides"}], "answer": 0, "whyRightEn": "Muslim scholars advanced math (like algebra), medicine, science, and preserved ancient knowledge.", "whyRightEs": "Los eruditos musulmanes avanzaron las matemáticas (como el álgebra), la medicina, la ciencia y conservaron el saber antiguo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.9c", "type": "mc", "stemEn": "Charlemagne is famous for:", "stemEs": "Carlomagno es famoso por:", "choices": [{"en": "Uniting much of Western Europe around 800 A.D.", "es": "Unir gran parte de Europa Occidental hacia el año 800 d.C."}, {"en": "Founding Islam", "es": "Fundar el Islam"}, {"en": "Building the Colosseum", "es": "Construir el Coliseo"}, {"en": "Starting the Renaissance", "es": "Iniciar el Renacimiento"}], "answer": 0, "whyRightEn": "Charlemagne, a Frankish king, united much of Western Europe and revived the idea of a Roman-style empire.", "whyRightEs": "Carlomagno, un rey franco, unió gran parte de Europa Occidental y revivió la idea de un imperio al estilo romano.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.9a", "type": "mc", "stemEn": "During the early Middle Ages, which institution spread Christianity across Europe?", "stemEs": "Durante la Alta Edad Media, ¿qué institución difundió el cristianismo por Europa?", "choices": [{"en": "The Catholic Church", "es": "La Iglesia católica"}, {"en": "The Roman Senate", "es": "El Senado romano"}, {"en": "The Mongol Empire", "es": "El Imperio mongol"}, {"en": "The Greek city-states", "es": "Las ciudades-estado griegas"}], "answer": 0, "whyRightEn": "The Catholic Church spread Christianity and gave unity to Western Europe after Rome fell.", "whyRightEs": "La Iglesia católica difundió el cristianismo y dio unidad a Europa Occidental tras la caída de Roma.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.9a", "type": "mc", "stemEn": "During the Middle Ages, monasteries were important because monks:", "stemEs": "Durante la Edad Media, los monasterios eran importantes porque los monjes:", "choices": [{"en": "Preserved learning by copying books", "es": "Conservaron el saber copiando libros"}, {"en": "Led large armies", "es": "Dirigían grandes ejércitos"}, {"en": "Ruled all of Europe", "es": "Gobernaban toda Europa"}, {"en": "Built the Silk Road", "es": "Construyeron la Ruta de la Seda"}], "answer": 0, "whyRightEn": "Monks in monasteries copied and preserved books and knowledge during the Middle Ages.", "whyRightEs": "Los monjes en los monasterios copiaron y conservaron libros y conocimiento durante la Edad Media.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.8a", "type": "fill", "stemEn": "Type the name of the holy book of Islam (English or Spanish).", "stemEs": "Escribe el nombre del libro sagrado del Islam (inglés o español).", "answers": ["quran", "qur'an", "koran", "coran", "corán"], "whyRightEn": "The Quran is the holy book of Islam.", "whyRightEs": "El Corán es el libro sagrado del Islam."}, {"cat": "postclassical", "standard": "WHI.7a", "type": "fill", "stemEn": "Type the name of the Byzantine capital city where Europe meets Asia.", "stemEs": "Escribe el nombre de la capital bizantina donde Europa se encuentra con Asia.", "answers": ["constantinople", "constantinopla"], "whyRightEn": "Constantinople was the capital of the Byzantine Empire.", "whyRightEs": "Constantinopla era la capital del Imperio bizantino."}, {"cat": "postclassical", "standard": "WHI.8a", "type": "mc", "stemEn": "Islam, Christianity, and Judaism are alike because all three are:", "stemEs": "El Islam, el cristianismo y el judaísmo se parecen porque los tres son:", "choices": [{"en": "Monotheistic (belief in one God)", "es": "Monoteístas (creen en un solo Dios)"}, {"en": "Polytheistic (many gods)", "es": "Politeístas (muchos dioses)"}, {"en": "Without any holy book", "es": "Sin ningún libro sagrado"}, {"en": "Started in China", "es": "Iniciados en China"}], "answer": 0, "whyRightEn": "Judaism, Christianity, and Islam are all monotheistic religions that teach belief in one God.", "whyRightEs": "El judaísmo, el cristianismo y el Islam son religiones monoteístas que enseñan la creencia en un solo Dios.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.10c", "type": "mc", "stemEn": "Japanese culture was strongly shaped by borrowing ideas from:", "stemEs": "La cultura japonesa fue muy moldeada al tomar ideas de:", "choices": [{"en": "China", "es": "China"}, {"en": "Rome", "es": "Roma"}, {"en": "Egypt", "es": "Egipto"}, {"en": "the Aztecs", "es": "los aztecas"}], "answer": 0, "whyRightEn": "Japan borrowed writing, Buddhism, and other ideas from nearby China, blending them with its own Shinto traditions.", "whyRightEs": "Japón tomó la escritura, el budismo y otras ideas de la cercana China, mezclándolas con sus tradiciones sintoístas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.10c", "type": "mc", "stemEn": "The traditional religion of Japan, which honors nature spirits, is:", "stemEs": "La religión tradicional de Japón, que honra a los espíritus de la naturaleza, es:", "choices": [{"en": "Shinto", "es": "Sintoísmo"}, {"en": "Islam", "es": "Islam"}, {"en": "Christianity", "es": "Cristianismo"}, {"en": "Judaism", "es": "Judaísmo"}], "answer": 0, "whyRightEn": "Shinto honors nature spirits called kami and is native to Japan.", "whyRightEs": "El sintoísmo honra a los espíritus de la naturaleza llamados kami y es originario de Japón.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.10d", "type": "mc", "stemEn": "The West African kingdoms of Ghana, Mali, and Songhai grew rich mainly from trading:", "stemEs": "Los reinos de África Occidental — Ghana, Malí y Songhai — se enriquecieron sobre todo del comercio de:", "choices": [{"en": "Gold and salt", "es": "Oro y sal"}, {"en": "Silk and tea", "es": "Seda y té"}, {"en": "Ice and furs", "es": "Hielo y pieles"}, {"en": "Oil and steel", "es": "Petróleo y acero"}], "answer": 0, "whyRightEn": "These kingdoms controlled the trade of gold and salt across the Sahara, making them wealthy.", "whyRightEs": "Estos reinos controlaban el comercio de oro y sal por el Sahara, lo que los hizo ricos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.10d", "type": "mc", "stemEn": "Mansa Musa, a famous ruler of Mali, is remembered for his:", "stemEs": "Mansa Musa, un famoso gobernante de Malí, es recordado por su:", "choices": [{"en": "Great wealth and pilgrimage to Mecca", "es": "Gran riqueza y peregrinación a La Meca"}, {"en": "Invention of gunpowder", "es": "Invención de la pólvora"}, {"en": "Conquest of Rome", "es": "Conquista de Roma"}, {"en": "Building of the Great Wall", "es": "Construcción de la Gran Muralla"}], "answer": 0, "whyRightEn": "Mansa Musa's wealth in gold and his journey to Mecca made Mali famous across the world.", "whyRightEs": "La riqueza en oro de Mansa Musa y su viaje a La Meca hicieron famoso a Malí en todo el mundo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.11b", "type": "mc", "stemEn": "The Maya, Aztec, and Inca were advanced civilizations located in:", "stemEs": "Los mayas, aztecas e incas fueron civilizaciones avanzadas ubicadas en:", "choices": [{"en": "the Americas", "es": "las Américas"}, {"en": "Africa", "es": "África"}, {"en": "Europe", "es": "Europa"}, {"en": "Asia", "es": "Asia"}], "answer": 0, "whyRightEn": "These civilizations of the Western Hemisphere built cities, temples, and complex governments.", "whyRightEs": "Estas civilizaciones del hemisferio occidental construyeron ciudades, templos y gobiernos complejos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.11b", "type": "mc", "stemEn": "The Aztec Empire was centered at its capital city of:", "stemEs": "El Imperio azteca estaba centrado en su capital:", "choices": [{"en": "Tenochtitlan", "es": "Tenochtitlan"}, {"en": "Cuzco", "es": "Cuzco"}, {"en": "Rome", "es": "Roma"}, {"en": "Timbuktu", "es": "Tombuctú"}], "answer": 0, "whyRightEn": "The Aztecs built their capital Tenochtitlan on an island in a lake in central Mexico.", "whyRightEs": "Los aztecas construyeron su capital Tenochtitlan en una isla en un lago del centro de México.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.11b", "type": "mc", "stemEn": "The Inca Empire was known for building:", "stemEs": "El Imperio inca era conocido por construir:", "choices": [{"en": "Roads and stone cities in the Andes Mountains", "es": "Caminos y ciudades de piedra en los Andes"}, {"en": "The Great Wall", "es": "La Gran Muralla"}, {"en": "Roman aqueducts", "es": "Acueductos romanos"}, {"en": "Egyptian pyramids", "es": "Pirámides egipcias"}], "answer": 0, "whyRightEn": "The Inca built a huge network of roads and stone cities like Machu Picchu in the Andes.", "whyRightEs": "Los incas construyeron una enorme red de caminos y ciudades de piedra como Machu Picchu en los Andes.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.12b", "type": "mc", "stemEn": "The Crusades were a series of:", "stemEs": "Las Cruzadas fueron una serie de:", "choices": [{"en": "Religious wars over the Holy Land", "es": "Guerras religiosas por Tierra Santa"}, {"en": "Trade agreements", "es": "Acuerdos comerciales"}, {"en": "Scientific experiments", "es": "Experimentos científicos"}, {"en": "Farming reforms", "es": "Reformas agrícolas"}], "answer": 0, "whyRightEn": "In the Crusades, European Christians fought to take the Holy Land from Muslim control.", "whyRightEs": "En las Cruzadas, los cristianos europeos lucharon para tomar Tierra Santa del control musulmán.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.12b", "type": "mc", "stemEn": "Under Genghis Khan, the Mongols built:", "stemEs": "Bajo Gengis Kan, los mongoles construyeron:", "choices": [{"en": "The largest land empire in history", "es": "El imperio terrestre más grande de la historia"}, {"en": "The first democracy", "es": "La primera democracia"}, {"en": "The Roman Republic", "es": "La República romana"}, {"en": "The Renaissance", "es": "El Renacimiento"}], "answer": 0, "whyRightEn": "The Mongols conquered a vast empire across Asia and made trade on the Silk Road safer.", "whyRightEs": "Los mongoles conquistaron un vasto imperio por toda Asia e hicieron más seguro el comercio en la Ruta de la Seda.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.12c", "type": "mc", "stemEn": "The Black Death (Bubonic plague) in the 1300s caused:", "stemEs": "La Peste Negra (peste bubónica) en el siglo XIV causó:", "choices": [{"en": "The death of about one-third of Europe's people", "es": "La muerte de cerca de un tercio de la población de Europa"}, {"en": "The founding of Rome", "es": "La fundación de Roma"}, {"en": "The start of farming", "es": "El inicio de la agricultura"}, {"en": "The building of the pyramids", "es": "La construcción de las pirámides"}], "answer": 0, "whyRightEn": "The Black Death killed roughly a third of Europe's population and changed society greatly.", "whyRightEs": "La Peste Negra mató a cerca de un tercio de la población de Europa y cambió mucho la sociedad.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.13c", "type": "mc", "stemEn": "The Renaissance was a 'rebirth' of interest in the art and ideas of:", "stemEs": "El Renacimiento fue un 'renacer' del interés en el arte y las ideas de:", "choices": [{"en": "ancient Greece and Rome", "es": "la antigua Grecia y Roma"}, {"en": "ancient China", "es": "la antigua China"}, {"en": "the Aztecs", "es": "los aztecas"}, {"en": "the Vikings", "es": "los vikingos"}], "answer": 0, "whyRightEn": "The Renaissance revived Greek and Roman art, learning, and ideas, starting in Italy.", "whyRightEs": "El Renacimiento revivió el arte, el saber y las ideas griegas y romanas, comenzando en Italia.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.13c", "type": "mc", "stemEn": "Leonardo da Vinci and Michelangelo were famous Renaissance:", "stemEs": "Leonardo da Vinci y Miguel Ángel fueron famosos ___ del Renacimiento:", "choices": [{"en": "artists", "es": "artistas"}, {"en": "kings", "es": "reyes"}, {"en": "explorers", "es": "exploradores"}, {"en": "popes", "es": "papas"}], "answer": 0, "whyRightEn": "Da Vinci and Michelangelo were great Renaissance artists who created famous paintings and sculptures.", "whyRightEs": "Da Vinci y Miguel Ángel fueron grandes artistas del Renacimiento que crearon pinturas y esculturas famosas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.10d", "type": "mc", "stemEn": "Great African trading kingdoms like Mali reached Europe and Asia by crossing:", "stemEs": "Los grandes reinos comerciales africanos como Malí llegaban a Europa y Asia cruzando:", "choices": [{"en": "the Sahara Desert", "es": "el desierto del Sahara"}, {"en": "the Pacific Ocean", "es": "el océano Pacífico"}, {"en": "the Alps", "es": "los Alpes"}, {"en": "the Great Wall", "es": "la Gran Muralla"}], "answer": 0, "whyRightEn": "Trade caravans crossed the Sahara Desert to connect West Africa with North Africa and beyond.", "whyRightEs": "Las caravanas comerciales cruzaban el desierto del Sahara para conectar África Occidental con el norte de África y más allá.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.13c", "type": "fill", "stemEn": "Type the word for the 'rebirth' of art and learning that began in Italy around 1350.", "stemEs": "Escribe la palabra para el 'renacer' del arte y el saber que comenzó en Italia hacia 1350.", "answers": ["renaissance", "renacimiento"], "whyRightEn": "The Renaissance was a rebirth of art and learning inspired by Greece and Rome.", "whyRightEs": "El Renacimiento fue un renacer del arte y el saber inspirado en Grecia y Roma."}, {"cat": "regional", "standard": "WHI.10c", "type": "fill", "stemEn": "Type the warrior class of feudal Japan that followed a code of honor (English or Spanish).", "stemEs": "Escribe la clase guerrera del Japón feudal que seguía un código de honor (inglés o español).", "answers": ["samurai", "samurái", "samurais"], "whyRightEn": "The samurai were warriors in feudal Japan who served lords and followed a strict honor code.", "whyRightEs": "Los samuráis eran guerreros del Japón feudal que servían a los señores y seguían un estricto código de honor."}, {"cat": "regional", "standard": "WHI.12a", "type": "mc", "stemEn": "By the late Middle Ages, strong nation-states were forming, such as:", "stemEs": "Al final de la Edad Media, se formaban estados-nación fuertes, como:", "choices": [{"en": "England, France, and Spain", "es": "Inglaterra, Francia y España"}, {"en": "Athens and Sparta", "es": "Atenas y Esparta"}, {"en": "Ghana and Mali", "es": "Ghana y Malí"}, {"en": "the Maya and Aztec", "es": "los mayas y aztecas"}], "answer": 0, "whyRightEn": "England, France, and Spain grew into unified nation-states with strong central governments.", "whyRightEs": "Inglaterra, Francia y España se convirtieron en estados-nación unificados con gobiernos centrales fuertes.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.12b", "type": "mc", "stemEn": "The fall of Constantinople in 1453 marked:", "stemEs": "La caída de Constantinopla en 1453 marcó:", "choices": [{"en": "the end of the Byzantine Empire", "es": "el fin del Imperio bizantino"}, {"en": "the start of the Roman Republic", "es": "el inicio de la República romana"}, {"en": "the birth of Islam", "es": "el nacimiento del Islam"}, {"en": "the building of the Great Wall", "es": "la construcción de la Gran Muralla"}], "answer": 0, "whyRightEn": "When the Ottoman Turks took Constantinople in 1453, the Byzantine Empire came to an end.", "whyRightEs": "Cuando los turcos otomanos tomaron Constantinopla en 1453, el Imperio bizantino llegó a su fin.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.12d", "type": "mc", "stemEn": "How was ancient Greek and Roman knowledge saved and returned to Western Europe?", "stemEs": "¿Cómo se salvó y devolvió a Europa Occidental el conocimiento griego y romano antiguo?", "choices": [{"en": "Through Islamic and Byzantine scholars", "es": "A través de eruditos islámicos y bizantinos"}, {"en": "It was never saved", "es": "Nunca se salvó"}, {"en": "Only through the Aztecs", "es": "Solo a través de los aztecas"}, {"en": "By the Mongols alone", "es": "Solo por los mongoles"}], "answer": 0, "whyRightEn": "Muslim and Byzantine scholars preserved Greek and Roman texts and passed them back to Europe.", "whyRightEs": "Los eruditos musulmanes y bizantinos conservaron los textos griegos y romanos y los devolvieron a Europa.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.3a", "type": "mc", "stemEn": "The first river valley civilizations grew up along rivers because rivers provided:", "stemEs": "Las primeras civilizaciones de valles de ríos surgieron junto a los ríos porque estos daban:", "choices": [{"en": "Water and rich soil for farming", "es": "Agua y suelo fértil para la agricultura"}, {"en": "Gold and diamonds", "es": "Oro y diamantes"}, {"en": "Protection from all enemies", "es": "Protección de todos los enemigos"}, {"en": "Cold weather", "es": "Clima frío"}], "answer": 0, "whyRightEn": "Rivers gave fresh water and flooded to leave rich soil, which made farming and cities possible.", "whyRightEs": "Los ríos daban agua dulce e inundaban para dejar suelo fértil, lo que hizo posible la agricultura y las ciudades.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.3a", "type": "mc", "stemEn": "Mesopotamia, one of the first civilizations, grew between which two rivers?", "stemEs": "Mesopotamia, una de las primeras civilizaciones, surgió entre ¿qué dos ríos?", "choices": [{"en": "The Tigris and Euphrates", "es": "El Tigris y el Éufrates"}, {"en": "The Nile and Amazon", "es": "El Nilo y el Amazonas"}, {"en": "The Yellow and Yangtze", "es": "El Amarillo y el Yangtsé"}, {"en": "The Indus and Ganges", "es": "El Indo y el Ganges"}], "answer": 0, "whyRightEn": "Mesopotamia means 'land between rivers' — the Tigris and Euphrates in modern Iraq.", "whyRightEs": "Mesopotamia significa 'tierra entre ríos': el Tigris y el Éufrates, en el actual Irak.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.3a", "type": "mc", "stemEn": "Ancient Egyptian civilization depended on the yearly flooding of the:", "stemEs": "La antigua civilización egipcia dependía de la inundación anual del:", "choices": [{"en": "Nile River", "es": "Río Nilo"}, {"en": "Tigris River", "es": "Río Tigris"}, {"en": "Yellow River", "es": "Río Amarillo"}, {"en": "Indus River", "es": "Río Indo"}], "answer": 0, "whyRightEn": "The Nile's yearly floods left rich soil that let Egyptians farm in the desert.", "whyRightEs": "Las inundaciones anuales del Nilo dejaban suelo fértil que permitía a los egipcios cultivar en el desierto.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.5a", "type": "mc", "stemEn": "How did geography shape ancient Greece?", "stemEs": "¿Cómo moldeó la geografía a la antigua Grecia?", "choices": [{"en": "Mountains and seas led to independent city-states and sea trade", "es": "Las montañas y los mares crearon ciudades-estado independientes y el comercio marítimo"}, {"en": "Flat plains created one large empire", "es": "Las llanuras planas crearon un solo imperio grande"}, {"en": "Deserts stopped all trade", "es": "Los desiertos detuvieron todo el comercio"}, {"en": "It had no effect", "es": "No tuvo ningún efecto"}], "answer": 0, "whyRightEn": "Greece's mountains separated people into city-states, while the sea encouraged trade and colonies.", "whyRightEs": "Las montañas de Grecia separaron a la gente en ciudades-estado, mientras que el mar fomentó el comercio y las colonias.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.6a", "type": "mc", "stemEn": "Rome's location on the Italian peninsula in the Mediterranean helped it to:", "stemEs": "La ubicación de Roma en la península itálica en el Mediterráneo la ayudó a:", "choices": [{"en": "Trade and expand across the region", "es": "Comerciar y expandirse por la región"}, {"en": "Stay small and isolated", "es": "Permanecer pequeña y aislada"}, {"en": "Avoid all contact with others", "es": "Evitar todo contacto con otros"}, {"en": "Freeze in the cold", "es": "Congelarse en el frío"}], "answer": 0, "whyRightEn": "Rome's central spot on the Mediterranean Sea made trade and military expansion easier.", "whyRightEs": "La posición central de Roma en el mar Mediterráneo facilitó el comercio y la expansión militar.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.7a", "type": "mc", "stemEn": "Why was Constantinople such an important city?", "stemEs": "¿Por qué Constantinopla era una ciudad tan importante?", "choices": [{"en": "It sat where Europe meets Asia, controlling trade", "es": "Estaba donde Europa se encuentra con Asia, controlando el comercio"}, {"en": "It was deep in a desert", "es": "Estaba en lo profundo de un desierto"}, {"en": "It had no water nearby", "es": "No tenía agua cerca"}, {"en": "It was on a mountain top", "es": "Estaba en la cima de una montaña"}], "answer": 0, "whyRightEn": "Constantinople controlled trade routes between Europe and Asia, making it rich and powerful.", "whyRightEs": "Constantinopla controlaba las rutas comerciales entre Europa y Asia, lo que la hizo rica y poderosa.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.8b", "type": "mc", "stemEn": "Geography helped Islam spread quickly because Arabia was located near:", "stemEs": "La geografía ayudó a que el Islam se difundiera rápido porque Arabia estaba cerca de:", "choices": [{"en": "busy trade routes connecting three continents", "es": "concurridas rutas comerciales que unían tres continentes"}, {"en": "the North Pole", "es": "el Polo Norte"}, {"en": "empty oceans only", "es": "solo océanos vacíos"}, {"en": "the Andes Mountains", "es": "los Andes"}], "answer": 0, "whyRightEn": "Arabia's location on trade routes between Africa, Asia, and Europe helped Islam spread through trade and conquest.", "whyRightEs": "La ubicación de Arabia en las rutas comerciales entre África, Asia y Europa ayudó a difundir el Islam por el comercio y la conquista.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.10a", "type": "mc", "stemEn": "The Silk Road was important because it was a major:", "stemEs": "La Ruta de la Seda era importante porque era una gran:", "choices": [{"en": "trade route connecting Asia, the Middle East, and Europe", "es": "ruta comercial que unía Asia, el Medio Oriente y Europa"}, {"en": "river in Egypt", "es": "río en Egipto"}, {"en": "mountain range in Greece", "es": "cordillera en Grecia"}, {"en": "ocean between the Americas", "es": "océano entre las Américas"}], "answer": 0, "whyRightEn": "The Silk Road carried goods like silk and spices, plus ideas and religions, between Asia and Europe.", "whyRightEs": "La Ruta de la Seda llevaba bienes como seda y especias, además de ideas y religiones, entre Asia y Europa.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.11a", "type": "mc", "stemEn": "The geography of the Inca Empire was mainly:", "stemEs": "La geografía del Imperio inca era principalmente:", "choices": [{"en": "the Andes Mountains of South America", "es": "los Andes de Sudamérica"}, {"en": "the Sahara Desert", "es": "el desierto del Sahara"}, {"en": "the frozen Arctic", "es": "el Ártico congelado"}, {"en": "the Mediterranean coast", "es": "la costa del Mediterráneo"}], "answer": 0, "whyRightEn": "The Inca built their empire high in the Andes Mountains and connected it with mountain roads.", "whyRightEs": "Los incas construyeron su imperio en lo alto de los Andes y lo conectaron con caminos de montaña.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.9d", "type": "mc", "stemEn": "Migrating groups like the Vikings, Angles, and Saxons are important in geography because they:", "stemEs": "Los grupos migratorios como los vikingos, anglos y sajones son importantes en la geografía porque:", "choices": [{"en": "moved into and settled new parts of Europe", "es": "se trasladaron y se asentaron en nuevas partes de Europa"}, {"en": "never left their homeland", "es": "nunca dejaron su tierra natal"}, {"en": "built the pyramids", "es": "construyeron las pirámides"}, {"en": "founded Rome", "es": "fundaron Roma"}], "answer": 0, "whyRightEn": "These groups migrated and settled across Europe, reshaping its map and cultures.", "whyRightEs": "Estos grupos migraron y se asentaron por Europa, rediseñando su mapa y sus culturas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.2a", "type": "mc", "stemEn": "How did geographic environment affect Paleolithic hunter-gatherers?", "stemEs": "¿Cómo afectó el entorno geográfico a los cazadores-recolectores paleolíticos?", "choices": [{"en": "They moved to follow food and water", "es": "Se trasladaban para seguir la comida y el agua"}, {"en": "They stayed in one city", "es": "Permanecían en una sola ciudad"}, {"en": "They ignored the land", "es": "Ignoraban la tierra"}, {"en": "They farmed all year", "es": "Cultivaban todo el año"}], "answer": 0, "whyRightEn": "Because they depended on wild food, hunter-gatherers moved with the seasons and animals.", "whyRightEs": "Como dependían de la comida silvestre, los cazadores-recolectores se movían con las estaciones y los animales.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.11a", "type": "mc", "stemEn": "Why did geography make travel and unity hard for the Maya and Inca?", "stemEs": "¿Por qué la geografía dificultó el viaje y la unidad para los mayas y los incas?", "choices": [{"en": "Thick jungles and high mountains separated regions", "es": "Selvas densas y altas montañas separaban las regiones"}, {"en": "Everything was flat and open", "es": "Todo era plano y abierto"}, {"en": "They lived on one small island", "es": "Vivían en una sola isla pequeña"}, {"en": "There were no natural barriers", "es": "No había barreras naturales"}], "answer": 0, "whyRightEn": "Rainforests and steep mountains made travel difficult, shaping how these civilizations developed.", "whyRightEs": "Las selvas y las montañas empinadas dificultaban el viaje, moldeando el desarrollo de estas civilizaciones.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.10a", "type": "fill", "stemEn": "Type the name of the famous trade route that connected China to Europe (English or Spanish).", "stemEs": "Escribe el nombre de la famosa ruta comercial que conectaba China con Europa (inglés o español).", "answers": ["silk road", "silk route", "ruta de la seda", "la ruta de la seda"], "whyRightEn": "The Silk Road connected China, the Middle East, and Europe for trade of goods and ideas.", "whyRightEs": "La Ruta de la Seda conectaba China, el Medio Oriente y Europa para el comercio de bienes e ideas."}, {"cat": "geography", "standard": "WHI.3a", "type": "fill", "stemEn": "Type the name of the river whose floods let ancient Egypt farm in the desert.", "stemEs": "Escribe el nombre del río cuyas inundaciones permitieron a Egipto cultivar en el desierto.", "answers": ["nile", "nile river", "nilo", "rio nilo", "río nilo"], "whyRightEn": "The Nile River's yearly floods gave Egypt rich soil for farming.", "whyRightEs": "Las inundaciones anuales del río Nilo dieron a Egipto suelo fértil para la agricultura."}, {"cat": "geography", "standard": "WHI.3a", "type": "mc", "stemEn": "A peninsula, like Greece or Italy, is land that is:", "stemEs": "Una península, como Grecia o Italia, es tierra que está:", "choices": [{"en": "almost surrounded by water", "es": "casi rodeada de agua"}, {"en": "completely covered in ice", "es": "completamente cubierta de hielo"}, {"en": "in the middle of a desert", "es": "en medio de un desierto"}, {"en": "underground", "es": "bajo tierra"}], "answer": 0, "whyRightEn": "A peninsula is nearly surrounded by water, which helped Greece and Italy trade by sea.", "whyRightEs": "Una península está casi rodeada de agua, lo que ayudó a Grecia e Italia a comerciar por mar.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.5c", "type": "mc", "stemEn": "In ancient Athens, citizenship was important because citizens could:", "stemEs": "En la antigua Atenas, la ciudadanía era importante porque los ciudadanos podían:", "choices": [{"en": "Take part in government and vote", "es": "Participar en el gobierno y votar"}, {"en": "Never leave the city", "es": "Nunca salir de la ciudad"}, {"en": "Own no property", "es": "No tener propiedades"}, {"en": "Avoid all duties", "es": "Evitar todos los deberes"}], "answer": 0, "whyRightEn": "Athenian citizens could vote and take part in the democracy, though many people were not citizens.", "whyRightEs": "Los ciudadanos atenienses podían votar y participar en la democracia, aunque muchas personas no eran ciudadanas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.6c", "type": "mc", "stemEn": "The Roman Republic developed democratic features such as:", "stemEs": "La República romana desarrolló rasgos democráticos como:", "choices": [{"en": "Elected representatives and written laws", "es": "Representantes electos y leyes escritas"}, {"en": "A single all-powerful king", "es": "Un solo rey todopoderoso"}, {"en": "No laws at all", "es": "Ninguna ley"}, {"en": "Rule by priests only", "es": "Gobierno solo de sacerdotes"}], "answer": 0, "whyRightEn": "Rome's Republic had elected officials (like senators) and written laws to represent citizens.", "whyRightEs": "La República romana tenía funcionarios electos (como senadores) y leyes escritas para representar a los ciudadanos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.9b", "type": "mc", "stemEn": "Feudalism in medieval Europe was a system where:", "stemEs": "El feudalismo en la Europa medieval era un sistema donde:", "choices": [{"en": "Lords gave land to vassals for military service and loyalty", "es": "Los señores daban tierra a los vasallos por servicio militar y lealtad"}, {"en": "Everyone was equal and voted", "es": "Todos eran iguales y votaban"}, {"en": "There were no rulers", "es": "No había gobernantes"}, {"en": "Cities ruled themselves", "es": "Las ciudades se gobernaban solas"}], "answer": 0, "whyRightEn": "In feudalism, lords granted land to vassals, who promised loyalty and military help in return.", "whyRightEs": "En el feudalismo, los señores daban tierra a los vasallos, que a cambio prometían lealtad y ayuda militar.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.9b", "type": "mc", "stemEn": "Under manorialism, peasants called serfs:", "stemEs": "Bajo el sistema señorial, los campesinos llamados siervos:", "choices": [{"en": "Farmed the lord's land in exchange for protection", "es": "Cultivaban la tierra del señor a cambio de protección"}, {"en": "Owned large kingdoms", "es": "Poseían grandes reinos"}, {"en": "Voted for their king", "es": "Votaban por su rey"}, {"en": "Traveled freely to trade", "es": "Viajaban libremente para comerciar"}], "answer": 0, "whyRightEn": "Serfs worked a lord's land and gave part of their crops in return for protection and a place to live.", "whyRightEs": "Los siervos trabajaban la tierra del señor y daban parte de sus cosechas a cambio de protección y un lugar donde vivir.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.3b", "type": "mc", "stemEn": "Early river valley civilizations developed social classes, which means:", "stemEs": "Las primeras civilizaciones de valles de ríos desarrollaron clases sociales, lo que significa:", "choices": [{"en": "People were divided into groups by wealth and power", "es": "La gente se dividía en grupos por riqueza y poder"}, {"en": "Everyone was exactly equal", "es": "Todos eran exactamente iguales"}, {"en": "There were no leaders", "es": "No había líderes"}, {"en": "No one owned anything", "es": "Nadie poseía nada"}], "answer": 0, "whyRightEn": "As civilizations grew, society split into classes such as rulers, priests, workers, and slaves.", "whyRightEs": "Al crecer las civilizaciones, la sociedad se dividió en clases como gobernantes, sacerdotes, trabajadores y esclavos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.10b", "type": "mc", "stemEn": "Trade along routes like the Silk Road created networks of:", "stemEs": "El comercio por rutas como la Ruta de la Seda creó redes de:", "choices": [{"en": "economic interdependence and cultural exchange", "es": "interdependencia económica e intercambio cultural"}, {"en": "total isolation", "es": "aislamiento total"}, {"en": "constant famine", "es": "hambruna constante"}, {"en": "frozen deserts", "es": "desiertos congelados"}], "answer": 0, "whyRightEn": "Trade tied distant peoples together, spreading goods, technology, and ideas between cultures.", "whyRightEs": "El comercio unió a pueblos lejanos, difundiendo bienes, tecnología e ideas entre culturas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.13a", "type": "mc", "stemEn": "The Italian Renaissance was funded by wealth that came from:", "stemEs": "El Renacimiento italiano se financió con la riqueza que venía de:", "choices": [{"en": "banking and trade in Italian city-states", "es": "la banca y el comercio en las ciudades-estado italianas"}, {"en": "gold from the Americas", "es": "el oro de las Américas"}, {"en": "farming in the desert", "es": "la agricultura en el desierto"}, {"en": "Mongol taxes", "es": "los impuestos mongoles"}], "answer": 0, "whyRightEn": "Rich Italian city-states like Florence used wealth from trade and banking to pay for Renaissance art.", "whyRightEs": "Las ricas ciudades-estado italianas como Florencia usaron la riqueza del comercio y la banca para pagar el arte del Renacimiento.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.13b", "type": "mc", "stemEn": "In 'The Prince,' Machiavelli described how a ruler should:", "stemEs": "En 'El Príncipe', Maquiavelo describió cómo debía un gobernante:", "choices": [{"en": "gain and keep political power", "es": "obtener y mantener el poder político"}, {"en": "give away all his land", "es": "regalar toda su tierra"}, {"en": "avoid all decisions", "es": "evitar todas las decisiones"}, {"en": "become a monk", "es": "hacerse monje"}], "answer": 0, "whyRightEn": "Machiavelli's 'The Prince' gave practical advice on how a ruler could gain and hold power.", "whyRightEs": "'El Príncipe' de Maquiavelo dio consejos prácticos sobre cómo un gobernante podía obtener y conservar el poder.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.6g", "type": "mc", "stemEn": "The Pax Romana helped Rome's economy by:", "stemEs": "La Pax Romana ayudó a la economía de Roma al:", "choices": [{"en": "making trade safe across the empire", "es": "hacer seguro el comercio por todo el imperio"}, {"en": "stopping all trade", "es": "detener todo el comercio"}, {"en": "closing the roads", "es": "cerrar los caminos"}, {"en": "banning money", "es": "prohibir el dinero"}], "answer": 0, "whyRightEn": "During the Pax Romana, peace let trade, roads, and business grow across the Roman Empire.", "whyRightEs": "Durante la Pax Romana, la paz permitió que el comercio, los caminos y los negocios crecieran por el Imperio romano.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.5c", "type": "mc", "stemEn": "How was Athens different from Sparta in government?", "stemEs": "¿En qué se diferenciaba Atenas de Esparta en el gobierno?", "choices": [{"en": "Athens was a democracy; Sparta was ruled by a military elite", "es": "Atenas era una democracia; Esparta era gobernada por una élite militar"}, {"en": "Both were pure democracies", "es": "Ambas eran democracias puras"}, {"en": "Both had emperors", "es": "Ambas tenían emperadores"}, {"en": "Neither had citizens", "es": "Ninguna tenía ciudadanos"}], "answer": 0, "whyRightEn": "Athens practiced democracy, while Sparta was controlled by a small group focused on the military.", "whyRightEs": "Atenas practicaba la democracia, mientras que Esparta estaba controlada por un grupo pequeño enfocado en lo militar.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "civics", "standard": "WHI.9b", "type": "fill", "stemEn": "Type the medieval system where lords gave land to vassals for loyalty and military service.", "stemEs": "Escribe el sistema medieval donde los señores daban tierra a los vasallos por lealtad y servicio militar.", "answers": ["feudalism", "feudal", "feudalismo"], "whyRightEn": "Feudalism organized medieval society through exchanges of land for loyalty and military service.", "whyRightEs": "El feudalismo organizó la sociedad medieval mediante el intercambio de tierra por lealtad y servicio militar."}, {"cat": "civics", "standard": "WHI.6c", "type": "fill", "stemEn": "Type the type of government where citizens elect leaders to represent them (Rome had one).", "stemEs": "Escribe el tipo de gobierno donde los ciudadanos eligen líderes para representarlos (Roma tenía uno).", "answers": ["republic", "republica", "república"], "whyRightEn": "In a republic, citizens elect representatives to govern, as in the Roman Republic.", "whyRightEs": "En una república, los ciudadanos eligen representantes para gobernar, como en la República romana."}, {"cat": "regional", "standard": "WHI.10d", "type": "mc", "stemEn": "The city of Timbuktu, in the empire of Mali, became famous as a center of:", "stemEs": "La ciudad de Tombuctú, en el imperio de Malí, se hizo famosa como centro de:", "choices": [{"en": "trade and Islamic learning", "es": "comercio y saber islámico"}, {"en": "ice fishing", "es": "pesca en hielo"}, {"en": "Roman law", "es": "derecho romano"}, {"en": "Greek democracy", "es": "democracia griega"}], "answer": 0, "whyRightEn": "Timbuktu grew rich from trade and became a famous center of learning and Islamic scholarship.", "whyRightEs": "Tombuctú se enriqueció con el comercio y se convirtió en un famoso centro de saber y estudios islámicos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.11b", "type": "mc", "stemEn": "The Maya are especially known for their advances in:", "stemEs": "Los mayas son especialmente conocidos por sus avances en:", "choices": [{"en": "writing, astronomy, and mathematics", "es": "la escritura, la astronomía y las matemáticas"}, {"en": "gunpowder weapons", "es": "armas de pólvora"}, {"en": "steam engines", "es": "máquinas de vapor"}, {"en": "ocean sailing", "es": "la navegación oceánica"}], "answer": 0, "whyRightEn": "The Maya developed a writing system, an accurate calendar, and the concept of zero in math.", "whyRightEs": "Los mayas desarrollaron un sistema de escritura, un calendario preciso y el concepto del cero en matemáticas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "regional", "standard": "WHI.13d", "type": "mc", "stemEn": "The Northern Renaissance differed from the Italian Renaissance by focusing more on:", "stemEs": "El Renacimiento del Norte se diferenció del italiano al centrarse más en:", "choices": [{"en": "religious reform and daily life", "es": "la reforma religiosa y la vida diaria"}, {"en": "building pyramids", "es": "la construcción de pirámides"}, {"en": "Roman conquest", "es": "la conquista romana"}, {"en": "caste systems", "es": "los sistemas de castas"}], "answer": 0, "whyRightEn": "The Northern Renaissance blended Renaissance ideas with religious themes and scenes of everyday life.", "whyRightEs": "El Renacimiento del Norte mezcló las ideas renacentistas con temas religiosos y escenas de la vida cotidiana.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "classical", "standard": "WHI.5e", "type": "mc", "stemEn": "Life in Athens during the Golden Age of Pericles was a high point for:", "stemEs": "La vida en Atenas durante la Edad de Oro de Pericles fue un punto alto para:", "choices": [{"en": "democracy, art, and learning", "es": "la democracia, el arte y el saber"}, {"en": "military dictatorship", "es": "la dictadura militar"}, {"en": "desert farming", "es": "la agricultura del desierto"}, {"en": "feudal lords", "es": "los señores feudales"}], "answer": 0, "whyRightEn": "Under Pericles, Athens reached a Golden Age of democracy, art, architecture, and philosophy.", "whyRightEs": "Bajo Pericles, Atenas alcanzó una Edad de Oro de democracia, arte, arquitectura y filosofía.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.6a", "type": "mc", "stemEn": "Rome began as a small city but its geography helped it grow because Italy:", "stemEs": "Roma empezó como una pequeña ciudad, pero su geografía la ayudó a crecer porque Italia:", "choices": [{"en": "juts into the Mediterranean, aiding trade and travel", "es": "se adentra en el Mediterráneo, facilitando el comercio y el viaje"}, {"en": "was frozen most of the year", "es": "estaba congelada casi todo el año"}, {"en": "had no coastline", "es": "no tenía costa"}, {"en": "was surrounded by desert", "es": "estaba rodeada de desierto"}], "answer": 0, "whyRightEn": "Italy's peninsula reaches into the Mediterranean, giving Rome access to sea trade and easy movement.", "whyRightEs": "La península itálica se adentra en el Mediterráneo, dando a Roma acceso al comercio marítimo y a un movimiento fácil.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "geography", "standard": "WHI.8b", "type": "mc", "stemEn": "Much of Arabia, the birthplace of Islam, has a geography that is mostly:", "stemEs": "Gran parte de Arabia, cuna del Islam, tiene una geografía que es en su mayoría:", "choices": [{"en": "desert, so people relied on trade and oases", "es": "desierto, por lo que la gente dependía del comercio y los oasis"}, {"en": "thick rainforest", "es": "selva densa"}, {"en": "frozen tundra", "es": "tundra congelada"}, {"en": "high snowy mountains", "es": "altas montañas nevadas"}], "answer": 0, "whyRightEn": "Arabia's desert made trade and oases vital, and trade routes helped Islam spread.", "whyRightEs": "El desierto de Arabia hizo vitales el comercio y los oasis, y las rutas comerciales ayudaron a difundir el Islam.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "postclassical", "standard": "WHI.8c", "type": "mc", "stemEn": "The Battle of Tours (732 A.D.) was important because it:", "stemEs": "La Batalla de Tours (732 d.C.) fue importante porque:", "choices": [{"en": "stopped the spread of Islam further into Western Europe", "es": "detuvo la expansión del Islam hacia el resto de Europa Occidental"}, {"en": "began the Roman Empire", "es": "inició el Imperio romano"}, {"en": "started the Silk Road", "es": "inició la Ruta de la Seda"}, {"en": "founded Constantinople", "es": "fundó Constantinopla"}], "answer": 0, "whyRightEn": "At the Battle of Tours, Frankish forces halted the Muslim advance into Western Europe.", "whyRightEs": "En la Batalla de Tours, las fuerzas francas detuvieron el avance musulmán hacia Europa Occidental.", "whyWrongEn": "", "whyWrongEs": ""}];
+QUESTIONS.forEach((q,i)=>q.id="q"+i);
+
+const CATS=[
+ {id:"origins",icon:"🗿",en:"Human Origins",es:"Orígenes humanos",color:"var(--origins)"},
+ {id:"classical",icon:"🏛️",en:"Greece & Rome",es:"Grecia y Roma",color:"var(--classical)"},
+ {id:"postclassical",icon:"🕌",en:"Postclassical World",es:"Mundo posclásico",color:"var(--postclassical)"},
+ {id:"regional",icon:"🌏",en:"Regional Interactions",es:"Interacciones regionales",color:"var(--regional)"},
+ {id:"geography",icon:"🗺️",en:"Geography",es:"Geografía",color:"var(--geography)"},
+ {id:"civics",icon:"⚖️",en:"Civics & Economy",es:"Cívica y economía",color:"var(--civics)"},
+];
+const CAT_BY={}; CATS.forEach(c=>CAT_BY[c.id]=c);
+
+/* ====================== UI STRINGS ====================== */
+const T={
+ streak:{en:"Streak",es:"Racha"}, stars:{en:"Stars",es:"Estrellas"}, examin:{en:"Test in",es:"Examen en"},
+ play:{en:"Play mixed",es:"Jugar mixto"}, vocab:{en:"Vocab",es:"Vocabulario"},
+ topics:{en:"Topics · Temas",es:"Temas · Topics"}, back:{en:"Back",es:"Atrás"},
+ next:{en:"Next",es:"Siguiente"}, prev:{en:"Back",es:"Atrás"},
+ settings:{en:"Settings",es:"Ajustes"}, darkmode:{en:"Dark mode 🌙",es:"Modo oscuro 🌙"},
+ sound2:{en:"Read-aloud sound 🔊",es:"Sonido de lectura 🔊"}, examdate:{en:"Test date (SOL)",es:"Fecha del examen (SOL)"},
+ voicespeed:{en:"Read-aloud speed",es:"Velocidad de lectura"}, close:{en:"Close",es:"Cerrar"}, save:{en:"Save",es:"Guardar"},
+ reset:{en:"Reset all progress",es:"Borrar todo el progreso"},
+ examhint:{en:"Set your World History SOL test date to see the countdown.",es:"Pon la fecha de tu examen SOL para ver la cuenta regresiva."},
+ heroSub:{en:"Practice for your test. ¡Practica para tu examen!",es:"¡Practica para tu examen! Practice for your test."},
+ correct:{en:"Correct!",es:"¡Correcto!"}, notquite:{en:"Not quite",es:"Casi"},
+ answer:{en:"Answer",es:"Respuesta"}, typehere:{en:"Type your answer…",es:"Escribe tu respuesta…"},
+ check:{en:"Check",es:"Revisar"}, days:{en:"days",es:"días"}, setdate:{en:"Set date",es:"Poner fecha"},
+ playall:{en:"Play all topics",es:"Todos los temas"}, quiz:{en:"Quiz",es:"Examen"},
+ done:{en:"Great work!",es:"¡Buen trabajo!"}, again:{en:"Play again",es:"Jugar otra vez"}, home:{en:"Home",es:"Inicio"},
+ youscored:{en:"You scored",es:"Tu resultado"}, mastered:{en:"mastered",es:"dominado"},
+ leaveq:{en:"Leave this quiz? Your progress is saved.",es:"¿Salir del examen? Tu progreso se guarda."},
+ newbest:{en:"New level! ⭐",es:"¡Nuevo nivel! ⭐"}, keepgoing:{en:"Keep going!",es:"¡Sigue así!"},
+ card:{en:"Card",es:"Tarjeta"}, of:{en:"of",es:"de"},
+ tryagain:{en:"Try again",es:"Inténtalo otra vez"},
+ tryagainsub:{en:"Pick the correct answer to keep going.",es:"Elige la respuesta correcta para seguir."},
+ gotit:{en:"Got it!",es:"¡Lo lograste!"}, hint:{en:"Hint",es:"Pista"},
+};
+function t(k){return (T[k]&&T[k][LANG])||(T[k]&&T[k].en)||k;}
+
+/* ====================== STATE ====================== */
+const SK="geoquest_v1";
+const DEFAULT={stars:0,streak:0,lastDay:"",boxes:{},correct:{},examDate:"",lang:"en",sound:true,dark:false,rate:0.85};
+let S=load();
+let LANG=S.lang||"en";
+function load(){try{const r=localStorage.getItem(SK);return r?Object.assign({},DEFAULT,JSON.parse(r)):Object.assign({},DEFAULT);}catch(e){return Object.assign({},DEFAULT);}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+/* ====================== SPEECH ====================== */
+let VOICES=[];
+function loadVoices(){VOICES=window.speechSynthesis?speechSynthesis.getVoices():[];}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function pickVoice(lang){
+  const pref=lang==="es"?["es-US","es-MX","es-ES","es"]:["en-US","en-GB","en"];
+  for(const p of pref){const v=VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(p.toLowerCase()));if(v)return v;}
+  return null;
+}
+function speak(text,lang){
+  if(!S.sound||!window.speechSynthesis||!text)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/[*_]/g,""));
+  u.lang=lang==="es"?"es-US":"en-US";
+  const v=pickVoice(lang); if(v)u.voice=v;
+  u.rate=parseFloat(S.rate)||0.85;
+  speechSynthesis.speak(u);
+}
+function stripTags(h){const d=document.createElement("div");d.innerHTML=h;return d.textContent||"";}
+
+/* ====================== VOCAB HIGHLIGHT ====================== */
+const HL_TERMS=[];
+VOCAB.forEach(v=>{HL_TERMS.push(v.en);HL_TERMS.push(v.es.replace(/\s*\(.*?\)/,"").trim());});
+HL_TERMS.sort((a,b)=>b.length-a.length);
+const HL_RE=new RegExp("\\b("+HL_TERMS.map(esc).join("|")+")\\b","gi");
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function highlight(text){
+  let out=escHtml(text);
+  out=out.replace(HL_RE,m=>'<mark class="vocab">'+m+'</mark>');
+  return out;
+}
+
+/* ====================== LEITNER ENGINE ====================== */
+function box(id){return S.boxes[id]||1;}
+function dueScore(q){ // higher = more urgent
+  const b=box(q.id); const seen=S.correct[q.id]!==undefined;
+  if(!seen)return 100; // brand new
+  return 60/b + Math.random()*8;
+}
+function buildQueue(cat,n){
+  let pool=QUESTIONS.filter(q=>cat==="all"||q.cat===cat);
+  pool=pool.map(q=>({q,s:dueScore(q)})).sort((a,b)=>b.s-a.s);
+  const pick=pool.slice(0,n).map(o=>o.q);
+  // shuffle picked
+  for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]];}
+  return pick;
+}
+
+/* ====================== HOME RENDER ====================== */
+function applyLangUI(){
+  document.querySelectorAll("[data-t]").forEach(el=>{el.textContent=t(el.getAttribute("data-t"));});
+  document.getElementById("langEn").classList.toggle("on",LANG==="en");
+  document.getElementById("langEs").classList.toggle("on",LANG==="es");
+  document.getElementById("heroSub").textContent=t("heroSub");
+  document.documentElement.lang=LANG;
+}
+function lvlFromStars(s){return Math.floor(s/100)+1;}
+function renderHome(){
+  applyLangUI();
+  document.getElementById("stStreak").textContent="🔥 "+S.streak;
+  document.getElementById("stStars").textContent="⭐ "+S.stars;
+  const lvl=lvlFromStars(S.stars), into=S.stars%100;
+  document.getElementById("lvlLabel").textContent="Lv "+lvl;
+  document.getElementById("lvlStars").textContent=S.stars+"★";
+  document.getElementById("lvlBar").style.width=into+"%";
+  // exam
+  const ex=examDays();
+  const st=document.getElementById("stExam");
+  if(ex===null)st.textContent=t("setdate");
+  else if(ex<0)st.textContent="✓";
+  else st.textContent=ex+"d";
+  // cats
+  const g=document.getElementById("catGrid");g.innerHTML="";
+  CATS.forEach(c=>{
+    const total=QUESTIONS.filter(q=>q.cat===c.id).length;
+    const mastered=QUESTIONS.filter(q=>q.cat===c.id&&box(q.id)>=4).length;
+    const pct=total?Math.round(mastered/total*100):0;
+    const d=document.createElement("button");
+    d.className="cat";d.setAttribute("data-c",c.id);d.onclick=()=>startQuiz(c.id);
+    d.innerHTML='<div class="ic">'+c.icon+'</div><div class="nm">'+(LANG==="es"?c.es:c.en)+'</div>'+
+      '<div class="es">'+(LANG==="es"?c.en:c.es)+'</div>'+
+      '<div class="pg">'+pct+'% '+t("mastered")+'<div class="pgbar"><i style="width:'+pct+'%"></i></div></div>';
+    g.appendChild(d);
+  });
+}
+function examDays(){
+  if(!S.examDate)return null;
+  const d=new Date(S.examDate+"T00:00:00");const now=new Date();now.setHours(0,0,0,0);
+  return Math.round((d-now)/86400000);
+}
+
+/* ====================== SCREENS ====================== */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");window.scrollTo(0,0);}
+function showHome(){renderHome();show("scHome");}
+function confirmHome(){if(confirm(t("leaveq")))showHome();}
+
+/* ====================== QUIZ FLOW ====================== */
+let QUEUE=[],QI=0,QSTATE={correct:0,total:0,cat:"all"};
+let WRONG_THIS=false,FILL_TRIES=0;
+const SESSION_LEN=10;
+function startQuiz(cat){
+  QUEUE=buildQueue(cat,SESSION_LEN);QI=0;QSTATE={correct:0,total:0,cat:cat};
+  renderQuestion();show("scQuiz");
+}
+function renderQuestion(){
+  WRONG_THIS=false;FILL_TRIES=0;
+  const q=QUEUE[QI];const c=CAT_BY[q.cat];
+  document.getElementById("qCat").innerHTML='<span style="color:'+c.color+'">'+c.icon+'</span> '+(LANG==="es"?c.es:c.en);
+  document.getElementById("qCount").textContent=(QI+1)+" / "+QUEUE.length;
+  document.getElementById("qProg").style.width=(QI/QUEUE.length*100)+"%";
+  const card=document.getElementById("qCard");
+  const primEn=LANG==="en";
+  const stemP=primEn?q.stemEn:q.stemEs, stemS=primEn?q.stemEs:q.stemEn;
+  const langP=LANG, langS=primEn?"es":"en";
+  let h='<div class="stem-row"><div><div class="stem">'+highlight(stemP)+'</div>'+
+    '<div class="esline"><button class="spk sm" onclick="speak(this.dataset.x,\''+langS+'\')" data-x="'+escAttr(stemS)+'" aria-label="Read">🔊</button>'+
+    '<span class="stem-es">'+highlight(stemS)+'</span></div></div>'+
+    '<button class="spk" onclick="speak(this.dataset.x,\''+langP+'\')" data-x="'+escAttr(stemP)+'" aria-label="Read">🔊</button></div>';
+  if(q.type==="mc"){
+    h+='<div class="choices" id="choices">';
+    q.choices.forEach((ch,i)=>{
+      const cp=primEn?ch.en:ch.es, cs=primEn?ch.es:ch.en;
+      h+='<button class="choice" data-i="'+i+'" onclick="answerMC('+i+')"><span class="letter">'+"ABCD"[i]+'</span>'+
+         '<span class="ctext">'+escHtml(cp)+'<span class="ces">'+escHtml(cs)+'</span></span></button>';
+    });
+    h+='</div>';
+  }else{
+    h+='<div class="fillbox"><input id="fillInput" type="text" autocomplete="off" autocapitalize="none" placeholder="'+t("typehere")+'"></div>'+
+       '<button class="submitbtn" onclick="answerFill()">'+t("check")+'</button>';
+  }
+  h+='<div class="feedback" id="fb"></div>';
+  card.innerHTML=h;
+  if(q.type==="fill"){const fi=document.getElementById("fillInput");fi.addEventListener("keydown",e=>{if(e.key==="Enter")answerFill();});}
+  if(S.sound)setTimeout(()=>speak(stemP,langP),250);
+}
+function escAttr(s){return escHtml(s).replace(/"/g,"&quot;");}
+
+function answerMC(i){
+  const q=QUEUE[QI];const btns=[...document.querySelectorAll("#choices .choice")];
+  if(!btns.length||btns[i].disabled)return;
+  if(document.querySelector("#choices .choice.correct"))return; // already solved
+  if(i===q.answer){
+    btns[i].classList.add("correct");
+    btns.forEach(b=>b.disabled=true);
+    grade(q,!WRONG_THIS);            // first-try correct?
+  }else{
+    btns[i].classList.add("wrong");btns[i].classList.add("dim");btns[i].disabled=true;
+    WRONG_THIS=true;
+    showRetry(q,false);             // do NOT reveal the answer; let them try again
+    if(S.sound)speak(t("tryagain"),LANG);
+  }
+}
+function answerFill(){
+  const q=QUEUE[QI];const inp=document.getElementById("fillInput");if(!inp||inp.disabled)return;
+  const val=norm(inp.value);
+  if(!val)return;
+  const ok=q.answers.some(a=>norm(a)===val||val.includes(norm(a))||(norm(a).includes(val)&&val.length>2));
+  if(ok){
+    inp.disabled=true;inp.style.borderColor="var(--good)";
+    const sb=document.querySelector(".submitbtn");if(sb)sb.style.display="none";
+    grade(q,!WRONG_THIS);
+  }else{
+    WRONG_THIS=true;FILL_TRIES++;
+    inp.style.borderColor="var(--bad)";
+    showRetry(q,FILL_TRIES>=2);      // after 2 misses, show a hint so ELL students aren't stuck
+    if(inp.focus)inp.focus();
+    if(S.sound)speak(t("tryagain"),LANG);
+  }
+}
+function norm(s){return (s||"").toLowerCase().trim().replace(/[.,!¡¿?]/g,"").replace(/\s+/g," ");}
+function showRetry(q,showHint){
+  const fb=document.getElementById("fb");
+  fb.className="feedback show no";
+  let h='<div class="ftag">🔁 '+t("tryagain")+'</div>'+
+        '<div style="font-size:14px;color:var(--ink-dim)">'+t("tryagainsub")+'</div>';
+  if(showHint&&q.type==="fill"){
+    h+='<div style="margin-top:9px;font-weight:800">💡 '+t("hint")+': <mark class="vocab">'+escHtml(q.answers[0])+'</mark></div>';
+  }
+  fb.innerHTML=h;
+}
+function grade(q,firstTry){
+  // Leitner update: only advance the box if solved on the first try
+  let b=box(q.id);
+  if(firstTry)b=Math.min(5,b+1);else b=Math.max(1,b-1);
+  S.boxes[q.id]=b;S.correct[q.id]=(S.correct[q.id]||0)+(firstTry?1:0);
+  QSTATE.total++;
+  if(firstTry){QSTATE.correct++;addStars(10);bumpStreak();}else{addStars(3);}
+  save();
+  showFeedback(q,firstTry);
+}
+function showFeedback(q,firstTry){
+  const fb=document.getElementById("fb");
+  const primEn=LANG==="en";
+  const wrP=primEn?q.whyRightEn:q.whyRightEs, wrS=primEn?q.whyRightEs:q.whyRightEn;
+  const langS=primEn?"es":"en";
+  fb.className="feedback show ok";
+  const tag=firstTry?("✅ "+t("correct")):("🎯 "+t("gotit"));
+  let h='<div class="ftag">'+tag+
+        '<button class="spk sm" style="margin-left:auto" onclick="speak(this.dataset.x,\''+LANG+'\')" data-x="'+escAttr(wrP)+'" aria-label="Read">🔊</button></div>';
+  h+='<div>'+highlight(wrP)+'</div>';
+  h+='<span class="fes">'+highlight(wrS)+'</span>';
+  fb.innerHTML=h;
+  const nb=document.createElement("button");nb.className="nextbtn";
+  nb.textContent=(QI+1<QUEUE.length)?(t("next")+" ›"):("🏁 "+t("done"));
+  nb.onclick=nextQ;fb.appendChild(nb);
+  document.getElementById("qProg").style.width=((QI+1)/QUEUE.length*100)+"%";
+  if(S.sound)setTimeout(()=>speak(wrP,LANG),400);
+}
+function nextQ(){QI++;if(QI<QUEUE.length)renderQuestion();else finishQuiz();}
+
+function addStars(n){S.stars+=n;save();}
+function bumpStreak(){
+  const today=new Date().toISOString().slice(0,10);
+  if(S.lastDay===today)return;
+  const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  S.streak=(S.lastDay===y)?S.streak+1:1;
+  S.lastDay=today;save();
+}
+
+function finishQuiz(){
+  speechSynthesis&&speechSynthesis.cancel();
+  const pct=QSTATE.total?Math.round(QSTATE.correct/QSTATE.total*100):0;
+  const emoji=pct>=90?"🏆":pct>=70?"🎉":pct>=50?"👍":"💪";
+  const before=lvlFromStars(S.stars-QSTATE.correct*10),after=lvlFromStars(S.stars);
+  const leveled=after>before;
+  const body=document.getElementById("resBody");
+  body.innerHTML='<div class="big">'+emoji+'</div><h2>'+t("done")+'</h2>'+
+    '<div class="score">'+pct+'%</div>'+
+    '<div class="sub">'+t("youscored")+" "+QSTATE.correct+" / "+QSTATE.total+'</div>'+
+    (leveled?'<div style="margin-top:12px;font-weight:800;color:var(--star)">'+t("newbest")+' Lv '+after+'</div>':'')+
+    '<div class="rrow"><button class="home" onclick="showHome()">🏠 '+t("home")+'</button>'+
+    '<button class="again" onclick="startQuiz(\''+QSTATE.cat+'\')">🔁 '+t("again")+'</button></div>';
+  show("scResults");
+  renderHome();
+}
+
+/* ====================== VOCAB FLOW ====================== */
+let VDECK=[],VI=0;
+function startVocab(cat){
+  VDECK=VOCAB.map((v,i)=>({v,i})).filter(o=>cat==="all"||o.v.cat===cat);
+  VI=0;renderVocab();show("scVocab");
+}
+function renderVocab(){
+  const {v}=VDECK[VI];const c=CAT_BY[v.cat];
+  document.getElementById("vCatName").innerHTML='<span style="color:'+c.color+'">'+c.icon+'</span> '+(LANG==="es"?c.es:c.en);
+  document.getElementById("vCount").textContent=(VI+1)+" / "+VDECK.length;
+  const primEn=LANG==="en";
+  const termP=primEn?v.en:v.es, termS=primEn?v.es:v.en;
+  const defP=primEn?v.defEn:v.defEs, defS=primEn?v.defEs:v.defEn;
+  const langS=primEn?"es":"en";
+  document.getElementById("vCard").innerHTML=
+    '<div class="vic">'+v.icon+'</div>'+
+    '<div class="vterm">'+escHtml(termP)+' <button class="spk sm" style="vertical-align:middle" onclick="speak(this.dataset.x,\''+LANG+'\')" data-x="'+escAttr(termP)+'" aria-label="Read">🔊</button></div>'+
+    '<div class="vterm-es">'+escHtml(termS)+'</div>'+
+    '<div class="vdef">'+escHtml(defP)+
+      '<span class="ves">'+escHtml(defS)+' <button class="spk sm" style="vertical-align:middle" onclick="speak(this.dataset.x,\''+langS+'\')" data-x="'+escAttr(defS)+'" aria-label="Read">🔊</button></span></div>';
+  document.getElementById("vMeta").textContent=t("card")+" "+(VI+1)+" "+t("of")+" "+VDECK.length;
+  if(S.sound)setTimeout(()=>speak(termP+". "+defP,LANG),250);
+}
+function vocabNext(){VI=(VI+1)%VDECK.length;renderVocab();}
+function vocabPrev(){VI=(VI-1+VDECK.length)%VDECK.length;renderVocab();}
+
+/* ====================== LANG / SOUND / DARK ====================== */
+function setLang(l){LANG=l;S.lang=l;save();
+  // re-render current screen
+  applyLangUI();
+  if(document.getElementById("scHome").classList.contains("on"))renderHome();
+  else if(document.getElementById("scQuiz").classList.contains("on"))renderQuestion();
+  else if(document.getElementById("scVocab").classList.contains("on"))renderVocab();
+}
+function toggleSound(){S.sound=!S.sound;save();updateSoundBtns();if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();toast(S.sound?"🔊 On":"🔇 Off");}
+function updateSoundBtns(){const ic=S.sound?"🔊":"🔇";document.getElementById("soundBtn").textContent=ic;const s2=document.getElementById("soundBtn2");if(s2)s2.textContent=ic;}
+function toggleDark(){S.dark=!S.dark;save();document.body.classList.toggle("dark",S.dark);document.getElementById("darkBtn").textContent=S.dark?"🌙":"☀️";}
+
+/* ====================== SETTINGS / EXAM MODALS ====================== */
+function openSettings(){document.getElementById("examInput").value=S.examDate||"";document.getElementById("rateInput").value=S.rate;document.getElementById("darkBtn").textContent=S.dark?"🌙":"☀️";updateSoundBtns();document.getElementById("setModal").classList.add("on");}
+function closeSettings(){document.getElementById("setModal").classList.remove("on");}
+function saveSettings2(){S.examDate=document.getElementById("examInput").value;S.rate=document.getElementById("rateInput").value;save();closeSettings();renderHome();toast("✓ "+t("save"));}
+function openExam(){document.getElementById("examInput2").value=S.examDate||"";document.getElementById("examModal").classList.add("on");}
+function closeExam(){document.getElementById("examModal").classList.remove("on");}
+function saveExam(){S.examDate=document.getElementById("examInput2").value;save();closeExam();renderHome();}
+function resetProgress(){if(confirm("Reset all stars, streaks, and progress?")){S=Object.assign({},DEFAULT);S.lang=LANG;save();closeSettings();renderHome();toast("✓ Reset");}}
+
+/* ====================== TOAST ====================== */
+let toastTimer;
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1600);}
+
+/* ====================== INIT ====================== */
+function init(){
+  document.body.classList.toggle("dark",!!S.dark);
+  updateSoundBtns();
+  renderHome();
+}
+init();
+</script>
+</body>
+</html>

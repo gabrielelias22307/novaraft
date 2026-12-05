@@ -1,0 +1,5248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cold War: Choose Your Side (Integrated)</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ussr-red: #B71C1C;
+  --ussr-dark: #7F0000;
+  --ussr-light: #FF5252;
+  --usa-blue: #1A237E;
+  --usa-dark: #0D1442;
+  --usa-light: #5C6BC0;
+  --tension-green: #43A047;
+  --tension-yellow: #FDD835;
+  --tension-orange: #FB8C00;
+  --tension-red: #E53935;
+  --bg-dark: #1a1a2e;
+  --bg-card: #16213e;
+  --text-primary: #E0E0E0;
+  --text-bright: #FFFFFF;
+  --text-muted: #9E9E9E;
+  --gold: #FFD54F;
+}
+
+html { font-size: 18px; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ===== SCREEN SYSTEM ===== */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+  animation: fadeIn 0.5s ease;
+}
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TENSION METER (PERSISTENT TOP BAR) ===== */
+#tension-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: #0d0d1a;
+  border-bottom: 2px solid #333;
+  padding: 0.5rem 1rem;
+  display: none;
+}
+#tension-bar.visible { display: flex; align-items: center; gap: 0.75rem; }
+
+#tension-bar .meter-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+#tension-bar .meter-track {
+  flex: 1;
+  height: 18px;
+  background: #222;
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #444;
+}
+
+#tension-bar .meter-fill {
+  height: 100%;
+  border-radius: 9px;
+  transition: width 1s ease, background 1s ease;
+  position: relative;
+}
+
+#tension-bar .meter-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
+  border-radius: 9px 9px 0 0;
+}
+
+#tension-bar .meter-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-width: 2.5rem;
+  text-align: right;
+  color: var(--text-bright);
+}
+
+#tension-bar .meter-status {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  min-width: 120px;
+  text-align: right;
+}
+
+/* Top bar buttons */
+#export-toggle, #glossary-toggle, #es-toggle {
+  background: none;
+  border: 1px solid #555;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+#export-toggle:hover, #glossary-toggle:hover, #es-toggle:hover { border-color: var(--gold); color: var(--gold); }
+#es-toggle.active { border-color: var(--gold); color: var(--gold); background: rgba(255,213,79,0.1); }
+
+/* ===== INTRO SCREENS ===== */
+#intro-broadcast.active {
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0f;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Scanline overlay effect */
+#intro-broadcast::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.15) 0px,
+    rgba(0,0,0,0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 2;
+  animation: scanlineFlicker 0.15s infinite;
+}
+
+@keyframes scanlineFlicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.97; }
+}
+
+.broadcast-screen {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  background: radial-gradient(circle at center, #1a1a20 0%, #0a0a0f 100%);
+  border: 4px solid #333;
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  max-width: 600px;
+  box-shadow: inset 0 0 20px rgba(255,0,0,0.1), 0 0 40px rgba(255,0,0,0.05);
+}
+
+.broadcast-alert-bar {
+  background: linear-gradient(90deg, #FF0000 0%, #FFCC00 50%, #FF0000 100%);
+  color: #000;
+  padding: 0.6rem;
+  margin-bottom: 1.5rem;
+  border-radius: 4px;
+  font-weight: 900;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.broadcast-text {
+  font-family: 'Courier New', monospace;
+  color: #00FF00;
+  text-shadow: 0 0 10px rgba(0,255,0,0.5);
+  letter-spacing: 2px;
+  line-height: 1.8;
+}
+
+.broadcast-text .alert-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.broadcast-text h2 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin: 0.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.broadcast-text p {
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+  color: #00FF00;
+}
+
+#intro-image.active {
+  padding: 3rem 0 0 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0f;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.image-container {
+  position: relative;
+  width: 95%;
+  max-width: 700px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid #333;
+  box-shadow: 0 0 40px rgba(255,0,0,0.08);
+}
+
+.image-container img {
+  width: 100%;
+  display: block;
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.75) 100%);
+  z-index: 2;
+}
+
+.image-content {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  color: white;
+}
+
+.image-title {
+  font-size: 2.8rem;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin: 0;
+  line-height: 1;
+}
+
+.image-title .title-on {
+  color: #8e99c0;
+  display: block;
+  font-size: 1.4rem;
+  letter-spacing: 6px;
+}
+
+.image-title .title-brink {
+  color: #e53935;
+  display: block;
+  margin-top: 0.15em;
+  text-shadow: 0 0 20px rgba(229,57,53,0.5);
+}
+
+
+#intro-facts.active {
+  padding: 1rem;
+  background: #0a0a0f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.facts-container {
+  max-width: 550px;
+  width: 100%;
+}
+
+.fact-item {
+  background: rgba(30,30,45,0.8);
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.6rem;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.4s ease;
+}
+
+.fact-item.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fact-emoji {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  min-width: 1.8rem;
+  text-align: center;
+}
+
+.fact-text {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #ccc;
+  text-align: left;
+}
+
+.facts-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+#intro-flags {
+  padding-top: 4rem;
+  text-align: center;
+}
+
+/* Intro video screen */
+#intro-video.active {
+  padding: 3rem 1rem 0 1rem;
+  background: #0a0a0f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.video-container {
+  max-width: 720px;
+  width: 100%;
+  text-align: center;
+}
+
+.video-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #e53935;
+  margin: 0 0 0.3rem 0;
+}
+
+.video-subtitle {
+  color: #999;
+  font-size: 0.9rem;
+  margin: 0 0 1.2rem 0;
+  font-style: italic;
+}
+
+#intro-video-player {
+  width: 100%;
+  border-radius: 12px;
+  border: 3px solid #333;
+  box-shadow: 0 0 30px rgba(255,0,0,0.1);
+  background: #000;
+}
+
+.video-buttons {
+  margin-top: 0.75rem;
+}
+
+.intro-bridge {
+  max-width: 640px;
+  margin: 0 auto 1.5rem;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.intro-header {
+  margin-bottom: 2rem;
+}
+
+.intro-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.intro-header .title-cold { color: var(--usa-light); }
+.intro-header .title-war { color: var(--ussr-light); }
+
+.intro-header .subtitle {
+  font-size: 1rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.intro-flags,
+.intro-flags-layout {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.flag-block {
+  text-align: center;
+}
+
+.flag-icon {
+  width: 80px;
+  height: 54px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+.flag-ussr { background: var(--ussr-red); color: var(--gold); }
+.flag-usa { background: var(--usa-blue); color: white; }
+
+.flag-block .flag-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.vs-symbol {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.intro-text {
+  max-width: 640px;
+  margin: 0 auto 2rem;
+  text-align: left;
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 1px solid #2a2a4a;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.intro-text p { margin-bottom: 1rem; }
+.intro-text p:last-child { margin-bottom: 0; }
+.intro-text strong { color: var(--gold); }
+
+.intro-mission {
+  max-width: 640px;
+  margin: 0 auto 2rem;
+  background: rgba(255,213,79,0.08);
+  border: 1px solid rgba(255,213,79,0.25);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+}
+
+.intro-mission h3 {
+  color: var(--gold);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.intro-mission p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* ===== SURVEY SCREEN ===== */
+#survey-screen { padding-top: 4rem; }
+
+.survey-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.survey-header h2 {
+  font-size: 1.6rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 0.5rem;
+  color: var(--gold);
+}
+
+.survey-header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Prediction cards */
+.survey-section {
+  margin-bottom: 2.5rem;
+}
+
+.survey-section-title {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 1.5rem;
+}
+
+.prediction-card {
+  background: var(--bg-card);
+  border: 2px solid rgba(255,213,79,0.2);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 650px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.prediction-statement {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 1.25rem;
+  line-height: 1.6;
+}
+
+.prediction-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.prediction-btn {
+  flex: 1;
+  min-width: 90px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #444;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.02);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.prediction-btn:hover {
+  border-color: var(--gold);
+  background: rgba(255,213,79,0.08);
+}
+
+.prediction-btn.selected {
+  border-color: var(--gold);
+  background: rgba(255,213,79,0.15);
+  color: var(--gold);
+}
+
+.prediction-text {
+  font-size: 0.8rem;
+  color: var(--gold);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.prediction-textarea {
+  width: 100%;
+  min-height: 70px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.75rem;
+  resize: vertical;
+}
+
+.prediction-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* Vocab grid */
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.vocab-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,213,79,0.15);
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.vocab-term {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.vocab-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  font-style: italic;
+  min-height: 1.6em;
+}
+
+.vocab-input {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  padding: 0.5rem;
+  font-family: inherit;
+}
+
+.vocab-input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-block;
+  padding: 0.85rem 2.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.25s;
+}
+
+.btn-start {
+  background: linear-gradient(135deg, var(--ussr-red), var(--usa-blue));
+  color: white;
+  font-size: 1.1rem;
+  padding: 1rem 3rem;
+}
+.btn-start:hover { transform: scale(1.04); filter: brightness(1.15); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--ussr-red), var(--usa-blue));
+  color: white;
+  padding: 1rem 2rem;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+
+.btn-secondary {
+  background: transparent;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  padding: 0.7rem 1.8rem;
+}
+.btn-secondary:hover { background: rgba(255,213,79,0.1); }
+
+.btn-ussr {
+  background: var(--ussr-red);
+  color: white;
+}
+.btn-ussr:hover { background: var(--ussr-light); }
+
+.btn-usa {
+  background: var(--usa-blue);
+  color: white;
+}
+.btn-usa:hover { background: var(--usa-light); }
+
+.btn-gold {
+  background: var(--gold);
+  color: #1a1a2e;
+}
+.btn-gold:hover { filter: brightness(1.1); }
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ===== TRANSITION SCREEN ===== */
+.transition-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  text-align: center;
+}
+
+.transition-flag {
+  width: 120px;
+  height: 80px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+  border: 3px solid rgba(255,255,255,0.15);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.transition-content h2 {
+  font-size: 1.6rem;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.transition-content p {
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 500px;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+/* ===== STOP SIGN ===== */
+.stop-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+  padding: 2rem;
+}
+
+.stop-sign-icon {
+  font-size: 5rem;
+  margin-bottom: 1rem;
+  animation: bounce 1.5s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.stop-sign-content {
+  background: linear-gradient(135deg, rgba(229,57,53,0.1), rgba(251,140,0,0.1));
+  border: 3px solid var(--tension-red);
+  border-radius: 16px;
+  padding: 2.5rem;
+  max-width: 600px;
+  margin: 0 auto 2rem;
+}
+
+.stop-sign-content h2 {
+  font-size: 2rem;
+  color: var(--tension-red);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 1rem;
+  font-weight: 900;
+}
+
+.stop-sign-content p {
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.stop-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.stop-buttons .btn-primary {
+  order: 1;
+}
+
+.stop-buttons .btn-secondary {
+  order: 2;
+}
+
+/* ===== SCENARIO SCREEN ===== */
+#scenario-screen { padding-top: 4rem; }
+
+.scenario-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.scenario-era {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.scenario-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.scenario-side-tag {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.side-ussr { background: var(--ussr-red); color: white; }
+.side-usa { background: var(--usa-blue); color: white; }
+
+.scenario-image {
+  width: 100%;
+  max-width: 700px;
+  height: 280px;
+  margin: 1.25rem auto;
+  border-radius: 10px;
+  border: 2px dashed #444;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.03);
+  overflow: hidden;
+}
+
+.scenario-image .placeholder-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.5;
+}
+
+.scenario-image .placeholder-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 80%;
+  line-height: 1.4;
+}
+
+.scenario-context {
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #2a2a4a;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.scenario-prompt {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.choices-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.choice-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 1rem 1.25rem;
+  background: rgba(255,255,255,0.04);
+  border: 2px solid #333;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: rgba(255,213,79,0.06);
+  transform: translateX(4px);
+}
+
+.choice-btn.selected {
+  border-color: var(--gold);
+  background: rgba(255,213,79,0.1);
+}
+
+.choice-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.choice-btn .choice-label {
+  font-weight: 700;
+  color: var(--text-bright);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.consequence-panel {
+  max-width: 700px;
+  margin: 1.5rem auto 0;
+  background: rgba(255,213,79,0.06);
+  border: 1px solid rgba(255,213,79,0.2);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.consequence-panel.visible { display: block; }
+
+.consequence-panel h4 {
+  color: var(--gold);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.consequence-panel p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.tension-change {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.tension-up { background: rgba(229,57,53,0.2); color: var(--tension-red); }
+.tension-down { background: rgba(67,160,71,0.2); color: var(--tension-green); }
+
+.consequence-panel .btn-next {
+  display: block;
+  margin: 0 auto;
+  padding: 0.7rem 2rem;
+}
+
+.progress-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.progress-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #333;
+  transition: all 0.3s;
+}
+.progress-dot.completed { background: var(--gold); }
+.progress-dot.current { background: var(--gold); transform: scale(1.3); box-shadow: 0 0 8px rgba(255,213,79,0.5); }
+
+/* ===== RESULTS SCREEN ===== */
+#results-screen { padding-top: 4rem; text-align: center; }
+
+.results-score-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 2rem;
+  max-width: 600px;
+  margin: 0 auto 2rem;
+  border: 1px solid #2a2a4a;
+}
+
+.results-score-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.final-meter {
+  width: 100%;
+  height: 30px;
+  background: #222;
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  border: 1px solid #444;
+}
+
+.final-meter-fill {
+  height: 100%;
+  border-radius: 15px;
+  transition: width 2s ease;
+}
+
+.final-score-label {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.final-score-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+.history-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 1.5rem 2rem;
+  max-width: 600px;
+  margin: 0 auto 2rem;
+  border: 1px solid #2a2a4a;
+  text-align: left;
+}
+
+.history-card h3 {
+  color: var(--gold);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+}
+
+.history-card p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 0.75rem;
+}
+.history-card p:last-child { margin-bottom: 0; }
+
+/* ===== REFLECTION SCREEN ===== */
+#reflection-screen { padding-top: 4rem; }
+
+.reflection-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.reflection-header h2 {
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 0.5rem;
+}
+
+.reflection-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.reflection-question {
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  max-width: 650px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid #2a2a4a;
+}
+
+.reflection-question label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+
+.reflection-question .sentence-starter {
+  font-size: 0.8rem;
+  color: var(--gold);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.reflection-question textarea {
+  width: 100%;
+  min-height: 80px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid #444;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.75rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+.reflection-question textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.reflection-done {
+  text-align: center;
+  margin-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* ===== GLOSSARY PANEL ===== */
+#glossary-panel {
+  position: fixed;
+  top: 0; right: -380px;
+  width: 360px;
+  max-width: 90vw;
+  height: 100vh;
+  background: #0d0d1a;
+  border-left: 2px solid #333;
+  z-index: 2000;
+  transition: right 0.35s ease;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+#glossary-panel.open { right: 0; }
+
+#glossary-panel .glossary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+#glossary-panel h3 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+
+#glossary-close {
+  background: none;
+  border: 1px solid #555;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+#glossary-close:hover { border-color: var(--gold); color: var(--gold); }
+
+.glossary-term {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #222;
+}
+.glossary-term:last-child { border-bottom: none; }
+
+.glossary-term dt {
+  font-weight: 700;
+  color: var(--text-bright);
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.glossary-term dd {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+#glossary-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1999;
+  display: none;
+}
+#glossary-backdrop.visible { display: block; }
+
+/* ===== DEFINITION POPUP CARDS ===== */
+.def-term {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+  cursor: help;
+  position: relative;
+}
+
+.reading-phase .def-term {
+  text-decoration-color: #7e57c2;
+}
+
+.def-card {
+  position: fixed;
+  z-index: 3000;
+  background: #1a1a2e;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  max-width: 320px;
+  width: 90vw;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 12px rgba(212,160,23,0.15);
+  animation: defCardIn 0.2s ease;
+  pointer-events: auto;
+}
+
+.reading-phase .def-card {
+  background: #fff;
+  border-color: #7e57c2;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15), 0 0 12px rgba(126,87,194,0.15);
+}
+
+@keyframes defCardIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.def-card-term {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+  text-transform: capitalize;
+}
+
+.reading-phase .def-card-term {
+  color: #7e57c2;
+}
+
+.def-card-def {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #ccc;
+  margin-bottom: 0.4rem;
+}
+
+.reading-phase .def-card-def {
+  color: #444;
+}
+
+.def-card-example {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #999;
+  font-style: italic;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 0.35rem;
+}
+
+.reading-phase .def-card-example {
+  color: #777;
+  border-top-color: rgba(0,0,0,0.08);
+}
+
+.def-card-close {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.def-card-close:hover { color: var(--gold); }
+
+/* ===== SPANISH TRANSLATION SUPPORT (full-paragraph toggle) ===== */
+#es-toggle:hover { border-color: var(--gold); color: var(--gold); }
+#es-toggle.active { border-color: var(--gold); color: var(--gold); background: rgba(255,213,79,0.1); }
+
+.es-translation {
+  display: none;
+  background: rgba(255,213,79,0.05);
+  border-left: 3px solid var(--gold);
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--gold);
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+.es-translation::before {
+  content: '🇪🇸 ';
+  font-style: normal;
+}
+
+.spanish-on .es-translation { display: block; }
+
+.es-translation-inline {
+  display: none;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--gold);
+  opacity: 0.85;
+  margin-top: 0.2rem;
+  line-height: 1.4;
+}
+
+.es-translation-inline::before {
+  content: '🇪🇸 ';
+  font-style: normal;
+}
+
+.spanish-on .es-translation-inline { display: block; }
+
+/* ===== EXPORT MODAL ===== */
+#export-modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+#export-modal.open {
+  display: flex;
+}
+
+.export-modal-content {
+  background: var(--bg-card);
+  border: 2px solid rgba(255,213,79,0.3);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  max-width: 560px;
+  width: 95%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.export-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255,213,79,0.2);
+  padding-bottom: 1rem;
+}
+
+.export-modal-header h3 {
+  font-size: 1.3rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#export-close-btn {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid #888;
+  color: #ccc;
+  font-size: 1.5rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+#export-close-btn:hover {
+  border-color: #e53935;
+  color: #e53935;
+  background: rgba(229,57,53,0.15);
+}
+
+.export-name-field {
+  margin-bottom: 1.5rem;
+}
+
+.export-name-field label {
+  display: block;
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.export-name-field input {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.export-name-field input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.export-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255,213,79,0.1);
+}
+
+.export-section:last-of-type {
+  border-bottom: none;
+}
+
+.export-section-title {
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+}
+
+.export-item {
+  background: rgba(255,255,255,0.02);
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.export-item-label {
+  font-weight: 600;
+  color: var(--text-bright);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.export-item-value {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.export-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.export-buttons .btn {
+  flex: 1;
+}
+
+/* ===== SIDEBAR NAV ===== */
+#sidebar-nav {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: rgba(20,20,30,0.92);
+  border-radius: 10px 0 0 10px;
+  box-shadow: -2px 0 12px rgba(0,0,0,0.3);
+  max-height: 80vh;
+  overflow-y: auto;
+  transition: opacity 0.3s;
+}
+
+#sidebar-nav.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px 0 0 6px;
+  background: transparent;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: left;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  min-width: 0;
+}
+
+.nav-tab:hover {
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+}
+
+.nav-tab.active {
+  background: rgba(255,213,79,0.12);
+  color: #ffd54f;
+  border-left-color: #ffd54f;
+}
+
+.nav-tab.reading-tab.active {
+  background: rgba(26,35,126,0.2);
+  color: #90caf9;
+  border-left-color: #90caf9;
+}
+
+.nav-tab .nav-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+}
+
+.nav-tab .nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  margin: 3px 4px;
+}
+
+#sidebar-toggle {
+  position: fixed;
+  right: 8px;
+  bottom: 12px;
+  z-index: 2001;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,213,79,0.4);
+  background: rgba(20,20,30,0.9);
+  color: #ffd54f;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  transition: all 0.2s;
+}
+
+#audio-mute-btn {
+  position: fixed;
+  bottom: 60px;
+  right: 8px;
+  z-index: 2001;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,100,100,0.4);
+  background: rgba(20,20,30,0.9);
+  color: #ff6464;
+  font-size: 14px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  transition: all 0.2s;
+}
+
+#audio-mute-btn:hover {
+  border-color: rgba(255,100,100,0.8);
+  color: #ff8888;
+}
+
+#audio-mute-btn.visible {
+  display: flex;
+}
+
+#sidebar-toggle:hover {
+  background: rgba(255,213,79,0.2);
+  transform: scale(1.1);
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  #tension-bar, #glossary-panel, #glossary-backdrop, #export-modal, .export-buttons, #sidebar-nav, #sidebar-toggle {
+    display: none !important;
+  }
+
+  #export-modal.print-mode {
+    display: block !important;
+    position: static;
+    background: white;
+    padding: 0;
+  }
+
+  .export-modal-content {
+    background: white;
+    border: none;
+    padding: 0;
+    max-height: none;
+  }
+
+  .export-modal-header {
+    border-bottom: 2px solid black;
+    page-break-inside: avoid;
+  }
+
+  .export-section {
+    page-break-inside: avoid;
+  }
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 600px) {
+  html { font-size: 16px; }
+
+  .screen { padding: 1rem; }
+  #scenario-screen { padding-top: 3.5rem; }
+
+  .intro-header h1 { font-size: 1.6rem; }
+  .intro-flags { gap: 1rem; }
+  .flag-icon { width: 60px; height: 40px; font-size: 1.2rem; }
+
+  .scenario-image { height: 180px; }
+  .scenario-title { font-size: 1.2rem; }
+
+  .choice-btn { padding: 0.85rem 1rem; font-size: 0.85rem; }
+  .choice-btn:hover:not(:disabled) { transform: none; }
+
+  #tension-bar { padding: 0.4rem 0.5rem; gap: 0.4rem; flex-wrap: wrap; }
+  #tension-bar .meter-label { display: none; }
+  #tension-bar .meter-status { min-width: auto; font-size: 0.6rem; }
+
+  .transition-flag { width: 90px; height: 60px; font-size: 1.8rem; }
+  .transition-content h2 { font-size: 1.3rem; }
+
+  .results-score-card { padding: 1.5rem; }
+  .final-score-label { font-size: 1.4rem; }
+
+  #glossary-panel { width: 300px; }
+
+  .prediction-buttons {
+    flex-direction: column;
+  }
+
+  .prediction-btn {
+    min-width: auto;
+  }
+
+  .vocab-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .stop-buttons {
+    flex-direction: column;
+  }
+
+  .stop-buttons .btn {
+    width: 100%;
+  }
+
+  .export-buttons {
+    flex-direction: column;
+  }
+
+  #sidebar-nav {
+    padding: 4px;
+  }
+  .nav-tab .nav-label {
+    display: none;
+  }
+  .nav-tab {
+    padding: 8px 6px;
+    justify-content: center;
+  }
+  .nav-tab .nav-icon {
+    width: auto;
+  }
+
+  /* Mobile intro screens */
+  #intro-broadcast {
+    padding: 1rem;
+  }
+
+  .broadcast-screen {
+    padding: 2rem 1rem;
+    max-width: 100%;
+  }
+
+  .broadcast-text h2 {
+    font-size: 1.3rem;
+  }
+
+  .broadcast-text p {
+    font-size: 0.8rem;
+  }
+
+  .image-title {
+    font-size: 2.5rem;
+  }
+
+  .fact-item {
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .fact-emoji {
+    font-size: 1.1rem;
+    min-width: 1.5rem;
+  }
+
+  .fact-text {
+    font-size: 0.8rem;
+  }
+
+  .image-title {
+    font-size: 2rem;
+  }
+
+  .image-title .title-on {
+    font-size: 1rem;
+  }
+
+  .intro-bridge {
+    font-size: 0.85rem;
+  }
+
+  .intro-flags-layout {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .intro-header h1 { font-size: 1.3rem; }
+  .scenario-image { height: 150px; }
+  .btn { padding: 0.7rem 1.5rem; font-size: 0.9rem; }
+  .stop-sign-icon { font-size: 3rem; }
+}
+
+/* ===== READING PHASE LIGHT THEME ===== */
+.reading-phase {
+  background: #f5f4ef;
+  color: #222;
+}
+
+.reading-phase .screen {
+  background: #f5f4ef;
+  color: #222;
+  padding: 2rem 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.reading-phase .sec-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin: 32px 0 18px;
+  color: white;
+}
+
+.reading-phase .sec-banner .sec-num {
+  font-size: 2em;
+  font-weight: 900;
+  line-height: 1;
+  background: rgba(255,255,255,0.22);
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reading-phase .sec-banner h2 {
+  font-size: 1.4em;
+  font-family: Georgia, serif;
+}
+
+.reading-phase .sec-banner p {
+  font-size: 0.85em;
+  color: rgba(255,255,255,0.85);
+  margin-top: 2px;
+}
+
+.reading-phase .bg-blue   { background: #1a237e; }
+.reading-phase .bg-red    { background: #b71c1c; }
+.reading-phase .bg-teal   { background: #004d40; }
+.reading-phase .bg-green  { background: #1b5e20; }
+.reading-phase .bg-dark   { background: #212121; }
+
+.reading-phase .vocab-box {
+  background: #e3f2fd;
+  border: 2px solid #1e88e5;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.reading-phase .vocab-box h4 {
+  color: #1565c0;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+}
+
+.reading-phase .vocab-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.reading-phase .vocab-word {
+  font-weight: bold;
+  color: #c62828;
+  min-width: 140px;
+}
+
+.reading-phase .vocab-def {
+  color: #333;
+}
+
+.reading-phase .rr-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.reading-phase .rr-table th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 14px;
+  background: #ffe082;
+  color: #222;
+  border-bottom: 2px solid #fdd835;
+}
+
+.reading-phase .rr-table th:last-child {
+  background: #fff176;
+}
+
+.reading-phase .rr-table td {
+  padding: 12px 14px;
+  vertical-align: top;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  font-size: 14px;
+}
+
+.reading-phase .rr-table td:first-child {
+  width: 52%;
+}
+
+.reading-phase .rr-table td:last-child {
+  width: 48%;
+  background: #fffde7;
+}
+
+.reading-phase .kt-red    { color: #c62828; font-weight: bold; }
+.reading-phase .kt-blue   { color: #1565c0; font-weight: bold; }
+.reading-phase .kt-orange { color: #bf360c; font-weight: bold; }
+.reading-phase .kt-green  { color: #1b5e20; font-weight: bold; }
+
+.reading-phase .respond-q {
+  color: #5d4037;
+  font-weight: bold;
+  font-size: 13.5px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.reading-phase textarea.rr-ans {
+  width: 100%;
+  min-height: 52px;
+  border: 2px solid #f9a825;
+  background: #fffde7;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.reading-phase textarea.rr-ans:focus {
+  border-color: #f57f17;
+  background: #fff9c4;
+}
+
+.reading-phase .resp-row {
+  margin-bottom: 10px;
+}
+
+.reading-phase .callout {
+  border-left: 5px solid;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 14px 0;
+  font-size: 13.5px;
+}
+
+.reading-phase .callout-hash {
+  font-weight: 900;
+  font-size: 1em;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.reading-phase .callout.misconception {
+  border-color: #e53935;
+  background: #ffebee;
+}
+
+.reading-phase .callout.misconception .callout-hash {
+  color: #c62828;
+}
+
+.reading-phase .callout.truth {
+  border-color: #43a047;
+  background: #e8f5e9;
+}
+
+.reading-phase .callout.truth .callout-hash {
+  color: #2e7d32;
+}
+
+.reading-phase .callout.did-you-know {
+  border-color: #1e88e5;
+  background: #e3f2fd;
+}
+
+.reading-phase .callout.did-you-know .callout-hash {
+  color: #1565c0;
+}
+
+.reading-phase .src-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #e8eaf6;
+  border: 2px solid #3949ab;
+  color: #1a237e;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 3px 10px;
+  border-radius: 14px;
+  margin: 3px 2px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.reading-phase .src-badge:hover {
+  background: #c5cae9;
+  text-decoration: underline;
+}
+
+.reading-phase .src-box {
+  background: #f8f9ff;
+  border: 2px dashed #7986cb;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.reading-phase .src-box strong {
+  color: #1a237e;
+}
+
+.reading-phase .img-placeholder {
+  background: #e0e0e0;
+  border-radius: 8px;
+  text-align: center;
+  padding: 20px 12px;
+  margin: 10px 0;
+  color: #616161;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.reading-phase .img-placeholder .big {
+  font-size: 3em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.reading-phase .stop-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.reading-phase .stop-sign-card {
+  flex: 1;
+  min-width: 220px;
+  background: #fff;
+  border: 3px solid #e53935;
+  border-radius: 12px;
+  padding: 0.9rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 2px 8px rgba(229,57,53,0.08);
+}
+
+.reading-phase .stop-sign-card .stop-emoji {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.reading-phase .stop-sign-card .stop-text h3 {
+  font-size: 1rem;
+  color: #c62828;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 900;
+  margin: 0;
+}
+
+.reading-phase .stop-sign-card .stop-text p {
+  font-size: 0.85rem;
+  color: #555;
+  margin: 2px 0 0 0;
+  line-height: 1.4;
+}
+
+.reading-phase .stop-row .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.reading-phase .wiki-img {
+  text-align: center;
+  margin: 18px auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.reading-phase .wiki-img img {
+  max-width: 100%;
+  width: 560px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  display: block;
+  margin: 0 auto;
+}
+
+.reading-phase .wiki-img figcaption {
+  font-size: 11.5px;
+  color: #757575;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+.reading-phase .img-num {
+  display: inline-block;
+  background: #1a237e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.reading-phase svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Mobile responsive for reading phase */
+@media (max-width: 600px) {
+  .reading-phase .screen { padding: 1rem; }
+  .reading-phase .sec-banner { flex-direction: column; align-items: flex-start; }
+  .reading-phase .sec-banner h2 { font-size: 1.1em; }
+  .reading-phase .rr-table { font-size: 12px; }
+  .reading-phase .rr-table td { padding: 8px 10px; }
+  .reading-phase textarea.rr-ans { min-height: 60px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TENSION METER (FIXED TOP BAR) ===== -->
+<div id="tension-bar" class="visible">
+  <span class="meter-label">Global Tension</span>
+  <div class="meter-track">
+    <div class="meter-fill" id="meter-fill" style="width: 35%; background: var(--tension-yellow);"></div>
+  </div>
+  <span class="meter-value" id="meter-value">35</span>
+  <span class="meter-status" id="meter-status" style="color: var(--tension-yellow);">Uneasy Rivals</span>
+  <button id="export-toggle">📋 Export</button>
+  <button id="glossary-toggle">📖 Glossary</button>
+  <button id="es-toggle">🇪🇸 ES</button>
+</div>
+
+<!-- ===== GLOSSARY PANEL ===== -->
+<div id="glossary-backdrop"></div>
+<div id="glossary-panel">
+  <div class="glossary-header">
+    <h3>Key Terms</h3>
+    <button id="glossary-close">✕</button>
+  </div>
+  <dl>
+    <div class="glossary-term">
+      <dt>Cold War</dt>
+      <dd>A long period of tension between the United States and the Soviet Union (1947–1991). They never fought each other directly, but competed through politics, weapons, space, and smaller wars.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Superpower</dt>
+      <dd>A country so powerful it can influence the whole world. During the Cold War, the USA and USSR were the two superpowers.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Capitalism</dt>
+      <dd>An economic system where businesses and property are privately owned. People compete in a free market. The USA followed this system.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Communism</dt>
+      <dd>An economic and political system where the government controls property and businesses, and wealth is shared. The Soviet Union followed this system.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Containment</dt>
+      <dd>America's strategy to stop communism from spreading to new countries. This idea shaped many U.S. decisions during the Cold War.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Proxy War</dt>
+      <dd>A war where the superpowers supported opposite sides instead of fighting each other directly. Korea and Vietnam were proxy wars.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Arms Race</dt>
+      <dd>A competition to build more and better weapons — especially nuclear weapons. Both sides built thousands of nuclear bombs.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Nuclear Deterrence</dt>
+      <dd>The idea that if both sides have nuclear weapons, neither side will attack — because both would be destroyed. Also called "mutually assured destruction."</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Iron Curtain</dt>
+      <dd>A term for the invisible line dividing communist Eastern Europe from democratic Western Europe. It wasn't a real curtain — it was a political boundary.</dd>
+    </div>
+    <div class="glossary-term">
+      <dt>Détente</dt>
+      <dd>A period in the 1970s when the USA and USSR tried to reduce tension and cooperate more. It means "relaxation" in French.</dd>
+    </div>
+  </dl>
+</div>
+
+<!-- ===== EXPORT MODAL ===== -->
+<div id="export-modal">
+  <div class="export-modal-content">
+    <div class="export-modal-header">
+      <h3>📋 Export Your Answers</h3>
+      <button id="export-close-btn">✕</button>
+    </div>
+
+    <div class="export-name-field">
+      <label for="export-name">Your Name:</label>
+      <input type="text" id="export-name" placeholder="Type your name here...">
+    </div>
+
+    <div id="export-content"></div>
+
+    <div class="export-buttons">
+      <button class="btn btn-primary" id="export-copy-btn">📋 Copy to Clipboard</button>
+      <button class="btn btn-secondary" id="export-print-btn">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIDEBAR NAV ===== -->
+<nav id="sidebar-nav" class="hidden">
+  <button class="nav-tab" data-target="intro-broadcast"><span class="nav-icon">🏠</span><span class="nav-label">Intro</span></button>
+  <button class="nav-tab" data-target="survey-screen"><span class="nav-icon">📝</span><span class="nav-label">Survey</span></button>
+  <div class="nav-divider"></div>
+  <button class="nav-tab" data-target="ussr-transition"><span class="nav-icon">☭</span><span class="nav-label">USSR</span></button>
+  <button class="nav-tab" data-target="usa-transition"><span class="nav-icon">★</span><span class="nav-label">USA</span></button>
+  <button class="nav-tab" data-target="results-screen"><span class="nav-icon">📊</span><span class="nav-label">Results</span></button>
+  <button class="nav-tab" data-target="reflection-screen"><span class="nav-icon">💭</span><span class="nav-label">Reflection</span></button>
+  <div class="nav-divider"></div>
+  <button class="nav-tab reading-tab" data-target="reading-screen-1"><span class="nav-icon">1</span><span class="nav-label">Origins</span></button>
+  <button class="nav-tab reading-tab" data-target="reading-screen-2"><span class="nav-icon">2</span><span class="nav-label">Conflicts</span></button>
+  <button class="nav-tab reading-tab" data-target="reading-screen-3"><span class="nav-icon">3</span><span class="nav-label">Daily Life</span></button>
+  <button class="nav-tab reading-tab" data-target="reading-screen-4"><span class="nav-icon">4</span><span class="nav-label">The End</span></button>
+</nav>
+<button id="sidebar-toggle" title="Toggle navigation menu">☰</button>
+<button id="audio-mute-btn" title="Toggle audio on/off">🔊</button>
+
+<!-- ===== INTRO SCREEN ===== -->
+<!-- ===== INTRO BROADCAST (SCREEN 1) ===== -->
+<div class="screen active" id="intro-broadcast">
+  <div class="broadcast-screen">
+    <div class="broadcast-alert-bar">⚠️ EMERGENCY BROADCAST ⚠️</div>
+    <div class="broadcast-text">
+      <div class="alert-icon">📡</div>
+      <h2>SIMULATION</h2>
+      <p>— THIS IS A COLD WAR SIMULATION —</p>
+      <p>THE FOLLOWING EVENTS ARE BASED ON REAL HISTORY.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTRO IMAGE (SCREEN 2) ===== -->
+<div class="screen" id="intro-image">
+  <div class="image-container">
+    <img src="on-the-brink-intro.png" alt="The threat of nuclear war" id="intro-img">
+    <div class="image-overlay"></div>
+    <div class="image-content">
+      <h2 class="image-title">
+        <span class="title-on">ON THE</span>
+        <span class="title-brink">BRINK</span>
+      </h2>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTRO FACTS (SCREEN 3) ===== -->
+<div class="screen" id="intro-facts">
+  <div class="facts-container">
+    <div class="fact-item">
+      <div class="fact-emoji">🔢</div>
+      <div class="fact-text">At its peak, the world had over 65,000 nuclear weapons.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-emoji">💀</div>
+      <div class="fact-text">Enough firepower to destroy every city on Earth — ten times over.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-emoji">🏫</div>
+      <div class="fact-text">Schoolchildren practiced hiding under their desks.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-emoji">🏠</div>
+      <div class="fact-text">Families built bomb shelters in their backyards.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-emoji">☎️</div>
+      <div class="fact-text">Two men — one in Washington, one in Moscow — held the fate of the world.</div>
+    </div>
+    <div class="fact-item">
+      <div class="fact-emoji">⚠️</div>
+      <div class="fact-text">They called it Mutually Assured Destruction. MAD.</div>
+    </div>
+    <div class="facts-buttons">
+      <button class="btn btn-primary" id="btn-facts-continue" style="display:none;">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTRO VIDEO (SCREEN 3.5) ===== -->
+<div class="screen" id="intro-video">
+  <div class="video-container">
+    <h2 class="video-title">A Brief History</h2>
+    <p class="video-subtitle">Watch this overview before you choose your side.</p>
+    <video id="intro-video-player" controls playsinline preload="metadata">
+      <source src="cold-war-overview.mp4" type="video/mp4">
+      Your browser does not support video playback.
+    </video>
+    <div class="video-buttons">
+      <button class="btn btn-primary" id="btn-video-continue">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTRO FLAGS (SCREEN 4) ===== -->
+<div class="screen" id="intro-flags">
+  <div class="intro-bridge">
+    <p>You've just learned what's at stake. Now it's your turn.</p>
+  </div>
+
+  <div class="intro-header">
+    <h1><span class="title-cold">Choose</span> <span class="title-war">Your Side</span></h1>
+  </div>
+
+  <div class="intro-flags-layout">
+    <div class="flag-block">
+      <div class="flag-icon flag-ussr">☭</div>
+      <span class="flag-label">Soviet Union</span>
+    </div>
+    <span class="vs-symbol">VS</span>
+    <div class="flag-block">
+      <div class="flag-icon flag-usa">★</div>
+      <span class="flag-label">United States</span>
+    </div>
+  </div>
+
+  <div class="intro-text">
+    <p>After World War II ended in 1945, two <strong>superpowers</strong> emerged — the <strong>United States</strong> and the <strong>Soviet Union</strong>. They had very different ideas about how the world should work.</p>
+    <p>The USA believed in <strong>capitalism</strong> — private businesses, free markets, and individual freedom. The USSR believed in <strong>communism</strong> — government-controlled economy and shared wealth for all.</p>
+  </div>
+
+  <div class="intro-mission">
+    <h3>Your Mission</h3>
+    <p>You will step into the shoes of leaders on <strong>both sides</strong>. First, you'll share what you think about government, freedom, and power. Then you'll make decisions as a <strong>Soviet</strong> leader and an <strong>American</strong> leader. Watch the Global Tension meter — your choices decide how close the world gets to war.</p>
+  </div>
+
+  <button class="btn btn-start" id="btn-start">Begin Briefing →</button>
+</div>
+
+<!-- ===== SURVEY SCREEN ===== -->
+<div class="screen" id="survey-screen">
+  <div class="survey-header">
+    <h2>🧠 Your Beliefs</h2>
+    <p>What do you think about government, power, and freedom? There are no right or wrong answers. Answer honestly.</p>
+  </div>
+
+  <div class="survey-section">
+    <div class="survey-section-title">Predictions</div>
+    <div id="predictions-container"></div>
+  </div>
+
+  <div class="survey-section">
+    <div class="survey-section-title">Vocabulary Preview</div>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">Take a guess on what these terms mean. We'll use them in the simulation.</p>
+    <div class="vocab-grid" id="vocab-grid"></div>
+  </div>
+
+  <div style="text-align: center; padding: 2rem 0;">
+    <button class="btn btn-start" id="btn-start-simulation">Start the Simulation →</button>
+  </div>
+</div>
+
+<!-- ===== USSR TRANSITION SCREEN ===== -->
+<div class="screen" id="ussr-transition">
+  <div class="transition-content">
+    <div class="transition-flag flag-ussr">☭</div>
+    <h2 style="color: var(--ussr-light);">The Soviet Side</h2>
+    <p>You are now a leader of the <strong>Soviet Union</strong>. The world is watching. Your decisions will shape history. Protect your nation. Spread your ideology. But be careful — push too hard, and the world could break.</p>
+    <button class="btn btn-ussr" id="btn-ussr-start">Accept Your Role</button>
+  </div>
+</div>
+
+<!-- ===== SCENARIO SCREEN (REUSABLE) ===== -->
+<div class="screen" id="scenario-screen">
+  <div class="progress-dots" id="progress-dots"></div>
+  <div class="scenario-header">
+    <div class="scenario-era" id="scenario-era"></div>
+    <div class="scenario-title" id="scenario-title"></div>
+    <span class="scenario-side-tag" id="scenario-side-tag"></span>
+  </div>
+
+  <div class="scenario-image" id="scenario-image">
+    <div class="placeholder-icon" id="placeholder-icon"></div>
+    <div class="placeholder-text" id="placeholder-text"></div>
+  </div>
+
+  <div class="scenario-context" id="scenario-context"></div>
+
+  <div class="scenario-prompt">What do you decide?</div>
+
+  <div class="choices-container" id="choices-container"></div>
+
+  <div class="consequence-panel" id="consequence-panel">
+    <h4>What Happened</h4>
+    <div class="tension-change" id="tension-change"></div>
+    <p id="consequence-text"></p>
+    <button class="btn btn-gold btn-next" id="btn-next">Continue →</button>
+  </div>
+</div>
+
+<!-- ===== STOP SIGN 1 (after USSR) ===== -->
+<div class="screen" id="stop-1-screen">
+  <div class="stop-sign">
+    <div class="stop-sign-icon">🛑</div>
+    <div class="stop-sign-content">
+      <h2>STOP</h2>
+      <p>Export your progress and check in with your teacher before continuing to the American side.</p>
+    </div>
+    <div class="stop-buttons">
+      <button class="btn btn-primary" id="btn-stop-1-export">📋 Export Progress</button>
+      <button class="btn btn-secondary" id="btn-stop-1-continue">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== USA TRANSITION SCREEN ===== -->
+<div class="screen" id="usa-transition">
+  <div class="transition-content">
+    <div class="transition-flag flag-usa">★</div>
+    <h2 style="color: var(--usa-light);">The American Side</h2>
+    <p>Now switch perspectives. You are a leader of the <strong>United States</strong>. The Soviets are expanding. The world looks to you for leadership. Defend freedom — but remember, every action has a reaction.</p>
+    <button class="btn btn-usa" id="btn-usa-start">Accept Your Role</button>
+  </div>
+</div>
+
+<!-- ===== STOP SIGN 2 (after USA) ===== -->
+<div class="screen" id="stop-2-screen">
+  <div class="stop-sign">
+    <div class="stop-sign-icon">🛑</div>
+    <div class="stop-sign-content">
+      <h2>STOP</h2>
+      <p>Export your progress and check in with your teacher before seeing your final score.</p>
+    </div>
+    <div class="stop-buttons">
+      <button class="btn btn-primary" id="btn-stop-2-export">📋 Export Progress</button>
+      <button class="btn btn-secondary" id="btn-stop-2-continue">See Results →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULTS SCREEN ===== -->
+<div class="screen" id="results-screen">
+  <div class="results-score-card">
+    <h2>Your Cold War Is Over</h2>
+    <div class="final-meter">
+      <div class="final-meter-fill" id="final-meter-fill"></div>
+    </div>
+    <div class="final-score-label" id="final-score-label"></div>
+    <p class="final-score-desc" id="final-score-desc"></p>
+  </div>
+
+  <div class="history-card">
+    <h3>How It Really Ended</h3>
+    <p>The real Cold War lasted from 1947 to 1991 — over four decades. During that time, the world came dangerously close to nuclear war more than once.</p>
+    <p>In the end, the Soviet Union collapsed from within. Economic problems, political pressure, and a desire for freedom led to the fall of the <strong>Berlin Wall in 1989</strong> and the breakup of the USSR in <strong>1991</strong>.</p>
+    <p>The Cold War ended not with a bomb, but with a wall coming down. The choices leaders made — on both sides — shaped the world you live in today.</p>
+  </div>
+
+  <button class="btn btn-gold" id="btn-reflection">Final Reflection →</button>
+</div>
+
+<!-- ===== REFLECTION SCREEN ===== -->
+<div class="screen" id="reflection-screen">
+  <div class="reflection-header">
+    <h2>Your Reflection</h2>
+    <p>Think about the decisions you just made. There are no wrong answers here.</p>
+  </div>
+
+  <div class="reflection-question">
+    <label>1. Which decision was the hardest for you? Why?</label>
+    <p class="sentence-starter">Sentence starter: "The hardest choice I made was… because…"</p>
+    <textarea id="reflection-1" placeholder="Type your answer here..."></textarea>
+  </div>
+
+  <div class="reflection-question">
+    <label>2. Did playing as both sides change how you see the Cold War? How?</label>
+    <p class="sentence-starter">Sentence starter: "When I played as the [USSR / USA], I realized that…"</p>
+    <textarea id="reflection-2" placeholder="Type your answer here..."></textarea>
+  </div>
+
+  <div class="reflection-question">
+    <label>3. What mattered most to you when making decisions — safety, power, freedom, or something else?</label>
+    <p class="sentence-starter">Sentence starter: "The value that guided my choices was… because I think…"</p>
+    <textarea id="reflection-3" placeholder="Type your answer here..."></textarea>
+  </div>
+
+  <div class="reflection-done">
+    <p style="color: var(--gold); font-weight: 700; margin-bottom: 1rem; font-size: 1.1rem;">
+      ★ Mission Complete ★
+    </p>
+    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 2rem;">
+      You've lived both sides of the Cold War. The choices leaders made shaped our world — and now you understand why.
+    </p>
+  </div>
+
+  <div style="text-align: center; padding: 2rem 0;">
+    <button class="btn btn-primary" id="btn-final-export">📋 Export Answers</button>
+    <button class="btn btn-secondary" id="btn-start-reading" style="margin-left: 1rem;">Continue to Background Reading →</button>
+  </div>
+</div>
+
+<!-- ===== READING PHASE (LIGHT THEME) ===== -->
+<div class="reading-phase">
+
+<!-- READING SCREEN 1: Why the Cold War Started -->
+<div class="screen" id="reading-screen-1">
+  <div class="sec-banner bg-blue">
+    <div class="sec-num">1</div>
+    <div>
+      <h2>Why the Cold War Started</h2>
+      <p>After WWII, the world divided in two</p>
+    </div>
+  </div>
+
+  <div class="vocab-box">
+    <h4>🔑 Key Vocabulary</h4>
+    <div class="vocab-row"><span class="vocab-word">Iron Curtain</span><span class="vocab-def">The invisible line dividing communist Eastern Europe from democratic Western Europe</span></div>
+    <div class="vocab-row"><span class="vocab-word">NATO</span><span class="vocab-def">North Atlantic Treaty Organization — military alliance of Western nations led by the USA</span></div>
+    <div class="vocab-row"><span class="vocab-word">Warsaw Pact</span><span class="vocab-def">Military alliance of Soviet-allied communist nations in Eastern Europe</span></div>
+    <div class="vocab-row"><span class="vocab-word">Sphere of Influence</span><span class="vocab-def">A region where one country has political or military control</span></div>
+    <div class="vocab-row"><span class="vocab-word">Truman Doctrine</span><span class="vocab-def">American promise to help any country fighting against communism</span></div>
+  </div>
+
+  <table class="rr-table">
+    <tr><th>📖 READ</th><th>✏️ RESPOND</th></tr>
+    <tr>
+      <td>
+        <strong>Two superpowers, two visions.</strong><br><br>
+        After World War II ended in 1945, the <span class="kt-blue">USA</span> and <span class="kt-red">Soviet Union</span> divided Europe. Western Europe became democratic and capitalist, backed by America. Eastern Europe became communist, controlled by the Soviet Union. <strong>Winston Churchill</strong> called this divide the <span class="kt-blue">"Iron Curtain."</span> It wasn't a real curtain — it was a political boundary that split the continent in two.<br><br>
+        Two military alliances formed:<br>
+        <strong>NATO</strong> (Western nations led by the USA)<br>
+        <strong>Warsaw Pact</strong> (Soviet-allied communist nations)
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">What was the Iron Curtain? Why did Churchill use that word?</span>
+          <textarea class="ans rr-ans" data-section="1" placeholder="The Iron Curtain was..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">Which side would you rather have lived on? Why?</span>
+          <textarea class="ans rr-ans" data-section="1" placeholder="I would choose..."></textarea>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>America tries to stop communism.</strong><br><br>
+        The <span class="kt-red">Truman Doctrine</span> (1947) said America would help any country fighting against communism. The <span class="kt-blue">Marshall Plan</span> sent billions of dollars to rebuild Western Europe — but the USSR saw this as America trying to buy allies and surround them.<br><br>
+        Both sides believed the other was the real threat. Both sides believed THEY were the good guys. Each thought they were protecting the world from a dangerous ideology.
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">Why did the USSR think America's help was really about power, not kindness?</span>
+          <textarea class="ans rr-ans" data-section="1" placeholder="The USSR thought..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">What does it mean when two countries both think THEY are right?</span>
+          <textarea class="ans rr-ans" data-section="1" placeholder="When both sides think they're right..."></textarea>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <svg viewBox="0 0 600 240" style="margin: 20px 0; max-width: 600px; display: block; margin-left: auto; margin-right: auto; height: auto;">
+    <!-- WEST side -->
+    <rect x="20" y="30" width="220" height="190" fill="#1a237e" rx="12" stroke="#1a237e" stroke-width="0"/>
+    <rect x="25" y="35" width="210" height="180" fill="url(#westGradient)" rx="10" stroke="#5C6BC0" stroke-width="2"/>
+    <text x="130" y="85" text-anchor="middle" fill="white" font-weight="bold" font-size="24">🇺🇸 WEST</text>
+    <text x="130" y="115" text-anchor="middle" fill="white" font-weight="600" font-size="14">NATO Alliance</text>
+    <text x="130" y="140" text-anchor="middle" fill="white" font-size="13">🏛️ Democracy</text>
+    <text x="130" y="160" text-anchor="middle" fill="white" font-size="13">💼 Capitalism</text>
+    <text x="130" y="180" text-anchor="middle" fill="white" font-size="13">🗽 Freedom</text>
+    <text x="130" y="200" text-anchor="middle" fill="white" font-size="12" opacity="0.9">USA, UK, France</text>
+
+    <!-- IRON CURTAIN divider -->
+    <line x1="300" y1="20" x2="300" y2="220" stroke="#333" stroke-width="4" stroke-dasharray="8,8"/>
+    <text x="300" y="15" text-anchor="middle" fill="#333" font-weight="bold" font-size="13">⚔️ IRON CURTAIN ⚔️</text>
+
+    <!-- EAST side -->
+    <rect x="360" y="30" width="220" height="190" fill="#7f0000" rx="12" stroke="#7f0000" stroke-width="0"/>
+    <rect x="365" y="35" width="210" height="180" fill="url(#eastGradient)" rx="10" stroke="#FF5252" stroke-width="2"/>
+    <text x="470" y="85" text-anchor="middle" fill="white" font-weight="bold" font-size="24">☭ EAST</text>
+    <text x="470" y="115" text-anchor="middle" fill="white" font-weight="600" font-size="14">Warsaw Pact</text>
+    <text x="470" y="140" text-anchor="middle" fill="white" font-size="13">⚡ Authoritarian</text>
+    <text x="470" y="160" text-anchor="middle" fill="white" font-size="13">🏭 Communism</text>
+    <text x="470" y="180" text-anchor="middle" fill="white" font-size="13">🔒 State Control</text>
+    <text x="470" y="200" text-anchor="middle" fill="white" font-size="12" opacity="0.9">USSR, Poland, E. Germany</text>
+
+    <!-- Gradients -->
+    <defs>
+      <linearGradient id="westGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:#5C6BC0;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#1a237e;stop-opacity:1" />
+      </linearGradient>
+      <linearGradient id="eastGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:#FF5252;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#b71c1c;stop-opacity:1" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <figure class="wiki-img">
+    <span class="img-num">IMAGE 1</span>
+    <img src="iron-curtian-map-picture-1.png" alt="Cartoon map of Europe divided by the Iron Curtain — NATO in blue on the west, Warsaw Pact in red on the east">
+    <figcaption>The Iron Curtain divided Europe: NATO (west, blue) vs. Warsaw Pact (east, red).</figcaption>
+  </figure>
+
+  <div class="callout misconception">
+    <span class="callout-hash">#Misconception</span>
+    The Cold War started because one side was evil.
+  </div>
+  <div class="callout truth">
+    <span class="callout-hash">#Truth</span>
+    Both sides genuinely feared the other. Each believed they were protecting the world from a dangerous ideology.
+  </div>
+
+  <div class="src-box">
+    <strong>🔗 Learn More:</strong><br>
+    <a href="https://simple.wikipedia.org/wiki/Cold_War" target="_blank" class="src-badge">📎 Cold War</a>
+    <a href="https://simple.wikipedia.org/wiki/Iron_Curtain" target="_blank" class="src-badge">📎 Iron Curtain</a>
+    <a href="https://simple.wikipedia.org/wiki/NATO" target="_blank" class="src-badge">📎 NATO</a>
+    <a href="https://simple.wikipedia.org/wiki/Warsaw_Pact" target="_blank" class="src-badge">📎 Warsaw Pact</a>
+    <a href="https://simple.wikipedia.org/wiki/Truman_Doctrine" target="_blank" class="src-badge">📎 Truman Doctrine</a>
+  </div>
+
+  <div class="stop-row">
+    <div class="stop-sign-card">
+      <div class="stop-emoji">🛑</div>
+      <div class="stop-text"><h3>STOP</h3><p>Check in with your teacher before continuing.</p></div>
+    </div>
+    <button class="btn btn-primary" id="btn-reading-continue-1">Continue to Section 2 →</button>
+  </div>
+</div>
+
+<!-- READING SCREEN 2: Key Conflicts -->
+<div class="screen" id="reading-screen-2">
+  <div class="sec-banner bg-red">
+    <div class="sec-num">2</div>
+    <div>
+      <h2>The Key Conflicts — Up Close</h2>
+      <p>Berlin, Korea, Cuba, and Vietnam — where the Cold War got hot</p>
+    </div>
+  </div>
+
+  <div class="vocab-box">
+    <h4>🔑 Key Vocabulary</h4>
+    <div class="vocab-row"><span class="vocab-word">Proxy War</span><span class="vocab-def">War where superpowers support opposite sides instead of fighting directly</span></div>
+    <div class="vocab-row"><span class="vocab-word">Containment</span><span class="vocab-def">Strategy to stop communism from spreading to new countries</span></div>
+    <div class="vocab-row"><span class="vocab-word">Blockade</span><span class="vocab-def">Blocking supplies from entering or leaving a place</span></div>
+    <div class="vocab-row"><span class="vocab-word">Escalation</span><span class="vocab-def">When a conflict gets bigger and more dangerous</span></div>
+    <div class="vocab-row"><span class="vocab-word">Domino Theory</span><span class="vocab-def">Idea that if one country fell to communism, others nearby would follow</span></div>
+  </div>
+
+  <table class="rr-table">
+    <tr><th>📖 READ</th><th>✏️ RESPOND</th></tr>
+    <tr>
+      <td>
+        <strong>Berlin and Korea — the first hot spots.</strong><br><br>
+        In 1948, the Soviets blocked all roads into West Berlin, trying to force the Allies out. The US responded with the <span class="kt-blue">Berlin Airlift</span> — flying in food and supplies for almost a year. It worked.<br><br>
+        Then in 1950, communist North Korea invaded the South. The US sent troops under a UN flag. China joined the North. Over 36,000 Americans died. The war ended in a stalemate — <span class="kt-red">Korea is STILL divided today,</span> in almost the exact same place.
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">Why was Berlin so important to both sides?</span>
+          <textarea class="ans rr-ans" data-section="2" placeholder="Berlin mattered because..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">The Korean War ended in a stalemate. Was it worth fighting? Explain.</span>
+          <textarea class="ans rr-ans" data-section="2" placeholder="I think the war was/wasn't worth it because..."></textarea>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Cuba and Vietnam — even closer to disaster.</strong><br><br>
+        In 1962, the USSR secretly placed nuclear missiles in Cuba — just 90 miles from Florida. For 13 days, the world was closer to nuclear war than ever before. Kennedy set up a naval blockade. Both sides eventually agreed to remove missiles.<br><br>
+        Then came <span class="kt-red">Vietnam.</span> The US sent over 500,000 troops to stop communism from spreading. The war lasted years, killed millions, and divided America. The US eventually withdrew without winning.
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">What was the most dangerous moment of the entire Cold War? Why?</span>
+          <textarea class="ans rr-ans" data-section="2" placeholder="The most dangerous moment was..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">Why do you think Vietnam was so much harder than Korea for the US?</span>
+          <textarea class="ans rr-ans" data-section="2" placeholder="Vietnam was harder because..."></textarea>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <svg viewBox="0 0 700 200" style="margin: 20px 0; max-width: 700px; display: block; margin-left: auto; margin-right: auto; height: auto;">
+    <!-- Timeline bar with gradient -->
+    <defs>
+      <linearGradient id="timelineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:#5C6BC0;stop-opacity:1" />
+        <stop offset="25%" style="stop-color:#b71c1c;stop-opacity:1" />
+        <stop offset="50%" style="stop-color:#FDD835;stop-opacity:1" />
+        <stop offset="75%" style="stop-color:#b71c1c;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#43A047;stop-opacity:1" />
+      </linearGradient>
+    </defs>
+
+    <!-- Main timeline bar -->
+    <rect x="40" y="85" width="620" height="20" fill="url(#timelineGradient)" rx="10"/>
+
+    <!-- Start and end labels -->
+    <text x="40" y="130" text-anchor="middle" font-size="12" fill="#333" font-weight="bold">1947</text>
+    <text x="660" y="130" text-anchor="middle" font-size="12" fill="#333" font-weight="bold">1991</text>
+
+    <!-- Event 1: Truman Doctrine (USA) -->
+    <circle cx="60" cy="85" r="8" fill="#5C6BC0" stroke="white" stroke-width="2"/>
+    <line x1="60" y1="85" x2="60" y2="50" stroke="#5C6BC0" stroke-width="2"/>
+    <rect x="20" y="15" width="80" height="35" fill="#E3F2FD" rx="5" stroke="#5C6BC0" stroke-width="1.5"/>
+    <text x="60" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#1A237E">🇺🇸 Truman</text>
+    <text x="60" y="42" text-anchor="middle" font-size="10" fill="#1A237E">Doctrine</text>
+
+    <!-- Event 2: Berlin Blockade (USSR) -->
+    <circle cx="130" cy="85" r="8" fill="#b71c1c" stroke="white" stroke-width="2"/>
+    <line x1="130" y1="120" x2="130" y2="155" stroke="#b71c1c" stroke-width="2"/>
+    <rect x="90" y="160" width="80" height="35" fill="#FFEBEE" rx="5" stroke="#b71c1c" stroke-width="1.5"/>
+    <text x="130" y="173" text-anchor="middle" font-size="11" font-weight="600" fill="#b71c1c">☭ Berlin</text>
+    <text x="130" y="187" text-anchor="middle" font-size="10" fill="#333">1948</text>
+
+    <!-- Event 3: Korean War (USSR/China) -->
+    <circle cx="190" cy="85" r="8" fill="#b71c1c" stroke="white" stroke-width="2"/>
+    <line x1="190" y1="85" x2="190" y2="50" stroke="#b71c1c" stroke-width="2"/>
+    <rect x="150" y="15" width="80" height="35" fill="#FFEBEE" rx="5" stroke="#b71c1c" stroke-width="1.5"/>
+    <text x="190" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#b71c1c">☭ Korea</text>
+    <text x="190" y="42" text-anchor="middle" font-size="10" fill="#333">1950</text>
+
+    <!-- Event 4: Sputnik (USSR) -->
+    <circle cx="290" cy="85" r="8" fill="#FDD835" stroke="white" stroke-width="2"/>
+    <line x1="290" y1="120" x2="290" y2="155" stroke="#FDD835" stroke-width="2"/>
+    <rect x="250" y="160" width="80" height="35" fill="#FFF8E1" rx="5" stroke="#FDD835" stroke-width="1.5"/>
+    <text x="290" y="173" text-anchor="middle" font-size="11" font-weight="600" fill="#F57F17">🛰️ Sputnik</text>
+    <text x="290" y="187" text-anchor="middle" font-size="10" fill="#333">1957</text>
+
+    <!-- Event 5: Berlin Wall (USSR) -->
+    <circle cx="380" cy="85" r="8" fill="#b71c1c" stroke="white" stroke-width="2"/>
+    <line x1="380" y1="85" x2="380" y2="50" stroke="#b71c1c" stroke-width="2"/>
+    <rect x="340" y="15" width="80" height="35" fill="#FFEBEE" rx="5" stroke="#b71c1c" stroke-width="1.5"/>
+    <text x="380" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#b71c1c">🧱 Wall</text>
+    <text x="380" y="42" text-anchor="middle" font-size="10" fill="#333">1961</text>
+
+    <!-- Event 6: Cuban Crisis (DANGER) -->
+    <circle cx="460" cy="85" r="10" fill="#E53935" stroke="white" stroke-width="2"/>
+    <line x1="460" y1="120" x2="460" y2="155" stroke="#E53935" stroke-width="2"/>
+    <rect x="420" y="160" width="80" height="35" fill="#FFEBEE" rx="5" stroke="#E53935" stroke-width="2"/>
+    <text x="460" y="173" text-anchor="middle" font-size="11" font-weight="600" fill="#c62828">☢️ Cuba</text>
+    <text x="460" y="187" text-anchor="middle" font-size="10" fill="#333">1962</text>
+
+    <!-- Event 7: Vietnam War (USSR) -->
+    <circle cx="540" cy="85" r="8" fill="#b71c1c" stroke="white" stroke-width="2"/>
+    <line x1="540" y1="85" x2="540" y2="50" stroke="#b71c1c" stroke-width="2"/>
+    <rect x="500" y="15" width="80" height="35" fill="#FFEBEE" rx="5" stroke="#b71c1c" stroke-width="1.5"/>
+    <text x="540" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#b71c1c">🌴 Vietnam</text>
+    <text x="540" y="42" text-anchor="middle" font-size="10" fill="#333">1965</text>
+
+    <!-- Event 8: Berlin Wall Falls (USA) -->
+    <circle cx="630" cy="85" r="8" fill="#43A047" stroke="white" stroke-width="2"/>
+    <line x1="630" y1="120" x2="630" y2="155" stroke="#43A047" stroke-width="2"/>
+    <rect x="590" y="160" width="80" height="35" fill="#E8F5E9" rx="5" stroke="#43A047" stroke-width="1.5"/>
+    <text x="630" y="173" text-anchor="middle" font-size="11" font-weight="600" fill="#2e7d32">🎉 Wall Falls</text>
+    <text x="630" y="187" text-anchor="middle" font-size="10" fill="#333">1989</text>
+  </svg>
+
+  <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:18px 0;">
+    <figure class="wiki-img" style="flex:1; min-width:240px;">
+      <span class="img-num">IMAGE 2</span>
+      <img src="berlin-airlift-picture-2.png" alt="Cartoon illustration of the Berlin Airlift — US Air Force C-54 planes flying over Berlin in 1948, crowds of people looking up and waving, parachute supply drops, ruined buildings, Brandenburg Gate in background">
+      <figcaption>The Berlin Airlift, 1948 — American planes fly supplies into blockaded West Berlin.</figcaption>
+    </figure>
+    <figure class="wiki-img" style="flex:1; min-width:240px;">
+      <span class="img-num">IMAGE 3</span>
+      <img src="cuban-missile-crisis-picture-3.png" alt="Cartoon illustration of the Cuban Missile Crisis — US Navy ships confronting Soviet vessels near Cuba, 1962">
+      <figcaption>The Cuban Missile Crisis, 1962 — the world's closest brush with nuclear war.</figcaption>
+    </figure>
+  </div>
+
+  <div class="src-box">
+    <strong>🔗 Learn More:</strong><br>
+    <a href="https://simple.wikipedia.org/wiki/Berlin_Blockade" target="_blank" class="src-badge">📎 Berlin Blockade</a>
+    <a href="https://simple.wikipedia.org/wiki/Korean_War" target="_blank" class="src-badge">📎 Korean War</a>
+    <a href="https://simple.wikipedia.org/wiki/Cuban_Missile_Crisis" target="_blank" class="src-badge">📎 Cuban Missile Crisis</a>
+    <a href="https://simple.wikipedia.org/wiki/Vietnam_War" target="_blank" class="src-badge">📎 Vietnam War</a>
+  </div>
+
+  <div class="stop-row">
+    <div class="stop-sign-card">
+      <div class="stop-emoji">🛑</div>
+      <div class="stop-text"><h3>STOP</h3><p>Check in with your teacher before continuing.</p></div>
+    </div>
+    <button class="btn btn-primary" id="btn-reading-continue-2">Continue to Section 3 →</button>
+  </div>
+</div>
+
+<!-- READING SCREEN 3: Life During the Cold War -->
+<div class="screen" id="reading-screen-3">
+  <div class="sec-banner bg-teal">
+    <div class="sec-num">3</div>
+    <div>
+      <h2>Life During the Cold War</h2>
+      <p>What it was really like to live on each side</p>
+    </div>
+  </div>
+
+  <div class="vocab-box">
+    <h4>🔑 Key Vocabulary</h4>
+    <div class="vocab-row"><span class="vocab-word">Propaganda</span><span class="vocab-def">Information designed to make you believe something — not always truthful</span></div>
+    <div class="vocab-row"><span class="vocab-word">Nuclear Deterrence</span><span class="vocab-def">Keeping peace by threatening nuclear retaliation if attacked</span></div>
+    <div class="vocab-row"><span class="vocab-word">Arms Race</span><span class="vocab-def">Competition to build more and better weapons</span></div>
+    <div class="vocab-row"><span class="vocab-word">Space Race</span><span class="vocab-def">Competition between USA and USSR to achieve space milestones</span></div>
+    <div class="vocab-row"><span class="vocab-word">Civil Defense</span><span class="vocab-def">Plans to protect citizens in case of nuclear attack</span></div>
+  </div>
+
+  <table class="rr-table">
+    <tr><th>📖 READ</th><th>✏️ RESPOND</th></tr>
+    <tr>
+      <td>
+        <strong>Fear and propaganda everywhere.</strong><br><br>
+        Both sides used <span class="kt-red">propaganda</span> to make their people afraid of the other side. In America, schoolchildren practiced <span class="kt-blue">"duck and cover"</span> drills — hiding under their desks in case of a nuclear attack. People built bomb shelters in their backyards.<br><br>
+        In the Soviet Union, the government controlled all newspapers, TV, and radio. Citizens who criticized the government could be arrested or sent to labor camps in Siberia.
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">What was "duck and cover"? Do you think it would actually help in a nuclear attack?</span>
+          <textarea class="ans rr-ans" data-section="3" placeholder="Duck and cover was..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">Why would a government want to control what people see and hear?</span>
+          <textarea class="ans rr-ans" data-section="3" placeholder="A government would control media because..."></textarea>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Two very different daily lives.</strong><br><br>
+        In the US, the Cold War era brought suburban growth, rock and roll, television, and consumer goods — but also fear, McCarthyism (accusing people of being secret communists), and racial segregation.<br><br>
+        In the USSR, the government provided free healthcare and education, but housing was cramped, consumer goods were scarce, and people had very little political freedom.<br><br>
+        Both sides competed in the <span class="kt-blue">Space Race</span> — the USSR launched Sputnik first (1957), but the US landed on the moon first (1969).
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">Name ONE advantage and ONE disadvantage of life in EACH country.</span>
+          <textarea class="ans rr-ans" data-section="3" placeholder="USA: advantage=___, disadvantage=___&#10;USSR: advantage=___, disadvantage=___"></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">Why did both sides care so much about winning the Space Race?</span>
+          <textarea class="ans rr-ans" data-section="3" placeholder="The Space Race mattered because..."></textarea>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <svg viewBox="0 0 620 320" style="margin: 20px 0; max-width: 620px; display: block; margin-left: auto; margin-right: auto; height: auto;">
+    <!-- USA Side -->
+    <rect x="20" y="20" width="260" height="280" fill="#1a237e" rx="12"/>
+    <rect x="25" y="25" width="250" height="270" fill="#E3F2FD" rx="10" stroke="#5C6BC0" stroke-width="2"/>
+
+    <text x="150" y="50" text-anchor="middle" font-weight="bold" font-size="20" fill="#1A237E">🇺🇸 USA</text>
+    <line x1="30" y1="60" x2="270" y2="60" stroke="#5C6BC0" stroke-width="1.5"/>
+
+    <!-- USA Advantages -->
+    <circle cx="50" cy="90" r="10" fill="#4CAF50" stroke="white" stroke-width="2"/>
+    <text x="65" y="95" font-size="12" fill="#222" font-weight="600">Free elections</text>
+
+    <circle cx="50" cy="120" r="10" fill="#4CAF50" stroke="white" stroke-width="2"/>
+    <text x="65" y="125" font-size="12" fill="#222" font-weight="600">Free speech</text>
+
+    <circle cx="50" cy="150" r="10" fill="#4CAF50" stroke="white" stroke-width="2"/>
+    <text x="65" y="155" font-size="12" fill="#222" font-weight="600">Consumer goods</text>
+
+    <!-- USA Disadvantages -->
+    <circle cx="50" cy="190" r="10" fill="#F44336" stroke="white" stroke-width="2"/>
+    <text x="65" y="195" font-size="12" fill="#222" font-weight="600">Segregation</text>
+
+    <circle cx="50" cy="220" r="10" fill="#F44336" stroke="white" stroke-width="2"/>
+    <text x="65" y="225" font-size="12" fill="#222" font-weight="600">McCarthyism</text>
+
+    <circle cx="50" cy="250" r="10" fill="#F44336" stroke="white" stroke-width="2"/>
+    <text x="65" y="255" font-size="12" fill="#222" font-weight="600">Nuclear fear</text>
+
+    <text x="150" y="290" text-anchor="middle" font-size="11" fill="#1A237E" font-style="italic">Capitalism + Democracy</text>
+
+    <!-- USSR Side -->
+    <rect x="340" y="20" width="260" height="280" fill="#b71c1c" rx="12"/>
+    <rect x="345" y="25" width="250" height="270" fill="#FFEBEE" rx="10" stroke="#FF5252" stroke-width="2"/>
+
+    <text x="470" y="50" text-anchor="middle" font-weight="bold" font-size="20" fill="#B71C1C">☭ USSR</text>
+    <line x1="350" y1="60" x2="590" y2="60" stroke="#FF5252" stroke-width="1.5"/>
+
+    <!-- USSR Advantages -->
+    <circle cx="370" cy="90" r="10" fill="#4CAF50" stroke="white" stroke-width="2"/>
+    <text x="385" y="95" font-size="12" fill="#222" font-weight="600">Free healthcare</text>
+
+    <circle cx="370" cy="120" r="10" fill="#4CAF50" stroke="white" stroke-width="2"/>
+    <text x="385" y="125" font-size="12" fill="#222" font-weight="600">Free education</text>
+
+    <circle cx="370" cy="150" r="10" fill="#4CAF50" stroke="white" stroke-width="2"/>
+    <text x="385" y="155" font-size="12" fill="#222" font-weight="600">Jobs guaranteed</text>
+
+    <!-- USSR Disadvantages -->
+    <circle cx="370" cy="190" r="10" fill="#F44336" stroke="white" stroke-width="2"/>
+    <text x="385" y="195" font-size="12" fill="#222" font-weight="600">No political freedom</text>
+
+    <circle cx="370" cy="220" r="10" fill="#F44336" stroke="white" stroke-width="2"/>
+    <text x="385" y="225" font-size="12" fill="#222" font-weight="600">Media censorship</text>
+
+    <circle cx="370" cy="250" r="10" fill="#F44336" stroke="white" stroke-width="2"/>
+    <text x="385" y="255" font-size="12" fill="#222" font-weight="600">State repression</text>
+
+    <text x="470" y="290" text-anchor="middle" font-size="11" fill="#B71C1C" font-style="italic">Communism + Authoritarianism</text>
+
+    <!-- Center VS badge -->
+    <circle cx="310" cy="160" r="28" fill="white" stroke="#FFD54F" stroke-width="3"/>
+    <text x="310" y="165" text-anchor="middle" font-weight="bold" font-size="18" fill="#333">VS</text>
+  </svg>
+
+  <figure class="wiki-img">
+    <span class="img-num">IMAGE 4</span>
+    <img src="space-race-picture-4.png" alt="Cartoon illustration of the Space Race — Soviet Sputnik satellite and American astronaut on the moon">
+    <figcaption>The Space Race — from Sputnik (1957) to the Moon Landing (1969).</figcaption>
+  </figure>
+
+  <div class="callout did-you-know">
+    <span class="callout-hash">💡 Did You Know?</span>
+    At the peak of the arms race, the US and USSR had enough nuclear weapons to destroy the entire world MULTIPLE times over. This concept was called "mutually assured destruction" — or MAD. Yes, that was actually the acronym.
+  </div>
+
+  <div class="src-box">
+    <strong>🔗 Learn More:</strong><br>
+    <a href="https://simple.wikipedia.org/wiki/Propaganda" target="_blank" class="src-badge">📎 Propaganda</a>
+    <a href="https://simple.wikipedia.org/wiki/Space_Race" target="_blank" class="src-badge">📎 Space Race</a>
+    <a href="https://simple.wikipedia.org/wiki/McCarthyism" target="_blank" class="src-badge">📎 McCarthyism</a>
+    <a href="https://simple.wikipedia.org/wiki/Duck_and_Cover" target="_blank" class="src-badge">📎 Duck and Cover</a>
+  </div>
+
+  <div class="stop-row">
+    <div class="stop-sign-card">
+      <div class="stop-emoji">🛑</div>
+      <div class="stop-text"><h3>STOP</h3><p>Check in with your teacher before continuing.</p></div>
+    </div>
+    <button class="btn btn-primary" id="btn-reading-continue-3">Continue to Section 4 →</button>
+  </div>
+</div>
+
+<!-- READING SCREEN 4: How the Cold War Ended -->
+<div class="screen" id="reading-screen-4">
+  <div class="sec-banner" style="background: #1b5e20;">
+    <div class="sec-num">4</div>
+    <div>
+      <h2>How the Cold War Ended</h2>
+      <p>Not with a bang, but with a wall coming down</p>
+    </div>
+  </div>
+
+  <div class="vocab-box">
+    <h4>🔑 Key Vocabulary</h4>
+    <div class="vocab-row"><span class="vocab-word">Glasnost</span><span class="vocab-def">Russian word for "openness" — Gorbachev's policy allowing free speech</span></div>
+    <div class="vocab-row"><span class="vocab-word">Perestroika</span><span class="vocab-def">Russian word for "restructuring" — reforming the Soviet economy</span></div>
+    <div class="vocab-row"><span class="vocab-word">Mikhail Gorbachev</span><span class="vocab-def">Soviet leader who introduced reforms that accidentally ended the Cold War</span></div>
+    <div class="vocab-row"><span class="vocab-word">Dissolution</span><span class="vocab-def">Breaking apart; the Soviet Union dissolved into 15 separate countries</span></div>
+    <div class="vocab-row"><span class="vocab-word">Fall of the Berlin Wall</span><span class="vocab-def">November 9, 1989 — when the Wall was torn down, symbolizing the end of division</span></div>
+  </div>
+
+  <table class="rr-table">
+    <tr><th>📖 READ</th><th>✏️ RESPOND</th></tr>
+    <tr>
+      <td>
+        <strong>Cracks in the Soviet system.</strong><br><br>
+        By the 1980s, the Soviet economy was failing. People couldn't buy basic goods. The military spending from the arms race was crushing the budget. A new Soviet leader, <span class="kt-blue">Mikhail Gorbachev,</span> introduced two big reforms:<br><br>
+        <span class="kt-red">Glasnost</span> (openness) — people could speak more freely<br>
+        <span class="kt-red">Perestroika</span> (restructuring) — reforming the economy<br><br>
+        But once people could speak freely, they demanded even more change — faster than anyone expected.
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">Why was the Soviet economy failing by the 1980s?</span>
+          <textarea class="ans rr-ans" data-section="4" placeholder="The Soviet economy failed because..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">What happens when a government that controlled everything suddenly says "you can speak freely now"?</span>
+          <textarea class="ans rr-ans" data-section="4" placeholder="When people get freedom suddenly..."></textarea>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>The Wall falls.</strong><br><br>
+        In 1989, Hungary opened its border with Austria. East Germans started fleeing west through Hungary. On <span class="kt-blue">November 9, 1989,</span> East Germany announced that citizens could cross the Berlin Wall freely. <strong>Thousands of people rushed to the Wall with hammers and began tearing it down.</strong> People who had been separated for 28 years hugged each other and cried.<br><br>
+        By December 1991, the Soviet Union officially dissolved into 15 separate countries. The Cold War was over — not with a bomb, but with a wall coming down.
+      </td>
+      <td>
+        <div class="resp-row">
+          <span class="respond-q">Why is the fall of the Berlin Wall such a powerful symbol?</span>
+          <textarea class="ans rr-ans" data-section="4" placeholder="The Wall falling symbolized..."></textarea>
+        </div>
+        <div class="resp-row">
+          <span class="respond-q">The Cold War ended without a nuclear war. What do you think prevented it?</span>
+          <textarea class="ans rr-ans" data-section="4" placeholder="I think the nuclear war was prevented because..."></textarea>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <svg viewBox="0 0 650 180" style="margin: 20px 0; max-width: 650px; display: block; margin-left: auto; margin-right: auto; height: auto;">
+    <defs>
+      <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+        <polygon points="0 0, 10 3, 0 6" fill="white"/>
+      </marker>
+    </defs>
+
+    <!-- Step 1: Gorbachev Reforms (Blue) -->
+    <rect x="20" y="40" width="130" height="100" fill="#5C6BC0" rx="8" stroke="#1a237e" stroke-width="2"/>
+    <text x="85" y="65" text-anchor="middle" font-weight="bold" font-size="13" fill="white">🇷🇺 Gorbachev</text>
+    <text x="85" y="85" text-anchor="middle" font-size="11" fill="white">Introduces</text>
+    <text x="85" y="100" text-anchor="middle" font-size="11" fill="white">Glasnost &amp;</text>
+    <text x="85" y="115" text-anchor="middle" font-size="11" fill="white">Perestroika</text>
+    <text x="85" y="132" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.8)">1985</text>
+
+    <!-- Arrow 1 -->
+    <g>
+      <line x1="155" y1="90" x2="195" y2="90" stroke="white" stroke-width="3" marker-end="url(#arrowhead)"/>
+    </g>
+
+    <!-- Step 2: Protests (Orange) -->
+    <rect x="210" y="40" width="130" height="100" fill="#FB8C00" rx="8" stroke="#E65100" stroke-width="2"/>
+    <text x="275" y="65" text-anchor="middle" font-weight="bold" font-size="13" fill="white">📢 Protests</text>
+    <text x="275" y="85" text-anchor="middle" font-size="11" fill="white">Eastern Europe</text>
+    <text x="275" y="100" text-anchor="middle" font-size="11" fill="white">Demands</text>
+    <text x="275" y="115" text-anchor="middle" font-size="11" fill="white">Freedom</text>
+    <text x="275" y="132" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.8)">1989</text>
+
+    <!-- Arrow 2 -->
+    <g>
+      <line x1="345" y1="90" x2="385" y2="90" stroke="white" stroke-width="3" marker-end="url(#arrowhead)"/>
+    </g>
+
+    <!-- Step 3: Berlin Wall Falls (Green) -->
+    <rect x="400" y="40" width="130" height="100" fill="#4CAF50" rx="8" stroke="#2e7d32" stroke-width="2"/>
+    <text x="465" y="65" text-anchor="middle" font-weight="bold" font-size="13" fill="white">🧱 Wall Falls</text>
+    <text x="465" y="85" text-anchor="middle" font-size="11" fill="white">Berlin Wall</text>
+    <text x="465" y="100" text-anchor="middle" font-size="11" fill="white">Comes Down</text>
+    <text x="465" y="115" text-anchor="middle" font-size="11" fill="white">Reunification</text>
+    <text x="465" y="132" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.8)">Nov 9, 1989</text>
+
+    <!-- Arrow 3 -->
+    <g>
+      <line x1="535" y1="90" x2="575" y2="90" stroke="white" stroke-width="3" marker-end="url(#arrowhead)"/>
+    </g>
+
+    <!-- Step 4: USSR Dissolves (Teal) -->
+    <rect x="590" y="40" width="50" height="100" fill="#009688" rx="8" stroke="#004d40" stroke-width="2"/>
+    <text x="615" y="72" text-anchor="middle" font-weight="bold" font-size="12" fill="white">USSR</text>
+    <text x="615" y="88" text-anchor="middle" font-size="10" fill="white">Ends</text>
+    <text x="615" y="104" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.8)">1991</text>
+  </svg>
+
+  <figure class="wiki-img">
+    <span class="img-num">IMAGE 5</span>
+    <img src="berlin-wall-falls-picture-5.png" alt="Cartoon illustration of the fall of the Berlin Wall — crowds celebrating, chipping at the wall, Brandenburg Gate in background, November 1989">
+    <figcaption>The Fall of the Berlin Wall, November 9, 1989 — the Cold War's most powerful moment.</figcaption>
+  </figure>
+
+  <div class="callout truth">
+    <span class="callout-hash">#Truth</span>
+    The Cold War didn't end with a battle. It ended because people demanded change — and because leaders on both sides chose to step back instead of escalate.
+  </div>
+
+  <div class="src-box">
+    <strong>🔗 Learn More:</strong><br>
+    <a href="https://simple.wikipedia.org/wiki/Mikhail_Gorbachev" target="_blank" class="src-badge">📎 Mikhail Gorbachev</a>
+    <a href="https://simple.wikipedia.org/wiki/Fall_of_the_Berlin_Wall" target="_blank" class="src-badge">📎 Fall of the Berlin Wall</a>
+    <a href="https://simple.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union" target="_blank" class="src-badge">📎 Dissolution of the USSR</a>
+  </div>
+
+  <div class="stop-row">
+    <div class="stop-sign-card">
+      <div class="stop-emoji">🛑</div>
+      <div class="stop-text"><h3>STOP</h3><p>You're done! Export your answers and submit to your teacher.</p></div>
+    </div>
+    <button class="btn btn-primary" id="btn-final-reading-export">📋 Export All Answers</button>
+  </div>
+</div>
+
+</div><!-- END READING PHASE -->
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* ===== WEB AUDIO SYSTEM ===== */
+let audioCtx = null;
+let audioMuted = false;
+let currentAudioNodes = [];
+let ambientNodes = null;
+let ambientActive = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function stopAllAudio() {
+  currentAudioNodes.forEach(function(node) {
+    if (node.stop) { try { node.stop(); } catch (e) {} }
+  });
+  currentAudioNodes = [];
+}
+
+function stopAmbient() {
+  if (ambientNodes) {
+    try { ambientNodes.osc.stop(); } catch (e) {}
+    try { ambientNodes.tick.stop(); } catch (e) {}
+    try { ambientNodes.lfo.stop(); } catch (e) {}
+    ambientNodes = null;
+  }
+  ambientActive = false;
+}
+
+/* ---------- INTRO SOUNDS ---------- */
+
+function playAlertTone() {
+  if (audioMuted || !audioCtx) return;
+  var alertLoop = null;
+  function beepCycle() {
+    if (audioMuted || !audioCtx) return;
+    var now = audioCtx.currentTime;
+    // Generate static hiss noise burst
+    var bufferSize = audioCtx.sampleRate * 0.05;
+    var noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    var data = noiseBuffer.getChannelData(0);
+    for (var i = 0; i < bufferSize; i++) { data[i] = (Math.random() * 2 - 1) * 0.3; }
+    var noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    var noiseGain = audioCtx.createGain();
+    noiseGain.gain.value = 0.06;
+    noise.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(now);
+
+    // Harsh square-wave EBS dual tone
+    var osc1 = audioCtx.createOscillator();
+    var osc2 = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc1.frequency.value = 853;
+    osc2.frequency.value = 960;
+    osc1.type = 'square';
+    osc2.type = 'square';
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.setValueAtTime(0.16, now + 0.5);
+    gain.gain.linearRampToValueAtTime(0.02, now + 0.55);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.55);
+    osc2.stop(now + 0.55);
+    currentAudioNodes.push(osc1, osc2, gain, noise, noiseGain);
+  }
+  beepCycle();
+  alertLoop = setInterval(function() {
+    if (audioMuted) { clearInterval(alertLoop); return; }
+    beepCycle();
+  }, 700);
+  currentAudioNodes.push({ stop: function() { clearInterval(alertLoop); } });
+}
+
+function playDrone() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Deep sawtooth rumble
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.frequency.value = 50;
+  osc.type = 'sawtooth';
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.1, now + 0.8);
+  // Slow siren sweep
+  var siren = audioCtx.createOscillator();
+  var sirenGain = audioCtx.createGain();
+  var sirenLFO = audioCtx.createOscillator();
+  var sirenLFOGain = audioCtx.createGain();
+  siren.type = 'sine';
+  siren.frequency.value = 400;
+  sirenLFO.type = 'sine';
+  sirenLFO.frequency.value = 0.6;
+  sirenLFOGain.gain.value = 180;
+  sirenGain.gain.setValueAtTime(0, now);
+  sirenGain.gain.linearRampToValueAtTime(0.07, now + 1.2);
+  sirenLFO.connect(sirenLFOGain);
+  sirenLFOGain.connect(siren.frequency);
+  siren.connect(sirenGain);
+  sirenGain.connect(audioCtx.destination);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  siren.start(now);
+  sirenLFO.start(now);
+  currentAudioNodes.push(osc, gain, siren, sirenGain, sirenLFO, sirenLFOGain);
+}
+
+function playTypewriter(count) {
+  if (audioMuted || !audioCtx) return;
+  count = count || 6;
+  var now = audioCtx.currentTime;
+  for (var i = 0; i < count; i++) {
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 800 + Math.random() * 400;
+    var t = now + i * 0.04;
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.03);
+    currentAudioNodes.push(osc, g);
+  }
+}
+
+/* ---------- GAME SOUNDS ---------- */
+
+function playChoiceClick() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(600, now);
+  osc.frequency.exponentialRampToValueAtTime(900, now + 0.06);
+  g.gain.setValueAtTime(0.12, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.08);
+  currentAudioNodes.push(osc, g);
+}
+
+function playConsequenceReveal() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Deep bass hit
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(80, now);
+  osc.frequency.exponentialRampToValueAtTime(35, now + 0.4);
+  g.gain.setValueAtTime(0.25, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.5);
+  // High accent hit
+  var osc2 = audioCtx.createOscillator();
+  var g2 = audioCtx.createGain();
+  osc2.type = 'triangle';
+  osc2.frequency.value = 220;
+  g2.gain.setValueAtTime(0.06, now);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+  osc2.connect(g2);
+  g2.connect(audioCtx.destination);
+  osc2.start(now);
+  osc2.stop(now + 0.2);
+  currentAudioNodes.push(osc, g, osc2, g2);
+}
+
+function playTensionUp() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(200, now);
+  osc.frequency.exponentialRampToValueAtTime(800, now + 0.25);
+  g.gain.setValueAtTime(0.08, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.3);
+  currentAudioNodes.push(osc, g);
+}
+
+function playTensionDown() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(600, now);
+  osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+  g.gain.setValueAtTime(0.08, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.35);
+  currentAudioNodes.push(osc, g);
+}
+
+function playWhoosh() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  var bufferSize = audioCtx.sampleRate * 0.15;
+  var buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i = 0; i < bufferSize; i++) { d[i] = (Math.random() * 2 - 1); }
+  var noise = audioCtx.createBufferSource();
+  noise.buffer = buf;
+  var filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(400, now);
+  filter.frequency.exponentialRampToValueAtTime(2000, now + 0.08);
+  filter.frequency.exponentialRampToValueAtTime(300, now + 0.15);
+  filter.Q.value = 1.5;
+  var g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.12, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+  noise.connect(filter);
+  filter.connect(g);
+  g.connect(audioCtx.destination);
+  noise.start(now);
+  currentAudioNodes.push(noise, filter, g);
+}
+
+function playStopPing() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Sonar-style transmission ping
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = 1200;
+  g.gain.setValueAtTime(0.1, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.6);
+  // Echo ping
+  var osc2 = audioCtx.createOscillator();
+  var g2 = audioCtx.createGain();
+  osc2.type = 'sine';
+  osc2.frequency.value = 1200;
+  g2.gain.setValueAtTime(0.04, now + 0.3);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+  osc2.connect(g2);
+  g2.connect(audioCtx.destination);
+  osc2.start(now + 0.3);
+  osc2.stop(now + 0.7);
+  currentAudioNodes.push(osc, g, osc2, g2);
+}
+
+/* ---------- TENSION-REACTIVE AMBIENT ---------- */
+
+function startAmbient() {
+  if (audioMuted || !audioCtx || ambientActive) return;
+  initAudio();
+  ambientActive = true;
+  var now = audioCtx.currentTime;
+
+  // Base drone oscillator — pitch and volume shift with tension
+  var osc = audioCtx.createOscillator();
+  var oscGain = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.value = 45;
+  oscGain.gain.value = 0.03;
+  osc.connect(oscGain);
+  oscGain.connect(audioCtx.destination);
+
+  // Ticking pulse — speed shifts with tension
+  var tick = audioCtx.createOscillator();
+  var tickGain = audioCtx.createGain();
+  var tickLFO = audioCtx.createOscillator();
+  var tickLFOGain = audioCtx.createGain();
+  tick.type = 'sine';
+  tick.frequency.value = 60;
+  tickGain.gain.value = 0;
+  tickLFO.type = 'square';
+  tickLFO.frequency.value = 0.5;
+  tickLFOGain.gain.value = 0.02;
+  tickLFO.connect(tickLFOGain);
+  tickLFOGain.connect(tickGain.gain);
+  tick.connect(tickGain);
+  tickGain.connect(audioCtx.destination);
+
+  // High whine — only audible at high tension
+  var lfo = audioCtx.createOscillator();
+  var lfoGain = audioCtx.createGain();
+  lfo.type = 'sine';
+  lfo.frequency.value = 2200;
+  lfoGain.gain.value = 0;
+  lfo.connect(lfoGain);
+  lfoGain.connect(audioCtx.destination);
+
+  osc.start(now);
+  tick.start(now);
+  tickLFO.start(now);
+  lfo.start(now);
+
+  ambientNodes = {
+    osc: osc, oscGain: oscGain,
+    tick: tick, tickGain: tickGain, tickLFO: tickLFO, tickLFOGain: tickLFOGain,
+    lfo: lfo, lfoGain: lfoGain
+  };
+
+  updateAmbientForTension(tension);
+}
+
+function updateAmbientForTension(t) {
+  if (!ambientNodes || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Drone: pitch rises 45 -> 70 Hz, volume 0.03 -> 0.10
+  var dronePitch = 45 + (t / 100) * 25;
+  var droneVol = 0.03 + (t / 100) * 0.07;
+  ambientNodes.osc.frequency.linearRampToValueAtTime(dronePitch, now + 0.5);
+  ambientNodes.oscGain.gain.linearRampToValueAtTime(droneVol, now + 0.5);
+
+  // Tick: speed 0.5 -> 4 Hz, volume 0 below 25, then 0 -> 0.04
+  var tickSpeed = 0.5 + (t / 100) * 3.5;
+  var tickVol = t < 25 ? 0 : ((t - 25) / 75) * 0.04;
+  ambientNodes.tickLFO.frequency.linearRampToValueAtTime(tickSpeed, now + 0.5);
+  ambientNodes.tickLFOGain.gain.linearRampToValueAtTime(tickVol, now + 0.5);
+
+  // High whine: silent below 50, then fades in 0 -> 0.03
+  var whineVol = t < 50 ? 0 : ((t - 50) / 50) * 0.03;
+  ambientNodes.lfoGain.gain.linearRampToValueAtTime(whineVol, now + 0.5);
+}
+
+/* ---------- READING PHASE SOUNDS ---------- */
+
+function playLaunch() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Rising power sweep
+  var sweep = audioCtx.createOscillator();
+  var sg = audioCtx.createGain();
+  sweep.type = 'sawtooth';
+  sweep.frequency.setValueAtTime(120, now);
+  sweep.frequency.exponentialRampToValueAtTime(900, now + 0.35);
+  sg.gain.setValueAtTime(0.1, now);
+  sg.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+  sweep.connect(sg);
+  sg.connect(audioCtx.destination);
+  sweep.start(now);
+  sweep.stop(now + 0.4);
+  // Bass punch at the peak
+  var kick = audioCtx.createOscillator();
+  var kg = audioCtx.createGain();
+  kick.type = 'sine';
+  kick.frequency.setValueAtTime(100, now + 0.3);
+  kick.frequency.exponentialRampToValueAtTime(30, now + 0.7);
+  kg.gain.setValueAtTime(0.25, now + 0.3);
+  kg.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+  kick.connect(kg);
+  kg.connect(audioCtx.destination);
+  kick.start(now + 0.3);
+  kick.stop(now + 0.7);
+  // Short alert sting at top
+  var sting = audioCtx.createOscillator();
+  var stg = audioCtx.createGain();
+  sting.type = 'square';
+  sting.frequency.value = 880;
+  stg.gain.setValueAtTime(0.08, now + 0.32);
+  stg.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+  sting.connect(stg);
+  stg.connect(audioCtx.destination);
+  sting.start(now + 0.32);
+  sting.stop(now + 0.45);
+  currentAudioNodes.push(sweep, sg, kick, kg, sting, stg);
+}
+
+function playChime() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(523, now);
+  osc.frequency.setValueAtTime(659, now + 0.08);
+  g.gain.setValueAtTime(0.07, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.25);
+  currentAudioNodes.push(osc, g);
+}
+
+function playConfirmation() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Soft double-tap confirmation
+  var osc1 = audioCtx.createOscillator();
+  var g1 = audioCtx.createGain();
+  osc1.type = 'sine';
+  osc1.frequency.value = 440;
+  g1.gain.setValueAtTime(0.05, now);
+  g1.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+  osc1.connect(g1);
+  g1.connect(audioCtx.destination);
+  osc1.start(now);
+  osc1.stop(now + 0.06);
+  var osc2 = audioCtx.createOscillator();
+  var g2 = audioCtx.createGain();
+  osc2.type = 'sine';
+  osc2.frequency.value = 554;
+  g2.gain.setValueAtTime(0.05, now + 0.08);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+  osc2.connect(g2);
+  g2.connect(audioCtx.destination);
+  osc2.start(now + 0.08);
+  osc2.stop(now + 0.14);
+  currentAudioNodes.push(osc1, g1, osc2, g2);
+}
+
+/* ---------- RESULTS SOUNDS ---------- */
+
+function playBassReveal() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Massive bass hit
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(100, now);
+  osc.frequency.exponentialRampToValueAtTime(30, now + 0.8);
+  g.gain.setValueAtTime(0.3, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 1.0);
+  // Sub-layer for weight
+  var sub = audioCtx.createOscillator();
+  var sg = audioCtx.createGain();
+  sub.type = 'sine';
+  sub.frequency.value = 40;
+  sg.gain.setValueAtTime(0.15, now);
+  sg.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+  sub.connect(sg);
+  sg.connect(audioCtx.destination);
+  sub.start(now);
+  sub.stop(now + 0.6);
+  currentAudioNodes.push(osc, g, sub, sg);
+}
+
+function playResolution() {
+  if (audioMuted || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  // Descending release — the war is over
+  var notes = [523, 440, 349, 262];
+  notes.forEach(function(freq, i) {
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    var t = now + i * 0.5;
+    g.gain.setValueAtTime(0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.8);
+    currentAudioNodes.push(osc, g);
+  });
+  // Final sustained low tone — peace
+  var pad = audioCtx.createOscillator();
+  var pg = audioCtx.createGain();
+  pad.type = 'sine';
+  pad.frequency.value = 196;
+  pg.gain.setValueAtTime(0, now + 1.5);
+  pg.gain.linearRampToValueAtTime(0.04, now + 2.5);
+  pg.gain.linearRampToValueAtTime(0, now + 5);
+  pad.connect(pg);
+  pg.connect(audioCtx.destination);
+  pad.start(now + 1.5);
+  pad.stop(now + 5);
+  currentAudioNodes.push(pad, pg);
+}
+
+function playHeartbeat(speed) {
+  if (audioMuted || !audioCtx) return;
+  speed = speed || 1;
+  var now = audioCtx.currentTime;
+  var osc1 = audioCtx.createOscillator();
+  var gain1 = audioCtx.createGain();
+  osc1.frequency.value = 50;
+  osc1.type = 'sine';
+  gain1.gain.setValueAtTime(0.2 * speed, now);
+  gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+  osc1.connect(gain1);
+  gain1.connect(audioCtx.destination);
+  osc1.start(now);
+  osc1.stop(now + 0.12);
+  var osc2 = audioCtx.createOscillator();
+  var gain2 = audioCtx.createGain();
+  osc2.frequency.value = 45;
+  osc2.type = 'sine';
+  gain2.gain.setValueAtTime(0.15 * speed, now + 0.15);
+  gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+  osc2.connect(gain2);
+  gain2.connect(audioCtx.destination);
+  osc2.start(now + 0.15);
+  osc2.stop(now + 0.25);
+  currentAudioNodes.push(osc1, gain1, osc2, gain2);
+}
+
+/* ===== INTRO FLOW SYSTEM ===== */
+let heartbeatInterval = null;
+let factRevealInterval = null;
+let imageAutoAdvanceTimer = null;
+let currentFactIndex = 0;
+
+function initIntroFlow() {
+  // SCREEN 1: Broadcast - click to proceed
+  const btnAcknowledge = document.createElement('button');
+  btnAcknowledge.className = 'btn btn-primary';
+  btnAcknowledge.textContent = 'ACKNOWLEDGE';
+  btnAcknowledge.style.marginTop = '1.5rem';
+
+  const broadcastScreen = document.querySelector('.broadcast-screen');
+  broadcastScreen.appendChild(btnAcknowledge);
+
+  btnAcknowledge.addEventListener('click', function() {
+    initAudio();
+    showAudioMuteButton();
+    playAlertTone();
+    setTimeout(() => {
+      stopAllAudio();
+      playWhoosh();
+      showScreen('intro-image');
+      playDrone();
+      // Auto-advance after 2 seconds OR click
+      imageAutoAdvanceTimer = setTimeout(() => {
+        advanceFromImage();
+      }, 2000);
+      document.getElementById('intro-image').addEventListener('click', function(e) {
+        if (e.target.closest('.image-container')) {
+          clearTimeout(imageAutoAdvanceTimer);
+          advanceFromImage();
+        }
+      }, { once: true });
+    }, 300);
+  });
+}
+
+function advanceFromImage() {
+  stopAllAudio();
+  playWhoosh();
+  showScreen('intro-facts');
+  currentFactIndex = 0;
+  startFactReveal();
+}
+
+function startFactReveal() {
+  initAudio();
+  const facts = document.querySelectorAll('#intro-facts .fact-item');
+
+  // Reveal facts one by one with typewriter clicks
+  factRevealInterval = setInterval(() => {
+    if (currentFactIndex < facts.length) {
+      facts[currentFactIndex].classList.add('visible');
+      playTypewriter(8 + currentFactIndex * 2);
+      currentFactIndex++;
+    } else {
+      clearInterval(factRevealInterval);
+      // Show continue button
+      document.getElementById('btn-facts-continue').style.display = 'inline-block';
+      stopAllAudio();
+    }
+  }, 480);
+}
+
+function continueToVideo() {
+  stopAllAudio();
+  playWhoosh();
+  showScreen('intro-video');
+  var vid = document.getElementById('intro-video-player');
+  if (vid) { try { vid.play(); } catch (e) {} }
+}
+
+function continueToFlags() {
+  stopAllAudio();
+  playWhoosh();
+  var vid = document.getElementById('intro-video-player');
+  if (vid) { try { vid.pause(); } catch (e) {} }
+  showScreen('intro-flags');
+}
+
+function showAudioMuteButton() {
+  const btn = document.getElementById('audio-mute-btn');
+  btn.classList.add('visible');
+  btn.addEventListener('click', toggleAudioMute);
+}
+
+function toggleAudioMute() {
+  audioMuted = !audioMuted;
+  const btn = document.getElementById('audio-mute-btn');
+  btn.textContent = audioMuted ? '🔇' : '🔊';
+  if (audioMuted) {
+    stopAllAudio();
+  }
+}
+
+/* ===== GAME DATA WITH SPANISH ===== */
+const scenarios = {
+  ussr: [
+    {
+      id: 'berlin-wall',
+      era: 'Berlin, Germany — 1961',
+      title: 'The Berlin Wall',
+      side: 'ussr',
+      icon: '🧱',
+      image: 'berlin-wall-construction-picture-6.png',
+      imagePlaceholder: 'IMAGE: Construction of the Berlin Wall, 1961 — soldiers and barbed wire dividing a city street',
+      context: 'Germany was split in two after World War II. East Germany is communist and allied with you. West Germany is capitalist and allied with America. The problem: thousands of East Germans are fleeing to the West through Berlin every day. Your economy is losing workers. The world is watching.',
+      contextEs: 'Alemania fue dividida en dos después de la Segunda Guerra Mundial. Alemania del Este es comunista y es tu aliada. Alemania del Oeste es capitalista y aliada de Estados Unidos. El problema: miles de alemanes del Este están huyendo al Oeste por Berlín todos los días. Tu economía está perdiendo trabajadores. El mundo está observando.',
+      choices: [
+        {
+          label: 'Build a wall across Berlin.',
+          labelEs: 'Construir un muro a través de Berlín.',
+          desc: 'Stop the flood of people leaving. Show the world the East is strong enough to hold its own.',
+          descEs: 'Detener la ola de personas que se van. Mostrar al mundo que el Este es lo suficientemente fuerte.',
+          tension: 15,
+          consequence: 'You built the Berlin Wall overnight. Families were separated. The world was shocked. The West called it a prison wall — but the bleeding of workers stopped. Tension between East and West jumped sharply. The Wall became the most powerful symbol of the Cold War divide.',
+          consequenceEs: 'Construiste el Muro de Berlín en una noche. Las familias fueron separadas. El mundo quedó en shock. Occidente lo llamó un muro de prisión — pero la fuga de trabajadores se detuvo. La tensión entre Este y Oeste aumentó bruscamente. El Muro se convirtió en el símbolo más poderoso de la división de la Guerra Fría.'
+        },
+        {
+          label: 'Increase restrictions but don\'t build a wall.',
+          labelEs: 'Aumentar las restricciones pero no construir un muro.',
+          desc: 'Tighten border controls and add checkpoints. Less dramatic, but less confrontational.',
+          descEs: 'Endurecer los controles fronterizos y agregar puestos de control. Menos dramático, pero menos confrontativo.',
+          tension: 5,
+          consequence: 'You tightened border controls, but people kept finding ways to leave. The restrictions angered East Germans without fully solving the problem. Tension rose slightly — the West criticized the crackdown, but there was no dramatic confrontation.',
+          consequenceEs: 'Endureciste los controles fronterizos, pero la gente seguía encontrando formas de irse. Las restricciones enojaron a los alemanes del Este sin resolver completamente el problema. La tensión aumentó ligeramente — Occidente criticó la represión, pero no hubo una confrontación dramática.'
+        },
+        {
+          label: 'Invest in East Germany to make people want to stay.',
+          labelEs: 'Invertir en Alemania del Este para que la gente quiera quedarse.',
+          desc: 'Improve living conditions so fewer people want to leave. This is a long-term play.',
+          descEs: 'Mejorar las condiciones de vida para que menos personas quieran irse. Esta es una estrategia a largo plazo.',
+          tension: -5,
+          consequence: 'You poured resources into East Germany — better housing, more jobs, more goods in stores. Some people stayed, but the economic gap with the West was too large to close quickly. The West saw this as a sign of weakness, but tensions eased slightly.',
+          consequenceEs: 'Invertiste recursos en Alemania del Este — mejor vivienda, más empleos, más productos en las tiendas. Algunas personas se quedaron, pero la brecha económica con Occidente era demasiado grande para cerrar rápidamente. Occidente lo vio como una señal de debilidad, pero las tensiones se redujeron ligeramente.'
+        }
+      ]
+    },
+    {
+      id: 'space-race',
+      era: 'Soviet Union — 1957',
+      title: 'The Space Race Begins',
+      side: 'ussr',
+      icon: '🚀',
+      image: 'sputnik-picture-7.png',
+      imagePlaceholder: 'IMAGE: Sputnik satellite orbiting Earth, 1957 — small metallic sphere with antennas against the darkness of space',
+      context: 'Your scientists have built something extraordinary — Sputnik, the world\'s first satellite. If you launch it, you will be the first nation in space. This would prove that communist technology can beat capitalism. But the Americans will be terrified. A rocket that can launch a satellite can also launch a nuclear weapon.',
+      contextEs: 'Tus científicos han construido algo extraordinario — el Sputnik, el primer satélite del mundo. Si lo lanzas, serás la primera nación en el espacio. Esto probaría que la tecnología comunista puede superar al capitalismo. Pero los estadounidenses estarán aterrados. Un cohete que puede lanzar un satélite también puede lanzar un arma nuclear.',
+      choices: [
+        {
+          label: 'Launch Sputnik and announce it to the world.',
+          labelEs: 'Lanzar el Sputnik y anunciarlo al mundo.',
+          desc: 'Show everyone that Soviet science leads the world. Make America afraid.',
+          descEs: 'Mostrar a todos que la ciencia soviética lidera el mundo. Hacer que Estados Unidos tenga miedo.',
+          tension: 12,
+          consequence: 'Sputnik launched on October 4, 1957. The whole world heard its beep from space. Americans panicked — if the Soviets can reach space, they can reach American cities with missiles. The Space Race officially began. Tension spiked, but Soviet pride soared.',
+          consequenceEs: 'El Sputnik se lanzó el 4 de octubre de 1957. El mundo entero escuchó su señal desde el espacio. Los estadounidenses entraron en pánico — si los soviéticos pueden llegar al espacio, pueden alcanzar ciudades estadounidenses con misiles. La Carrera Espacial comenzó oficialmente. La tensión aumentó, pero el orgullo soviético se disparó.'
+        },
+        {
+          label: 'Launch it quietly as a scientific project.',
+          labelEs: 'Lanzarlo discretamente como un proyecto científico.',
+          desc: 'Put it in orbit but frame it as peaceful science, not a military threat.',
+          descEs: 'Ponerlo en órbita pero presentarlo como ciencia pacífica, no una amenaza militar.',
+          tension: 5,
+          consequence: 'Sputnik reached orbit, and you announced it as a scientific achievement for all humanity. The Americans were still alarmed — any rocket is a potential weapon — but the peaceful framing kept the reaction from becoming a full crisis. Tension rose moderately.',
+          consequenceEs: 'El Sputnik llegó a órbita, y lo anunciaste como un logro científico para toda la humanidad. Los estadounidenses seguían alarmados — cualquier cohete es un arma potencial — pero el enfoque pacífico evitó que la reacción se convirtiera en una crisis total. La tensión aumentó moderadamente.'
+        }
+      ]
+    },
+    {
+      id: 'cuban-missiles-ussr',
+      era: 'Cuba — October 1962',
+      title: 'Missiles in Cuba',
+      side: 'ussr',
+      icon: '☢️',
+      image: 'cuba-missiles-picture-8.png',
+      imagePlaceholder: 'IMAGE: Soviet missiles being transported on trucks in Cuba, 1962 — military vehicles on a tropical road',
+      context: 'Cuba — a small island just 90 miles from Florida — is now your ally. Its leader, Fidel Castro, wants protection from American invasion. You have a bold idea: secretly place nuclear missiles in Cuba. They could hit American cities in minutes. But if the Americans discover them before they\'re ready…',
+      contextEs: 'Cuba — una pequeña isla a solo 90 millas de Florida — es ahora tu aliada. Su líder, Fidel Castro, quiere protección contra una invasión estadounidense. Tienes una idea audaz: colocar misiles nucleares en Cuba en secreto. Podrían alcanzar ciudades estadounidenses en minutos. Pero si los estadounidenses los descubren antes de que estén listos…',
+      choices: [
+        {
+          label: 'Place the missiles in Cuba secretly.',
+          labelEs: 'Colocar los misiles en Cuba en secreto.',
+          desc: 'Get the missiles operational before America notices. Maximum strategic advantage.',
+          descEs: 'Hacer que los misiles estén operativos antes de que Estados Unidos se dé cuenta. Máxima ventaja estratégica.',
+          tension: 20,
+          consequence: 'You shipped missiles to Cuba in secret — but American spy planes spotted them. President Kennedy went on national television to reveal the missiles to the world. The entire planet held its breath. For 13 days, the world stood at the edge of nuclear war. Tension reached its highest point in the entire Cold War.',
+          consequenceEs: 'Enviaste misiles a Cuba en secreto — pero los aviones espía estadounidenses los detectaron. El presidente Kennedy fue a la televisión nacional para revelar los misiles al mundo. Todo el planeta contuvo la respiración. Durante 13 días, el mundo estuvo al borde de una guerra nuclear. La tensión alcanzó su punto más alto en toda la Guerra Fría.'
+        },
+        {
+          label: 'Offer Cuba conventional weapons only.',
+          labelEs: 'Ofrecer a Cuba solo armas convencionales.',
+          desc: 'Support Castro with tanks, planes, and troops — but no nuclear weapons.',
+          descEs: 'Apoyar a Castro con tanques, aviones y tropas — pero sin armas nucleares.',
+          tension: 5,
+          consequence: 'You armed Cuba with conventional military power. Castro was disappointed — he wanted the ultimate deterrent. The Americans were concerned but not panicked. Cuba became a well-armed Soviet ally in America\'s backyard, but the nuclear line wasn\'t crossed.',
+          consequenceEs: 'Armaste a Cuba con poder militar convencional. Castro estaba decepcionado — quería la disuasión definitiva. Los estadounidenses estaban preocupados pero no en pánico. Cuba se convirtió en un aliado soviético bien armado en el patio trasero de Estados Unidos, pero no se cruzó la línea nuclear.'
+        },
+        {
+          label: 'Announce the missiles publicly as a deterrent.',
+          labelEs: 'Anunciar los misiles públicamente como disuasión.',
+          desc: 'Tell the world openly — frame it as protection for Cuba, just like American missiles in Turkey.',
+          descEs: 'Decirle al mundo abiertamente — presentarlo como protección para Cuba, igual que los misiles estadounidenses en Turquía.',
+          tension: 12,
+          consequence: 'You announced the missiles publicly, comparing them to American missiles in Turkey aimed at the USSR. The argument was logical but the Americans were furious. International negotiations began immediately. Tension spiked, but the openness prevented the worst of the crisis.',
+          consequenceEs: 'Anunciaste los misiles públicamente, comparándolos con los misiles estadounidenses en Turquía apuntando a la URSS. El argumento era lógico pero los estadounidenses estaban furiosos. Las negociaciones internacionales comenzaron inmediatamente. La tensión aumentó, pero la transparencia evitó lo peor de la crisis.'
+        }
+      ]
+    }
+  ],
+  usa: [
+    {
+      id: 'korean-war',
+      era: 'Korean Peninsula — 1950',
+      title: 'War in Korea',
+      side: 'usa',
+      icon: '⚔️',
+      image: 'korea-picture-11.png',
+      imagePlaceholder: 'IMAGE: U.S. soldiers advancing through Korean terrain, 1950 — troops moving through mountainous landscape',
+      context: 'Korea was split in two after WWII — communist North, democratic South. Now North Korea has invaded the South with Soviet-supplied weapons. South Korea is being overrun. If you do nothing, communism spreads. If you intervene, you risk fighting a larger war — China and the USSR might join in.',
+      contextEs: 'Corea fue dividida en dos después de la Segunda Guerra Mundial — el Norte comunista, el Sur democrático. Ahora Corea del Norte ha invadido el Sur con armas suministradas por los soviéticos. Corea del Sur está siendo invadida. Si no haces nada, el comunismo se expande. Si intervienes, arriesgas una guerra más grande — China y la URSS podrían unirse.',
+      choices: [
+        {
+          label: 'Send American troops to defend South Korea.',
+          labelEs: 'Enviar tropas estadounidenses para defender Corea del Sur.',
+          desc: 'Fight communism directly. Show the world that America will stand up to aggression.',
+          descEs: 'Luchar contra el comunismo directamente. Mostrar al mundo que Estados Unidos enfrentará la agresión.',
+          tension: 15,
+          consequence: 'You sent troops under a United Nations flag. American soldiers pushed North Korea back — then pushed too far north. China entered the war with hundreds of thousands of soldiers. The war became a bloody stalemate. Over 36,000 Americans died. Korea remained divided, almost exactly where it started. But containment held.',
+          consequenceEs: 'Enviaste tropas bajo la bandera de las Naciones Unidas. Los soldados estadounidenses empujaron a Corea del Norte hacia atrás — pero avanzaron demasiado al norte. China entró en la guerra con cientos de miles de soldados. La guerra se convirtió en un punto muerto sangriento. Más de 36,000 estadounidenses murieron. Corea permaneció dividida, casi exactamente donde empezó. Pero la contención se mantuvo.'
+        },
+        {
+          label: 'Provide weapons and money, but no American soldiers.',
+          labelEs: 'Proporcionar armas y dinero, pero sin soldados estadounidenses.',
+          desc: 'Support South Korea from a distance. Avoid American casualties.',
+          descEs: 'Apoyar a Corea del Sur desde la distancia. Evitar bajas estadounidenses.',
+          tension: 5,
+          consequence: 'You sent equipment and funding to South Korea, but no combat troops. South Korea fought bravely but struggled against the North\'s Soviet-backed military. The war dragged on longer and the outcome was uncertain. Some allies questioned American commitment. Tension rose slightly as the Cold War\'s first major test played out.',
+          consequenceEs: 'Enviaste equipos y financiamiento a Corea del Sur, pero sin tropas de combate. Corea del Sur luchó valientemente pero tuvo dificultades contra el ejército respaldado por los soviéticos del Norte. La guerra se prolongó y el resultado era incierto. Algunos aliados cuestionaron el compromiso estadounidense. La tensión aumentó ligeramente mientras se desarrollaba la primera gran prueba de la Guerra Fría.'
+        },
+        {
+          label: 'Push for a diplomatic solution through the United Nations.',
+          labelEs: 'Buscar una solución diplomática a través de las Naciones Unidas.',
+          desc: 'Try to negotiate a ceasefire before committing to war.',
+          descEs: 'Intentar negociar un alto al fuego antes de comprometerse a la guerra.',
+          tension: -5,
+          consequence: 'You brought the crisis to the United Nations, pushing for diplomatic resolution. The Soviets blocked meaningful action with their veto power. While diplomats talked, North Korea advanced further south. Eventually, limited military support was unavoidable — but your cautious approach prevented early escalation with China.',
+          consequenceEs: 'Llevaste la crisis a las Naciones Unidas, presionando por una resolución diplomática. Los soviéticos bloquearon acciones significativas con su poder de veto. Mientras los diplomáticos hablaban, Corea del Norte avanzó más hacia el sur. Eventualmente, el apoyo militar limitado fue inevitable — pero tu enfoque cauteloso evitó una escalada temprana con China.'
+        }
+      ]
+    },
+    {
+      id: 'cuban-missiles-usa',
+      era: 'Washington, D.C. — October 1962',
+      title: 'Crisis in Cuba',
+      side: 'usa',
+      icon: '🔍',
+      image: 'cuba-aerial-picture-9.png',
+      imagePlaceholder: 'IMAGE: Aerial spy photo of Soviet missile sites in Cuba, 1962 — black and white reconnaissance photograph',
+      context: 'Your spy planes have found Soviet nuclear missiles in Cuba — just 90 miles from Florida. They could destroy American cities in minutes. Your military advisors want to bomb the missile sites immediately. Your diplomats say negotiate. The Soviets say the missiles are for Cuba\'s defense. The world is closer to nuclear war than ever before.',
+      contextEs: 'Tus aviones espía han encontrado misiles nucleares soviéticos en Cuba — a solo 90 millas de Florida. Podrían destruir ciudades estadounidenses en minutos. Tus asesores militares quieren bombardear los sitios de misiles inmediatamente. Tus diplomáticos dicen que hay que negociar. Los soviéticos dicen que los misiles son para la defensa de Cuba. El mundo está más cerca de una guerra nuclear que nunca.',
+      choices: [
+        {
+          label: 'Set up a naval blockade around Cuba.',
+          labelEs: 'Establecer un bloqueo naval alrededor de Cuba.',
+          desc: 'Block any more missiles from arriving. Force the Soviets to negotiate — without firing first.',
+          descEs: 'Bloquear que lleguen más misiles. Forzar a los soviéticos a negociar — sin disparar primero.',
+          tension: -8,
+          consequence: 'You chose the blockade — calling it a "quarantine." Soviet ships approached the line… then turned back. After 13 terrifying days, a deal was reached: the Soviets removed their missiles, and you secretly removed American missiles from Turkey. The crisis ended. Both sides stepped back from the edge. Tension dropped — but the memory of how close it got never faded.',
+          consequenceEs: 'Elegiste el bloqueo — llamándolo una "cuarentena". Los barcos soviéticos se acercaron a la línea… y luego se dieron la vuelta. Después de 13 días aterradores, se llegó a un acuerdo: los soviéticos retiraron sus misiles, y tú retiraste en secreto los misiles estadounidenses de Turquía. La crisis terminó. Ambos lados retrocedieron del borde. La tensión bajó — pero el recuerdo de lo cerca que estuvo nunca desapareció.'
+        },
+        {
+          label: 'Launch airstrikes on the missile sites.',
+          labelEs: 'Lanzar ataques aéreos sobre los sitios de misiles.',
+          desc: 'Destroy the missiles before they become operational. Hit hard, hit fast.',
+          descEs: 'Destruir los misiles antes de que estén operativos. Golpear fuerte, golpear rápido.',
+          tension: 20,
+          consequence: 'American planes bombed the missile sites in Cuba. Some missiles were destroyed — but not all. The Soviets were outraged. Soviet submarines in the area nearly launched nuclear torpedoes in response. The world teetered on the edge of full nuclear war. Eventually, frantic back-channel negotiations prevented total catastrophe — but it was the closest call in human history.',
+          consequenceEs: 'Los aviones estadounidenses bombardearon los sitios de misiles en Cuba. Algunos misiles fueron destruidos — pero no todos. Los soviéticos estaban indignados. Los submarinos soviéticos en el área casi lanzaron torpedos nucleares en respuesta. El mundo tambaleó al borde de una guerra nuclear total. Eventualmente, negociaciones secretas frenéticas evitaron la catástrofe total — pero fue el momento más peligroso en la historia humana.'
+        },
+        {
+          label: 'Open direct negotiations with the Soviet leader.',
+          labelEs: 'Abrir negociaciones directas con el líder soviético.',
+          desc: 'Contact Khrushchev directly. Offer a deal — missile for missile.',
+          descEs: 'Contactar a Jrushchov directamente. Ofrecer un trato — misil por misil.',
+          tension: -12,
+          consequence: 'You reached out to Khrushchev directly, proposing a trade: Soviet missiles out of Cuba, American missiles out of Turkey. Both sides saved face. The deal happened quietly, without a public showdown. Tension dropped significantly. This moment led to the creation of a direct phone line between Washington and Moscow — the famous "hotline" — so leaders could talk before things spiraled.',
+          consequenceEs: 'Contactaste a Jrushchov directamente, proponiendo un intercambio: misiles soviéticos fuera de Cuba, misiles estadounidenses fuera de Turquía. Ambos lados salvaron las apariencias. El acuerdo ocurrió en silencio, sin un enfrentamiento público. La tensión bajó significativamente. Este momento llevó a la creación de una línea telefónica directa entre Washington y Moscú — el famoso "teléfono rojo" — para que los líderes pudieran hablar antes de que las cosas se descontrolaran.'
+        }
+      ]
+    },
+    {
+      id: 'vietnam',
+      era: 'Southeast Asia — 1965',
+      title: 'Escalation in Vietnam',
+      side: 'usa',
+      icon: '🌿',
+      image: 'vietnam-picture-10.png',
+      imagePlaceholder: 'IMAGE: American helicopters over Vietnamese jungle, 1965 — military helicopters flying above dense tropical forest',
+      context: 'Vietnam is divided — communist North, American-backed South. The communist Viet Cong are gaining ground in the South. Your advisors say if Vietnam falls, neighboring countries will fall to communism too — like dominoes. You can send combat troops, or try other approaches. But the jungle war will be nothing like Korea.',
+      contextEs: 'Vietnam está dividido — el Norte comunista, el Sur respaldado por Estados Unidos. Los Viet Cong comunistas están ganando terreno en el Sur. Tus asesores dicen que si Vietnam cae, los países vecinos también caerán al comunismo — como fichas de dominó. Puedes enviar tropas de combate, o probar otros enfoques. Pero la guerra en la selva no será nada como Corea.',
+      choices: [
+        {
+          label: 'Send combat troops — full military escalation.',
+          labelEs: 'Enviar tropas de combate — escalada militar total.',
+          desc: 'Commit American soldiers to fight in Vietnam. Stop communism here and now.',
+          descEs: 'Enviar soldados estadounidenses a luchar en Vietnam. Detener el comunismo aquí y ahora.',
+          tension: 18,
+          consequence: 'You escalated massively — eventually over 500,000 American troops were in Vietnam. The war became brutal and deeply unpopular at home. Protests erupted across America. After years of fighting, America eventually withdrew without victory. Over 58,000 Americans and millions of Vietnamese died. The war divided America and shook the world\'s confidence in U.S. power.',
+          consequenceEs: 'Escalaste masivamente — eventualmente más de 500,000 tropas estadounidenses estaban en Vietnam. La guerra se volvió brutal y profundamente impopular en casa. Las protestas estallaron por todo Estados Unidos. Después de años de lucha, Estados Unidos finalmente se retiró sin victoria. Más de 58,000 estadounidenses y millones de vietnamitas murieron. La guerra dividió a Estados Unidos y sacudió la confianza del mundo en el poder estadounidense.'
+        },
+        {
+          label: 'Send advisors and air support only.',
+          labelEs: 'Enviar solo asesores y apoyo aéreo.',
+          desc: 'Help South Vietnam fight their own war. Keep American soldiers out of the jungle.',
+          descEs: 'Ayudar a Vietnam del Sur a luchar su propia guerra. Mantener a los soldados estadounidenses fuera de la selva.',
+          tension: 8,
+          consequence: 'You limited American involvement to training, equipment, and bombing campaigns. South Vietnam struggled but kept fighting. The war lasted longer than anyone expected. Tension rose as the bombing campaigns intensified, but you avoided the massive troop deployment that would have torn America apart domestically.',
+          consequenceEs: 'Limitaste la participación estadounidense a entrenamiento, equipos y campañas de bombardeo. Vietnam del Sur luchó con dificultad pero siguió peleando. La guerra duró más de lo que nadie esperaba. La tensión aumentó a medida que las campañas de bombardeo se intensificaron, pero evitaste el despliegue masivo de tropas que habría dividido a Estados Unidos internamente.'
+        },
+        {
+          label: 'Focus on diplomacy and economic aid.',
+          labelEs: 'Enfocarse en la diplomacia y la ayuda económica.',
+          desc: 'Try to stabilize South Vietnam politically and economically instead of militarily.',
+          descEs: 'Intentar estabilizar Vietnam del Sur política y económicamente en lugar de militarmente.',
+          tension: -5,
+          consequence: 'You focused on building up South Vietnam\'s government and economy rather than fighting. Some criticized this as weakness. Without strong military support, South Vietnam struggled against the Viet Cong. But American lives weren\'t lost in a jungle war, and resources went toward development instead of destruction. Tension decreased, though the outcome in Vietnam remained uncertain.',
+          consequenceEs: 'Te enfocaste en fortalecer el gobierno y la economía de Vietnam del Sur en lugar de luchar. Algunos criticaron esto como debilidad. Sin un fuerte apoyo militar, Vietnam del Sur tuvo dificultades contra los Viet Cong. Pero no se perdieron vidas estadounidenses en una guerra en la selva, y los recursos se destinaron al desarrollo en lugar de la destrucción. La tensión disminuyó, aunque el resultado en Vietnam seguía siendo incierto.'
+        }
+      ]
+    }
+  ]
+};
+
+/* ===== PREDICTION DATA ===== */
+const predictions = [
+  {
+    statement: "The government should control the economy to make sure everyone is equal.",
+    id: 'pred-1'
+  },
+  {
+    statement: "People should be free to start businesses and keep what they earn.",
+    id: 'pred-2'
+  },
+  {
+    statement: "It is more important for a country to be safe than for people to have total freedom.",
+    id: 'pred-3'
+  },
+  {
+    statement: "Two countries with very different beliefs can get along without fighting.",
+    id: 'pred-4'
+  }
+];
+
+const vocabTerms = [
+  { term: 'Capitalism', hint: 'Private ownership of businesses and property' },
+  { term: 'Communism', hint: 'Government controls property and wealth is shared' },
+  { term: 'Superpower', hint: 'A nation with global influence and military strength' },
+  { term: 'Containment', hint: 'Policy to stop the spread of communism' },
+  { term: 'Proxy War', hint: 'Superpowers support opposite sides instead of fighting directly' },
+  { term: 'Arms Race', hint: 'Competition to build more and better weapons' }
+];
+
+/* ===== GAME STATE ===== */
+let tension = 35;
+let currentSide = null;
+let currentIndex = 0;
+let allScenarios = [];
+let completedCount = 0;
+let spanishOn = false;
+const totalScenarios = scenarios.ussr.length + scenarios.usa.length;
+
+// State tracking for export
+let gameState = {
+  predictions: [],
+  vocabGuesses: [],
+  decisions: [],
+  finalTension: 0,
+  finalLabel: '',
+  reflections: [],
+  readingResponses: []
+};
+
+/* ===== TEXT MARKUP (definitions + Spanish toggle) ===== */
+
+/* markKeywords now only applies definition terms (no word-level Spanish tooltips) */
+function markKeywords(text) {
+  return markDefinitions(text);
+}
+
+function toggleSpanish() {
+  spanishOn = !spanishOn;
+  const btn = document.getElementById('es-toggle');
+  btn.classList.toggle('active', spanishOn);
+  document.body.classList.toggle('spanish-on', spanishOn);
+}
+
+/* ===== SCREEN MANAGEMENT ===== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  target.classList.add('active');
+  target.style.animation = 'none';
+  target.offsetHeight;
+  target.style.animation = 'fadeIn 0.5s ease';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===== TENSION METER ===== */
+function updateTension(change) {
+  tension = Math.max(0, Math.min(100, tension + change));
+  const fill = document.getElementById('meter-fill');
+  const value = document.getElementById('meter-value');
+  const status = document.getElementById('meter-status');
+
+  fill.style.width = tension + '%';
+  value.textContent = tension;
+
+  let color, label;
+  if (tension <= 25) {
+    color = 'var(--tension-green)';
+    label = 'Cold Peace';
+  } else if (tension <= 50) {
+    color = 'var(--tension-yellow)';
+    label = 'Uneasy Rivals';
+  } else if (tension <= 75) {
+    color = 'var(--tension-orange)';
+    label = 'Dangerous Crisis';
+  } else {
+    color = 'var(--tension-red)';
+    label = 'Nuclear Brinkmanship';
+  }
+
+  fill.style.background = color;
+  status.style.color = color;
+  status.textContent = label;
+}
+
+/* ===== GLOSSARY ===== */
+function toggleGlossary() {
+  const panel = document.getElementById('glossary-panel');
+  const backdrop = document.getElementById('glossary-backdrop');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) {
+    panel.classList.remove('open');
+    backdrop.classList.remove('visible');
+  } else {
+    panel.classList.add('open');
+    backdrop.classList.add('visible');
+  }
+}
+
+/* ===== EXPORT SYSTEM ===== */
+function openExportModal() {
+  const modal = document.getElementById('export-modal');
+  modal.classList.add('open');
+  generateExportContent();
+}
+
+function closeExportModal() {
+  const modal = document.getElementById('export-modal');
+  modal.classList.remove('open');
+}
+
+function generateExportContent() {
+  const content = document.getElementById('export-content');
+  let html = '';
+
+  // Predictions
+  if (gameState.predictions.length > 0) {
+    html += '<div class="export-section"><div class="export-section-title">Your Predictions</div>';
+    gameState.predictions.forEach((pred, i) => {
+      const choiceLabel = pred.choice === 'agree' ? '👍 Agree' : pred.choice === 'disagree' ? '👎 Disagree' : '🤔 Not Sure';
+      html += `<div class="export-item">
+        <span class="export-item-label">Statement ${i + 1}:</span>
+        <span class="export-item-value">"${pred.statement}"</span>
+        <span class="export-item-value" style="display: block; margin-top: 0.25rem;">Choice: ${choiceLabel}</span>
+        <span class="export-item-value" style="display: block; margin-top: 0.25rem;">Why: "${pred.explanation}"</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Vocabulary guesses
+  if (gameState.vocabGuesses.length > 0) {
+    html += '<div class="export-section"><div class="export-section-title">Vocabulary Guesses</div>';
+    gameState.vocabGuesses.forEach(vocab => {
+      html += `<div class="export-item">
+        <span class="export-item-label">${vocab.term}:</span>
+        <span class="export-item-value">"${vocab.guess || '(no answer)'}"</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Game decisions
+  if (gameState.decisions.length > 0) {
+    html += '<div class="export-section"><div class="export-section-title">Game Decisions</div>';
+    gameState.decisions.forEach((dec, i) => {
+      const tensionStr = dec.tensionChange > 0 ? `+${dec.tensionChange}` : `${dec.tensionChange}`;
+      html += `<div class="export-item">
+        <span class="export-item-label">Scenario ${i + 1}: ${dec.title}</span>
+        <span class="export-item-value" style="display: block; margin-top: 0.25rem;">Choice: "${dec.choiceLabel}"</span>
+        <span class="export-item-value" style="display: block; margin-top: 0.25rem;">Tension: ${tensionStr}</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Final score
+  if (gameState.finalTension) {
+    html += `<div class="export-section">
+      <div class="export-section-title">Final Score</div>
+      <div class="export-item">
+        <span class="export-item-label">Tension Level:</span>
+        <span class="export-item-value">${gameState.finalTension}/100</span>
+        <span class="export-item-value" style="display: block; margin-top: 0.25rem;">Outcome: "${gameState.finalLabel}"</span>
+      </div>
+    </div>`;
+  }
+
+  // Reflections
+  if (gameState.reflections.length > 0) {
+    html += '<div class="export-section"><div class="export-section-title">Reflections</div>';
+    gameState.reflections.forEach((ref, i) => {
+      html += `<div class="export-item">
+        <span class="export-item-label">Question ${i + 1}:</span>
+        <span class="export-item-value">"${ref.answer || '(no answer)'}"</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Reading responses
+  if (gameState.readingResponses.length > 0) {
+    html += '<div class="export-section"><div class="export-section-title">Background Reading Responses</div>';
+    gameState.readingResponses.forEach((section) => {
+      html += `<div class="export-item">
+        <span class="export-item-label">${section.title}</span>`;
+      section.answers.forEach((ans, idx) => {
+        html += `<span class="export-item-value" style="display: block; margin-top: 0.25rem; margin-left: 0.5rem;">Response ${idx + 1}: "${ans || '(no answer)'}"</span>`;
+      });
+      html += `</div>`;
+    });
+    html += '</div>';
+  }
+
+  content.innerHTML = html;
+}
+
+function copyToClipboard() {
+  const name = document.getElementById('export-name').value || 'Student';
+  const content = document.getElementById('export-content');
+
+  let text = `COLD WAR SIMULATION - STUDENT EXPORT\n`;
+  text += `Name: ${name}\n`;
+  text += `Date: ${new Date().toLocaleDateString()}\n`;
+  text += `================================\n\n`;
+
+  // Predictions
+  if (gameState.predictions.length > 0) {
+    text += `PREDICTIONS:\n`;
+    gameState.predictions.forEach((pred, i) => {
+      const choiceLabel = pred.choice === 'agree' ? 'Agree' : pred.choice === 'disagree' ? 'Disagree' : 'Not Sure';
+      text += `Statement ${i + 1}: "${pred.statement}"\n`;
+      text += `Choice: ${choiceLabel}\n`;
+      text += `Explanation: ${pred.explanation}\n\n`;
+    });
+    text += `\n`;
+  }
+
+  // Vocab
+  if (gameState.vocabGuesses.length > 0) {
+    text += `VOCABULARY GUESSES:\n`;
+    gameState.vocabGuesses.forEach(vocab => {
+      text += `${vocab.term}: ${vocab.guess || '(no answer)'}\n`;
+    });
+    text += `\n`;
+  }
+
+  // Decisions
+  if (gameState.decisions.length > 0) {
+    text += `GAME DECISIONS:\n`;
+    gameState.decisions.forEach((dec, i) => {
+      const tensionStr = dec.tensionChange > 0 ? `+${dec.tensionChange}` : `${dec.tensionChange}`;
+      text += `Scenario ${i + 1}: ${dec.title}\n`;
+      text += `Choice: ${dec.choiceLabel}\n`;
+      text += `Tension: ${tensionStr}\n\n`;
+    });
+  }
+
+  // Final score
+  if (gameState.finalTension) {
+    text += `FINAL SCORE:\n`;
+    text += `Tension: ${gameState.finalTension}/100\n`;
+    text += `Outcome: ${gameState.finalLabel}\n\n`;
+  }
+
+  // Reflections
+  if (gameState.reflections.length > 0) {
+    text += `REFLECTIONS:\n`;
+    gameState.reflections.forEach((ref, i) => {
+      text += `Q${i + 1}: ${ref.answer || '(no answer)'}\n\n`;
+    });
+  }
+
+  // Reading responses
+  if (gameState.readingResponses.length > 0) {
+    text += `BACKGROUND READING RESPONSES:\n`;
+    gameState.readingResponses.forEach((section) => {
+      text += `\n${section.title}\n`;
+      section.answers.forEach((ans, idx) => {
+        text += `Response ${idx + 1}: ${ans || '(no answer)'}\n`;
+      });
+    });
+    text += `\n`;
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Copied to clipboard! You can paste it into Canvas.');
+  }).catch(err => {
+    console.error('Copy failed:', err);
+    alert('Copy failed. Please try again.');
+  });
+}
+
+function printExport() {
+  window.print();
+}
+
+/* ===== SURVEY SYSTEM ===== */
+function initSurvey() {
+  const predContainer = document.getElementById('predictions-container');
+  predContainer.innerHTML = '';
+
+  predictions.forEach((pred, idx) => {
+    const card = document.createElement('div');
+    card.className = 'prediction-card';
+    card.innerHTML = `
+      <div class="prediction-statement">${markDefinitions(pred.statement)}</div>
+      <div class="prediction-buttons">
+        <button class="prediction-btn" data-pred="${idx}" data-choice="agree">👍 Agree</button>
+        <button class="prediction-btn" data-pred="${idx}" data-choice="disagree">👎 Disagree</button>
+        <button class="prediction-btn" data-pred="${idx}" data-choice="not-sure">🤔 Not Sure</button>
+      </div>
+      <div class="prediction-text">I think this because...</div>
+      <textarea class="prediction-textarea" data-pred="${idx}" placeholder="Write your thought here..."></textarea>
+    `;
+    predContainer.appendChild(card);
+  });
+
+  // Vocab grid
+  const vocabGrid = document.getElementById('vocab-grid');
+  vocabGrid.innerHTML = '';
+  vocabTerms.forEach((voc, idx) => {
+    const card = document.createElement('div');
+    card.className = 'vocab-card';
+    card.innerHTML = `
+      <div class="vocab-term">${voc.term}</div>
+      <div class="vocab-hint">${voc.hint}</div>
+      <input type="text" class="vocab-input" data-vocab="${idx}" placeholder="I think this means...">
+    `;
+    vocabGrid.appendChild(card);
+  });
+
+  // Wire up prediction buttons
+  document.querySelectorAll('.prediction-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const predIdx = this.dataset.pred;
+      const choice = this.dataset.choice;
+      const siblings = document.querySelectorAll(`.prediction-btn[data-pred="${predIdx}"]`);
+      siblings.forEach(b => b.classList.remove('selected'));
+      this.classList.add('selected');
+      initAudio();
+      playTypewriter(5);
+    });
+  });
+}
+
+function saveSurveyResponses() {
+  gameState.predictions = [];
+  gameState.vocabGuesses = [];
+
+  // Save predictions
+  predictions.forEach((pred, idx) => {
+    const buttons = document.querySelectorAll(`.prediction-btn[data-pred="${idx}"]`);
+    let choice = null;
+    buttons.forEach(btn => {
+      if (btn.classList.contains('selected')) {
+        choice = btn.dataset.choice;
+      }
+    });
+    const textarea = document.querySelector(`.prediction-textarea[data-pred="${idx}"]`);
+    const explanation = textarea.value.trim();
+
+    gameState.predictions.push({
+      statement: pred.statement,
+      choice: choice,
+      explanation: explanation || '(no response)'
+    });
+  });
+
+  // Save vocab guesses
+  vocabTerms.forEach((voc, idx) => {
+    const input = document.querySelector(`.vocab-input[data-vocab="${idx}"]`);
+    const guess = input.value.trim();
+    gameState.vocabGuesses.push({
+      term: voc.term,
+      guess: guess || '(no response)'
+    });
+  });
+}
+
+/* ===== GAME FLOW ===== */
+function startGame() {
+  initAudio();
+  playWhoosh();
+  initSurvey();
+  showScreen('survey-screen');
+}
+
+function startSimulation() {
+  saveSurveyResponses();
+  initAudio();
+  playWhoosh();
+  document.getElementById('tension-bar').classList.add('visible');
+  updateTension(0);
+  showScreen('ussr-transition');
+}
+
+function startScenarios(side) {
+  currentSide = side;
+  currentIndex = 0;
+  allScenarios = scenarios[side];
+  loadScenario();
+}
+
+function loadScenario() {
+  const s = allScenarios[currentIndex];
+  initAudio();
+  playWhoosh();
+  showScreen('scenario-screen');
+
+  const dotsEl = document.getElementById('progress-dots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < totalScenarios; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot';
+    if (i < completedCount) dot.classList.add('completed');
+    if (i === completedCount) dot.classList.add('current');
+    dotsEl.appendChild(dot);
+  }
+
+  document.getElementById('scenario-era').textContent = s.era;
+  document.getElementById('scenario-title').textContent = s.title;
+  const tag = document.getElementById('scenario-side-tag');
+  tag.textContent = s.side === 'ussr' ? '☭ Soviet Union' : '★ United States';
+  tag.className = 'scenario-side-tag ' + (s.side === 'ussr' ? 'side-ussr' : 'side-usa');
+
+  const imgContainer = document.getElementById('scenario-image');
+  if (s.image) {
+    imgContainer.innerHTML = '<img src="' + s.image + '" alt="' + s.imagePlaceholder + '" style="width:100%;max-height:350px;object-fit:contain;border-radius:8px;">';
+    imgContainer.style.border = 'none';
+    imgContainer.style.height = 'auto';
+  } else {
+    imgContainer.innerHTML = '<div class="placeholder-icon" id="placeholder-icon"></div><div class="placeholder-text" id="placeholder-text"></div>';
+    imgContainer.style.border = '2px dashed #444';
+    imgContainer.style.height = '280px';
+    document.getElementById('placeholder-icon').textContent = s.icon;
+    document.getElementById('placeholder-text').textContent = s.imagePlaceholder;
+  }
+
+  const contextEl = document.getElementById('scenario-context');
+  contextEl.innerHTML = markKeywords(s.context)
+    + (s.contextEs ? `<div class="es-translation">${s.contextEs}</div>` : '');
+
+  const choicesEl = document.getElementById('choices-container');
+  choicesEl.innerHTML = '';
+  s.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${c.label}</span>${c.labelEs ? `<span class="es-translation-inline">${c.labelEs}</span>` : ''}${markKeywords(c.desc)}${c.descEs ? `<div class="es-translation-inline">${c.descEs}</div>` : ''}`;
+    btn.addEventListener('click', () => selectChoice(i));
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('consequence-panel').classList.remove('visible');
+}
+
+function selectChoice(index) {
+  const s = allScenarios[currentIndex];
+  const choice = s.choices[index];
+
+  initAudio();
+  playChoiceClick();
+
+  document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === index) btn.classList.add('selected');
+  });
+
+  updateTension(choice.tension);
+
+  // Audio feedback for tension change
+  var maxT = Math.max.apply(null, s.choices.map(function(c) { return c.tension; }));
+  if (choice.tension === maxT && choice.tension > 0) {
+    // Max-tension choice: alert burst
+    playAlertTone();
+    setTimeout(function() { stopAllAudio(); }, 1500);
+  } else if (choice.tension > 0) {
+    playTensionUp();
+  } else if (choice.tension < 0) {
+    playTensionDown();
+  }
+
+  // Track decision
+  gameState.decisions.push({
+    title: s.title,
+    choiceLabel: choice.label,
+    tensionChange: choice.tension
+  });
+
+  const panel = document.getElementById('consequence-panel');
+  const changeEl = document.getElementById('tension-change');
+
+  if (choice.tension > 0) {
+    changeEl.className = 'tension-change tension-up';
+    changeEl.textContent = '▲ Tension +' + choice.tension;
+  } else if (choice.tension < 0) {
+    changeEl.className = 'tension-change tension-down';
+    changeEl.textContent = '▼ Tension ' + choice.tension;
+  } else {
+    changeEl.className = 'tension-change';
+    changeEl.textContent = '— No change';
+  }
+
+  const conseqEl = document.getElementById('consequence-text');
+  conseqEl.innerHTML = markKeywords(choice.consequence)
+    + (choice.consequenceEs ? `<div class="es-translation">${choice.consequenceEs}</div>` : '');
+
+  const nextBtn = panel.querySelector('.btn-next');
+  if (currentSide === 'ussr') {
+    nextBtn.className = 'btn btn-ussr btn-next';
+  } else {
+    nextBtn.className = 'btn btn-usa btn-next';
+  }
+
+  // Consequence reveal with bass hit
+  setTimeout(function() { playConsequenceReveal(); }, 200);
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function nextScenario() {
+  completedCount++;
+  currentIndex++;
+
+  if (currentIndex < allScenarios.length) {
+    loadScenario();
+  } else if (currentSide === 'ussr') {
+    playStopPing();
+    showScreen('stop-1-screen');
+  } else {
+    playStopPing();
+    showScreen('stop-2-screen');
+  }
+}
+
+function continueToUSA() {
+  initAudio();
+  playWhoosh();
+  showScreen('usa-transition');
+}
+
+function continueToResults() {
+  showResults();
+}
+
+function showResults() {
+  stopAllAudio();
+  showScreen('results-screen');
+  initAudio();
+  playBassReveal();
+  setTimeout(function() { playResolution(); }, 1200);
+
+  const fill = document.getElementById('final-meter-fill');
+  const label = document.getElementById('final-score-label');
+  const desc = document.getElementById('final-score-desc');
+
+  let color, title, description;
+  if (tension <= 25) {
+    color = 'var(--tension-green)';
+    title = 'Cold Peace';
+    description = 'You kept the world relatively calm. Diplomacy and restraint defined your approach. Both sides competed, but the shadow of nuclear war stayed in the distance.';
+  } else if (tension <= 50) {
+    color = 'var(--tension-yellow)';
+    title = 'Uneasy Rivals';
+    description = 'The world stayed tense but functional. Some crises flared, but cooler heads often prevailed. This is close to how the real Cold War played out for much of its history.';
+  } else if (tension <= 75) {
+    color = 'var(--tension-orange)';
+    title = 'Dangerous Crisis';
+    description = 'Your Cold War was a series of close calls. The world repeatedly approached the brink. Leaders on both sides took aggressive positions, and the risk of miscalculation was high.';
+  } else {
+    color = 'var(--tension-red)';
+    title = 'Nuclear Brinkmanship';
+    description = 'The world teetered on the edge of destruction. Aggressive moves on both sides brought humanity terrifyingly close to nuclear war. Survival was as much luck as leadership.';
+  }
+
+  // Track final score
+  gameState.finalTension = tension;
+  gameState.finalLabel = title;
+
+  setTimeout(() => {
+    fill.style.width = tension + '%';
+    fill.style.background = color;
+  }, 300);
+
+  label.textContent = title;
+  label.style.color = color;
+  desc.textContent = description;
+}
+
+function showReflection() {
+  document.getElementById('tension-bar').classList.remove('visible');
+  stopAllAudio();
+  playWhoosh();
+  showScreen('reflection-screen');
+}
+
+function finalExport() {
+  // Save reflections
+  gameState.reflections = [];
+  document.querySelectorAll('#reflection-screen textarea').forEach((ta, i) => {
+    gameState.reflections.push({
+      question: i + 1,
+      answer: ta.value.trim() || '(no response)'
+    });
+  });
+
+  openExportModal();
+}
+
+function saveReadingResponses() {
+  gameState.readingResponses = [];
+
+  const sectionData = [
+    { id: 'reading-screen-1', title: 'Section 1: Why the Cold War Started' },
+    { id: 'reading-screen-2', title: 'Section 2: Key Conflicts — Up Close' },
+    { id: 'reading-screen-3', title: 'Section 3: Life During the Cold War' },
+    { id: 'reading-screen-4', title: 'Section 4: How the Cold War Ended' }
+  ];
+
+  sectionData.forEach(section => {
+    const screenEl = document.getElementById(section.id);
+    if (screenEl) {
+      const textareas = screenEl.querySelectorAll('textarea.rr-ans');
+      const answers = Array.from(textareas).map(ta => ta.value.trim() || '(no response)');
+      if (answers.length > 0) {
+        gameState.readingResponses.push({
+          title: section.title,
+          answers: answers
+        });
+      }
+    }
+  });
+}
+
+function showReadingScreen(screenId) {
+  initAudio();
+  playChime();
+  showScreen(screenId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Typewriter burst after transition
+  setTimeout(function() { playTypewriter(12); }, 300);
+}
+
+/* ===== INIT ===== */
+/* ===== FLOATING DEFINITION CARD SYSTEM ===== */
+const termDefs = {
+  // --- POLITICAL / ECONOMIC SYSTEMS ---
+  'communism': {
+    def: 'A system where the government owns everything — land, factories, businesses — and is supposed to share equally with everyone.',
+    example: 'In the Soviet Union, the government ran all factories and decided what workers got paid.'
+  },
+  'capitalism': {
+    def: 'A system where people and companies own property and businesses. You keep what you earn, and prices are set by supply and demand.',
+    example: 'In the US, someone can start their own restaurant and keep the profits.'
+  },
+  'free market': {
+    def: 'An economy where buyers and sellers decide prices — not the government. People choose what to buy and sell freely.',
+    example: 'If lots of people want sneakers and there aren\'t many, the price goes up — that\'s the free market.'
+  },
+  'democracy': {
+    def: 'A system where the people vote for their leaders. Citizens have a say in how the government is run.',
+    example: 'In a democracy, if you don\'t like your president, you can vote for someone else next election.'
+  },
+  'authoritarian': {
+    def: 'A system where one leader or one party has total control. Regular people have little or no say.',
+    example: 'In the Soviet Union, only the Communist Party was allowed. No one voted for a different party.'
+  },
+  'ideology': {
+    def: 'A big set of beliefs about how society should work — like communism or capitalism.',
+    example: 'The Cold War was a fight between two ideologies: the US believed in capitalism, the USSR believed in communism.'
+  },
+
+  // --- COLD WAR CORE CONCEPTS ---
+  'superpower': {
+    def: 'A country so powerful — militarily, economically, politically — that it influences the entire world.',
+    example: 'After WWII, the USA and USSR were the only two superpowers on Earth.'
+  },
+  'iron curtain': {
+    def: 'The invisible political line that divided communist Eastern Europe from democratic Western Europe after WWII. Not a real curtain — a metaphor.',
+    example: 'Winston Churchill said an "iron curtain" had fallen across Europe, splitting it in two.'
+  },
+  'mutually assured destruction': {
+    def: 'The idea that if either side launches nuclear weapons, both sides will be completely destroyed. So neither side can attack first.',
+    example: 'Both the US and USSR had enough nukes to destroy each other, so using them meant everyone dies — that\'s MAD.'
+  },
+  'brinkmanship': {
+    def: 'Pushing a dangerous situation right to the edge of disaster to force the other side to back down. Extremely risky.',
+    example: 'During the Cuban Missile Crisis, both sides went to the brink of nuclear war before agreeing to pull back.'
+  },
+  'containment': {
+    def: 'America\'s strategy to stop communism from spreading to new countries — not destroy it, just keep it from growing.',
+    example: 'The US fought in Korea and Vietnam because of containment — trying to stop communism from spreading.'
+  },
+  'proxy war': {
+    def: 'A war where two big countries (like the US and USSR) support opposite sides instead of fighting each other directly.',
+    example: 'Korea and Vietnam were proxy wars — the US and USSR backed different sides but avoided direct war.'
+  },
+  'arms race': {
+    def: 'A competition between countries to build more weapons — and bigger, more powerful ones — than the other side.',
+    example: 'The US built a hydrogen bomb, so the USSR built one too. Then both built thousands more.'
+  },
+  'nuclear deterrence': {
+    def: 'Keeping the peace by threatening nuclear attack if the other side attacks first. The threat itself prevents war.',
+    example: 'Neither side launched nukes because both knew the other would fire back — that\'s deterrence.'
+  },
+  'cold war': {
+    def: 'A long period of tension between the US and USSR (1947-1991) where both sides competed and threatened each other but never fought directly.',
+    example: 'It was "cold" because the two superpowers never had a direct hot war — they fought through other countries instead.'
+  },
+
+  // --- MILITARY / STRATEGY ---
+  'blockade': {
+    def: 'Using ships or troops to block supplies from getting in or out of a place.',
+    example: 'During the Cuban Missile Crisis, the US Navy set up a blockade around Cuba to stop Soviet ships.'
+  },
+  'escalation': {
+    def: 'When a conflict gets bigger, more dangerous, or more intense.',
+    example: 'Sending more troops into Vietnam was an escalation — the war kept getting larger and deadlier.'
+  },
+  'domino theory': {
+    def: 'The idea that if one country falls to communism, its neighbors will fall too — like a line of dominoes.',
+    example: 'The US entered Vietnam partly because of domino theory — they feared all of Southeast Asia would turn communist.'
+  },
+  'stalemate': {
+    def: 'When neither side in a conflict can win. Everything is stuck.',
+    example: 'The Korean War ended in a stalemate — the border ended up almost exactly where it started.'
+  },
+  'espionage': {
+    def: 'Spying. Secretly gathering information about another country\'s plans or weapons.',
+    example: 'U-2 spy planes flew over the Soviet Union taking photos of military bases — that\'s espionage.'
+  },
+  'diplomatic': {
+    def: 'Relating to peaceful negotiation between countries — solving problems through talking, not fighting.',
+    example: 'A diplomatic solution means both countries talk it out instead of going to war.'
+  },
+
+  // --- KEY EVENTS ---
+  'berlin wall': {
+    def: 'A real concrete wall built in 1961 that split Berlin in half — East (communist) and West (democratic). It stood for 28 years.',
+    example: 'Families were separated overnight when the Wall went up. People on opposite sides couldn\'t visit each other.'
+  },
+  'cuban missile crisis': {
+    def: 'A 13-day standoff in October 1962 when the USSR put nuclear missiles in Cuba. The closest the world ever came to nuclear war.',
+    example: 'Kennedy and Khrushchev stared each other down for 13 days before agreeing to remove the missiles.'
+  },
+  'berlin airlift': {
+    def: 'When the USSR blocked all roads into West Berlin in 1948, the US and UK flew in food and supplies by plane for almost a year.',
+    example: 'Planes landed in Berlin every few minutes carrying food, coal, and medicine to 2 million people.'
+  },
+  'space race': {
+    def: 'The competition between the US and USSR to achieve space milestones — first satellite, first human in space, first moon landing.',
+    example: 'The USSR launched Sputnik first in 1957, but the US landed on the moon first in 1969.'
+  },
+  'sputnik': {
+    def: 'The world\'s first satellite, launched by the Soviet Union in 1957. It shocked the world and kicked off the Space Race.',
+    example: 'When Sputnik beeped from orbit, Americans panicked — if the USSR could launch a satellite, they could launch a missile.'
+  },
+
+  // --- POLICIES AND TREATIES ---
+  'truman doctrine': {
+    def: 'President Truman\'s 1947 promise that America would help any country fighting against communism.',
+    example: 'The Truman Doctrine was why the US sent money and weapons to countries threatened by communist takeover.'
+  },
+  'marshall plan': {
+    def: 'America\'s plan to send billions of dollars to rebuild Western Europe after WWII — partly to keep those countries from turning communist.',
+    example: 'The Marshall Plan rebuilt factories, roads, and cities in Europe. The USSR saw it as America buying allies.'
+  },
+  'nato': {
+    def: 'North Atlantic Treaty Organization — a military alliance where Western countries agreed to defend each other if any one of them was attacked.',
+    example: 'If the USSR attacked France, all NATO members (including the US) would fight back together.'
+  },
+  'warsaw pact': {
+    def: 'The Soviet Union\'s military alliance with communist countries in Eastern Europe — the communist answer to NATO.',
+    example: 'The Warsaw Pact meant that if NATO attacked any communist country, all of them would fight together.'
+  },
+  'glasnost': {
+    def: 'Russian for "openness." Gorbachev\'s policy that allowed Soviet citizens to speak more freely and criticize the government.',
+    example: 'Before glasnost, you could be arrested for criticizing the government. After, people could speak openly.'
+  },
+  'perestroika': {
+    def: 'Russian for "restructuring." Gorbachev\'s attempt to reform the failing Soviet economy by allowing some private business.',
+    example: 'Perestroika tried to fix the Soviet economy, but the changes came too late to save the system.'
+  },
+
+  // --- PEOPLE ---
+  'gorbachev': {
+    def: 'Mikhail Gorbachev — the last leader of the Soviet Union. His reforms (glasnost and perestroika) accidentally led to the end of the Cold War.',
+    example: 'Gorbachev wanted to save the Soviet Union by reforming it, but the reforms made people demand even more change.'
+  },
+
+  // --- OTHER TERMS ---
+  'propaganda': {
+    def: 'Information — posters, news, movies — designed to make people think or feel a certain way. Not always truthful.',
+    example: 'Both the US and USSR used propaganda to make their citizens fear and distrust the other side.'
+  },
+  'sphere of influence': {
+    def: 'A region where one powerful country controls or strongly influences smaller countries around it.',
+    example: 'Eastern Europe was in the Soviet sphere of influence — those countries followed Soviet orders.'
+  },
+  'dissolution': {
+    def: 'Breaking apart. When something that was one thing splits into many pieces.',
+    example: 'The dissolution of the Soviet Union in 1991 created 15 separate countries where there used to be one.'
+  },
+  'civil defense': {
+    def: 'Government plans to protect ordinary citizens during a war or disaster — like bomb shelters and evacuation routes.',
+    example: 'Duck-and-cover drills in schools were part of America\'s civil defense against nuclear attack.'
+  },
+  'mccarthyism': {
+    def: 'Accusing people of being secret communists without real proof. Named after Senator Joseph McCarthy in the 1950s.',
+    example: 'During McCarthyism, actors, teachers, and government workers lost their jobs just for being accused.'
+  },
+  'segregation': {
+    def: 'Forced separation of people by race — separate schools, restaurants, buses, water fountains.',
+    example: 'Even while the US promoted freedom during the Cold War, Black Americans faced segregation at home.'
+  },
+  'sanctions': {
+    def: 'Punishments a country puts on another country — like refusing to trade with them — to pressure them into changing behavior.',
+    example: 'Instead of going to war, a country might use sanctions to hurt another country\'s economy.'
+  },
+  'nuclear weapons': {
+    def: 'Weapons that use nuclear reactions to create massive explosions. One bomb can destroy an entire city.',
+    example: 'At the peak of the Cold War, the US and USSR had over 65,000 nuclear weapons combined.'
+  },
+  'viet cong': {
+    def: 'Communist fighters in South Vietnam who fought against the US-backed South Vietnamese government using guerrilla tactics.',
+    example: 'The Viet Cong used tunnels, traps, and jungle knowledge to fight against a much larger American military.'
+  },
+  'guerrilla warfare': {
+    def: 'A style of fighting where small groups use ambushes, traps, and hit-and-run attacks instead of open battle.',
+    example: 'The Viet Cong used guerrilla warfare — hiding in the jungle, attacking quickly, then disappearing.'
+  },
+  'allies': {
+    def: 'Countries that agree to support and help each other, especially during war.',
+    example: 'The US, UK, and France were allies during WWII and continued as allies in NATO during the Cold War.'
+  },
+  'fidel castro': {
+    def: 'The communist leader of Cuba who allied with the Soviet Union. His revolution turned Cuba communist in 1959.',
+    example: 'Castro invited Soviet missiles into Cuba, which led to the Cuban Missile Crisis in 1962.'
+  },
+  'annexed': {
+    def: 'When one country takes over territory and makes it part of itself — usually by force.',
+    example: 'After WWII, the Soviet Union annexed several Eastern European territories.'
+  },
+
+  // --- WORD FORMS (adjective/plural variants so they get cards, not Spanish tooltips) ---
+  'communist': {
+    def: 'Relating to communism — a system where the government owns everything and is supposed to share equally.',
+    example: 'East Germany was a communist country — the government controlled all businesses and property.'
+  },
+  'capitalist': {
+    def: 'Relating to capitalism — a system where people own businesses and keep what they earn.',
+    example: 'West Germany was capitalist — people could start their own companies and earn profits.'
+  },
+  'democratic': {
+    def: 'Relating to democracy — a system where people vote for their leaders and have a say in government.',
+    example: 'Western Europe became democratic after WWII — citizens could vote in free elections.'
+  },
+  'superpowers': {
+    def: 'Countries so powerful that they influence the entire world. During the Cold War, this meant the USA and USSR.',
+    example: 'The two superpowers — America and the Soviet Union — competed for influence on every continent.'
+  },
+  'nuclear war': {
+    def: 'A war where countries use nuclear bombs against each other. Would likely destroy civilization.',
+    example: 'During the Cuban Missile Crisis, the world came within hours of nuclear war.'
+  },
+  'nuclear missiles': {
+    def: 'Rockets carrying nuclear warheads that can travel thousands of miles and destroy entire cities.',
+    example: 'The USSR secretly placed nuclear missiles in Cuba, just 90 miles from Florida.'
+  },
+  'nuclear weapon': {
+    def: 'A weapon that uses nuclear reactions to create a massive explosion. One bomb can destroy a whole city.',
+    example: 'A single nuclear weapon could wipe out a city the size of New York.'
+  },
+  'proxy wars': {
+    def: 'Wars where big countries support opposite sides instead of fighting each other directly.',
+    example: 'Korea and Vietnam were proxy wars — the US and USSR backed different sides.'
+  },
+  'invasion': {
+    def: 'When one country sends its military into another country by force.',
+    example: 'North Korea\'s invasion of South Korea in 1950 started the Korean War.'
+  },
+  'invaded': {
+    def: 'Past tense of invade — when one country sent its military into another country by force.',
+    example: 'North Korea invaded South Korea in 1950, starting a three-year war.'
+  },
+  'satellite': {
+    def: 'An object sent into orbit around Earth. Can also mean a country controlled by a bigger power.',
+    example: 'Sputnik was the first satellite ever launched into space, in 1957.'
+  },
+  'economy': {
+    def: 'The system of making, buying, and selling things in a country. How money and work flow.',
+    example: 'The Soviet economy was failing by the 1980s — people couldn\'t buy basic goods.'
+  },
+  'ideology': {
+    def: 'A big set of beliefs about how society should work — like communism or capitalism.',
+    example: 'The Cold War was a fight between two ideologies: capitalism and communism.'
+  },
+  'missiles': {
+    def: 'Weapons that fly through the air to hit a target far away. Can carry nuclear warheads.',
+    example: 'Soviet missiles in Cuba could have reached American cities in just minutes.'
+  },
+  'troops': {
+    def: 'Soldiers. Military forces sent to fight or occupy a place.',
+    example: 'The US sent over 500,000 troops to Vietnam during the war.'
+  },
+  'military': {
+    def: 'The armed forces of a country — army, navy, air force. Everything related to war and defense.',
+    example: 'Both sides spent enormous amounts of money on their military during the Cold War.'
+  },
+  'negotiate': {
+    def: 'To talk with the other side to try to reach an agreement without fighting.',
+    example: 'Kennedy and Khrushchev chose to negotiate instead of starting a nuclear war.'
+  },
+  'negotiations': {
+    def: 'Talks between opposing sides trying to reach a deal or agreement.',
+    example: 'Secret negotiations between the US and USSR helped end the Cuban Missile Crisis.'
+  },
+  'diplomatic': {
+    def: 'Relating to peaceful communication between countries — solving problems through talking, not fighting.',
+    example: 'A diplomatic solution to the crisis meant both sides agreed to remove their missiles.'
+  },
+  'diplomacy': {
+    def: 'The practice of managing relationships between countries through peaceful communication.',
+    example: 'Diplomacy prevented the Cuban Missile Crisis from turning into World War III.'
+  },
+  'allies': {
+    def: 'Countries that agree to support and help each other, especially during war.',
+    example: 'NATO allies agreed that an attack on one country was an attack on all of them.'
+  },
+  'ally': {
+    def: 'A country that has agreed to support and help another country.',
+    example: 'Cuba became a Soviet ally after Fidel Castro\'s revolution in 1959.'
+  },
+  'spy planes': {
+    def: 'Aircraft used to secretly take photos of another country\'s military bases and weapons.',
+    example: 'American U-2 spy planes discovered Soviet missiles in Cuba by taking photos from high altitude.'
+  },
+  'naval blockade': {
+    def: 'Using warships to block other ships from entering or leaving a port or coastline.',
+    example: 'Kennedy ordered a naval blockade around Cuba to stop Soviet ships from delivering more missiles.'
+  },
+  'bomb shelters': {
+    def: 'Underground rooms built to protect people from bomb explosions and radiation.',
+    example: 'American families built bomb shelters in their backyards during the 1950s and 60s.'
+  },
+  'bomb shelter': {
+    def: 'An underground room built to protect people from bomb explosions and radiation.',
+    example: 'Some families stocked their bomb shelter with canned food and water for weeks.'
+  },
+  'labor camps': {
+    def: 'Prison camps where people were forced to do hard physical work as punishment.',
+    example: 'In the Soviet Union, people who criticized the government could be sent to labor camps in Siberia.'
+  },
+  'consumer goods': {
+    def: 'Everyday products that people buy — clothes, food, electronics, appliances.',
+    example: 'Americans had lots of consumer goods during the Cold War, but Soviet citizens had very few choices.'
+  },
+  'domino theory': {
+    def: 'The idea that if one country falls to communism, its neighbors will fall too — like a line of dominoes.',
+    example: 'The US entered Vietnam partly because of domino theory — they feared all of Southeast Asia would go communist.'
+  },
+  'nuclear attack': {
+    def: 'An attack using nuclear weapons — bombs that can destroy entire cities in seconds.',
+    example: 'Duck-and-cover drills were supposed to prepare schoolchildren for a nuclear attack.'
+  },
+  'racial segregation': {
+    def: 'Laws and customs that forced people of different races to be separated — separate schools, buses, restaurants.',
+    example: 'Even while America promoted freedom abroad, Black Americans faced racial segregation at home.'
+  },
+  'political freedom': {
+    def: 'The right to vote, speak freely, protest, and participate in government without being punished.',
+    example: 'Soviet citizens had very little political freedom — criticizing the government could get you arrested.'
+  },
+  'reforms': {
+    def: 'Changes made to improve a system — like new laws or new policies.',
+    example: 'Gorbachev\'s reforms gave Soviet citizens more freedom, but the changes came too late to save the system.'
+  },
+  'military spending': {
+    def: 'The amount of money a government spends on its army, weapons, and defense.',
+    example: 'Massive military spending on the arms race helped bankrupt the Soviet economy.'
+  },
+  'deterrent': {
+    def: 'Something that stops someone from doing something because they fear the consequences.',
+    example: 'Nuclear weapons were supposed to be a deterrent — neither side would attack because both would be destroyed.'
+  },
+  'quarantine': {
+    def: 'Kennedy\'s word for the naval blockade around Cuba — blocking ships without officially calling it an act of war.',
+    example: 'Kennedy called it a "quarantine" instead of a "blockade" because a blockade is legally an act of war.'
+  },
+  'ceasefire': {
+    def: 'An agreement to stop fighting, even if the war isn\'t officially over.',
+    example: 'The Korean War ended with a ceasefire in 1953, but no peace treaty was ever signed.'
+  }
+};
+
+/* Mark definition terms in HTML string */
+function markDefinitions(text) {
+  const sorted = Object.keys(termDefs).sort(function(a, b) { return b.length - a.length; });
+  var result = text;
+  var matched = [];
+  var placeholders = [];
+
+  for (var i = 0; i < sorted.length; i++) {
+    var term = sorted[i];
+    var escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var regex = new RegExp('(?<![\\w-])(' + escaped + ')(?![\\w-])', 'gi');
+    result = result.replace(regex, function(match) {
+      var key = match.toLowerCase();
+      if (matched.indexOf(key) !== -1) return match;
+      matched.push(key);
+      var span = '<span class="def-term" data-term="' + key + '" tabindex="0">' + match + '</span>';
+      placeholders.push(span);
+      return '\x00TD' + (placeholders.length - 1) + '\x00';
+    });
+  }
+
+  // Restore all placeholders
+  result = result.replace(/\x00TD(\d+)\x00/g, function(m, idx) {
+    return placeholders[parseInt(idx)];
+  });
+
+  return result;
+}
+
+/* Apply definitions to static reading-phase HTML */
+function applyDefinitionsToReading() {
+  // Target text content in reading tables, vocab boxes, callouts
+  var targets = document.querySelectorAll('.reading-phase .rr-table td:first-child, .reading-phase .callout, .reading-phase .vocab-def');
+  targets.forEach(function(el) {
+    // Skip if already processed or contains interactive elements we shouldn't mess with
+    if (el.dataset.defMarked) return;
+    // Don't process inside textareas or response columns
+    if (el.querySelector('textarea')) return;
+    el.innerHTML = markDefinitions(el.innerHTML);
+    el.dataset.defMarked = 'true';
+  });
+}
+
+/* Show definition card near clicked term */
+function showDefCard(e) {
+  var termSpan = e.target.closest('.def-term');
+  if (!termSpan) return;
+
+  // Close any existing card
+  closeDefCard();
+
+  var key = termSpan.dataset.term;
+  var entry = termDefs[key];
+  if (!entry) return;
+
+  var card = document.createElement('div');
+  card.className = 'def-card';
+  card.id = 'active-def-card';
+  card.innerHTML =
+    '<button class="def-card-close" aria-label="Close">&times;</button>' +
+    '<div class="def-card-term">' + key + '</div>' +
+    '<div class="def-card-def">' + entry.def + '</div>' +
+    '<div class="def-card-example">"' + entry.example + '"</div>';
+
+  document.body.appendChild(card);
+
+  // Position near the term
+  var rect = termSpan.getBoundingClientRect();
+  var cardRect = card.getBoundingClientRect();
+
+  // Default: below the term
+  var top = rect.bottom + 8;
+  var left = rect.left;
+
+  // If card would go below viewport, put it above
+  if (top + cardRect.height > window.innerHeight - 10) {
+    top = rect.top - cardRect.height - 8;
+  }
+
+  // Keep card within horizontal bounds
+  if (left + cardRect.width > window.innerWidth - 10) {
+    left = window.innerWidth - cardRect.width - 10;
+  }
+  if (left < 10) left = 10;
+
+  // If top goes above viewport, just put it at top
+  if (top < 10) top = 10;
+
+  card.style.top = top + 'px';
+  card.style.left = left + 'px';
+
+  // Close button
+  card.querySelector('.def-card-close').addEventListener('click', function(ev) {
+    ev.stopPropagation();
+    closeDefCard();
+  });
+
+  // Click outside to close (delayed so the current click doesn't trigger it)
+  setTimeout(function() {
+    document.addEventListener('click', defCardOutsideClick);
+  }, 10);
+}
+
+function defCardOutsideClick(e) {
+  var card = document.getElementById('active-def-card');
+  if (card && !card.contains(e.target) && !e.target.closest('.def-term')) {
+    closeDefCard();
+  }
+}
+
+function closeDefCard() {
+  var card = document.getElementById('active-def-card');
+  if (card) card.remove();
+  document.removeEventListener('click', defCardOutsideClick);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  updateTension(0);
+
+  // Apply definition terms to reading-phase static HTML
+  applyDefinitionsToReading();
+
+  // Global click handler for definition term popups
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.def-term')) {
+      e.preventDefault();
+      showDefCard(e);
+    }
+  });
+
+  // Intro flow
+  initIntroFlow();
+  document.getElementById('btn-facts-continue').addEventListener('click', continueToVideo);
+  document.getElementById('btn-video-continue').addEventListener('click', continueToFlags);
+
+  // Top bar buttons
+  document.getElementById('export-toggle').addEventListener('click', openExportModal);
+  document.getElementById('glossary-toggle').addEventListener('click', toggleGlossary);
+  document.getElementById('glossary-close').addEventListener('click', toggleGlossary);
+  document.getElementById('glossary-backdrop').addEventListener('click', toggleGlossary);
+  document.getElementById('es-toggle').addEventListener('click', toggleSpanish);
+
+  // Modal buttons
+  document.getElementById('export-close-btn').addEventListener('click', closeExportModal);
+  document.getElementById('export-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeExportModal();
+  });
+  document.getElementById('export-copy-btn').addEventListener('click', copyToClipboard);
+  document.getElementById('export-print-btn').addEventListener('click', printExport);
+
+  // Screen flow buttons
+  document.getElementById('btn-start').addEventListener('click', function() { initAudio(); playLaunch(); startGame(); });
+  document.getElementById('btn-start-simulation').addEventListener('click', function() { initAudio(); playLaunch(); startSimulation(); });
+  document.getElementById('btn-ussr-start').addEventListener('click', function() { initAudio(); playLaunch(); startScenarios('ussr'); });
+  document.getElementById('btn-usa-start').addEventListener('click', function() { initAudio(); playLaunch(); startScenarios('usa'); });
+  document.getElementById('btn-next').addEventListener('click', function() { initAudio(); playTypewriter(6); nextScenario(); });
+
+  // Stop sign buttons
+  document.getElementById('btn-stop-1-export').addEventListener('click', openExportModal);
+  document.getElementById('btn-stop-1-continue').addEventListener('click', function() { initAudio(); playTypewriter(8); continueToUSA(); });
+  document.getElementById('btn-stop-2-export').addEventListener('click', openExportModal);
+  document.getElementById('btn-stop-2-continue').addEventListener('click', function() { initAudio(); playTypewriter(8); continueToResults(); });
+
+  // Results and reflection
+  document.getElementById('btn-reflection').addEventListener('click', showReflection);
+  document.getElementById('btn-final-export').addEventListener('click', finalExport);
+
+  // Reading phase buttons
+  document.getElementById('btn-start-reading').addEventListener('click', function() {
+    showReadingScreen('reading-screen-1');
+  });
+
+  document.getElementById('btn-reading-continue-1').addEventListener('click', function() {
+    showReadingScreen('reading-screen-2');
+  });
+
+  document.getElementById('btn-reading-continue-2').addEventListener('click', function() {
+    showReadingScreen('reading-screen-3');
+  });
+
+  document.getElementById('btn-reading-continue-3').addEventListener('click', function() {
+    showReadingScreen('reading-screen-4');
+  });
+
+  document.getElementById('btn-final-reading-export').addEventListener('click', function() {
+    saveReadingResponses();
+    openExportModal();
+  });
+
+  // Reading textarea confirmation sounds (debounced)
+  var readingConfirmTimer = null;
+  document.querySelectorAll('.reading-phase textarea').forEach(function(ta) {
+    ta.addEventListener('input', function() {
+      clearTimeout(readingConfirmTimer);
+      readingConfirmTimer = setTimeout(function() {
+        initAudio();
+        playConfirmation();
+      }, 1500);
+    });
+  });
+
+  // Sidebar nav
+  const sidebar = document.getElementById('sidebar-nav');
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  const navTabs = sidebar.querySelectorAll('.nav-tab');
+
+  sidebarToggle.addEventListener('click', function() {
+    sidebar.classList.toggle('hidden');
+    this.textContent = sidebar.classList.contains('hidden') ? '☰' : '✕';
+  });
+
+  // Show sidebar after student starts the activity
+  const origStart = startGame;
+  startGame = function() {
+    origStart();
+    sidebar.classList.remove('hidden');
+    sidebarToggle.textContent = '✕';
+  };
+
+  function updateSidebarActive(screenId) {
+    navTabs.forEach(function(tab) {
+      tab.classList.toggle('active', tab.dataset.target === screenId);
+    });
+  }
+
+  // Override showScreen to also update sidebar
+  const origShowScreen = showScreen;
+  showScreen = function(id) {
+    origShowScreen(id);
+    updateSidebarActive(id);
+  };
+
+  // Override showReadingScreen too
+  const origShowReading = showReadingScreen;
+  showReadingScreen = function(id) {
+    origShowReading(id);
+    updateSidebarActive(id);
+  };
+
+  navTabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      const target = this.dataset.target;
+      if (target.startsWith('reading-screen')) {
+        showReadingScreen(target);
+      } else {
+        showScreen(target);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

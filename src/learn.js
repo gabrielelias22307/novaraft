@@ -7,6 +7,13 @@ import {
 } from "./ui.js";
 import { tr, kitWords } from "./i18n.js";
 
+// The order SOL tests appear in (Virginia's list, high school first).
+const TOPIC_ORDER = {
+  sol: ["Reading", "Writing", "Algebra I", "Geometry", "Algebra II", "Biology", "Earth Science", "Chemistry",
+    "World History I", "World History II", "World Geography", "Virginia & US History", "Civics & Economics"],
+  workkeys: ["Applied Math", "Workplace Documents", "Graphic Literacy"],
+};
+
 export const MAX_UPLOAD = 10 * 1024 * 1024; // 10 MB
 export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif", "application/pdf"];
 
@@ -23,6 +30,7 @@ export async function learnRoutes(request, env, who, url) {
 
   if ((m = path.match(/^\/l\/(\d+)$/))) return lessonPage(env, who, Number(m[1]), url.searchParams.get("sent"));
   if ((m = path.match(/^\/m\/(\d+)$/))) return openMaterial(env, request, who, Number(m[1]));
+  if (path.startsWith("/materials/") && /^\d+$/.test(url.searchParams.get("m") || "")) return siteFileWithButton(env, request, url);
   if ((m = path.match(/^\/api\/material\/(\d+)$/))) return materialStatus(env, who, Number(m[1]));
   if (path === "/api/turnin" && post) return turnIn(request, env, who);
   if (path === "/upload" && post) return upload(request, env, who);
@@ -78,7 +86,7 @@ async function homePage(env, who) {
   const [ann, fresh, lessons, done, total, waiting, newest] = await Promise.all([
     env.DB.prepare("SELECT body, created_by, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3").all(),
     env.DB.prepare(
-      "SELECT id, title, subject, level, topic, kind, stars FROM materials WHERE active = 1 AND NOT (kind = 'resource' AND lesson_id IS NOT NULL) ORDER BY created_at DESC LIMIT 8"
+      "SELECT id, title, subject, level, topic, kind, stars FROM materials WHERE active = 1 AND series IS NULL AND NOT (kind = 'resource' AND lesson_id IS NOT NULL) ORDER BY created_at DESC, id DESC LIMIT 8"
     ).all(),
     env.DB.prepare(
       `SELECT l.id, l.title, l.subject, l.class_date, l.due_date,
@@ -170,10 +178,10 @@ async function subjectPage(env, who, slug, levelFilter) {
   const subject = SUBJECTS[slug];
   const level = LEVELS[levelFilter] ? levelFilter : null;
 
-  const base = "SELECT id, title, subject, level, topic, kind, stars, created_at FROM materials WHERE active = 1 AND subject = ? AND NOT (kind = 'resource' AND lesson_id IS NOT NULL)";
+  const base = "SELECT id, title, subject, level, topic, kind, stars, series, created_at FROM materials WHERE active = 1 AND subject = ? AND NOT (kind = 'resource' AND lesson_id IS NOT NULL)";
   const stmt = level
-    ? env.DB.prepare(base + " AND level IN (?, 'all') ORDER BY created_at DESC").bind(slug, level)
-    : env.DB.prepare(base + " ORDER BY created_at DESC").bind(slug);
+    ? env.DB.prepare(base + " AND level IN (?, 'all') ORDER BY created_at DESC, id").bind(slug, level)
+    : env.DB.prepare(base + " ORDER BY created_at DESC, id").bind(slug);
   const [{ results }, lessons, done] = await Promise.all([
     stmt.all(),
     env.DB.prepare("SELECT id, title, class_date, due_date FROM lessons WHERE active = 1 AND subject = ? ORDER BY COALESCE(class_date, created_at) DESC LIMIT 6").bind(slug).all(),
@@ -199,19 +207,53 @@ async function subjectPage(env, who, slug, levelFilter) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(m);
   }
+  // SOL tests follow the Virginia list (high school first). WorkKeys and others: A to Z.
+  const order = TOPIC_ORDER[slug] || [];
+  const rank = (k) => (order.indexOf(k) === -1 ? 999 : order.indexOf(k));
   const keys = subject.byTopic
-    ? [...groups.keys()].sort((a, b) => a.localeCompare(b))
+    ? [...groups.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
     : LEVEL_ORDER.filter((l) => groups.has(l));
+  const anchor = (k) => "t-" + String(k).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+  // Inside a group: single activities first, then each series (like the 24 Worldwalker
+  // episodes) folded into one row that opens up, with how many the student has done.
+  const groupHtml = (list) => {
+    const singles = list.filter((m) => !m.series);
+    const series = new Map();
+    for (const m of list.filter((x) => x.series)) {
+      if (!series.has(m.series)) series.set(m.series, []);
+      series.get(m.series).push(m);
+    }
+    // Grouped by test already, so the rows do not repeat the test name.
+    const row = (m) => materialRow(subject.byTopic ? { ...m, topic: null } : m, false, done.has(m.id), lang);
+    let out = singles.length ? `<div class="list-box">${singles.map(row).join("")}</div>` : "";
+    for (const [name, items] of series) {
+      items.sort((a, b) => a.id - b.id);
+      const finished = items.filter((m) => done.has(m.id)).length;
+      out += `
+        <details class="series">
+          <summary><span><span class="item-title" dir="auto">${esc(name)}</span><br>
+            <span class="small muted">${t("series_count", { n: items.length })}${who.role === "student" ? " · " + t("series_done", { n: finished }) : ""}</span></span></summary>
+          <div class="list-box">${items.map(row).join("")}</div>
+        </details>`;
+    }
+    return out;
+  };
+
+  const jump = subject.byTopic && keys.length > 2
+    ? `<div class="chips jump">${keys.map((k) => `<a class="chip" href="#${anchor(k)}">${esc(k)}</a>`).join("")}</div>` : "";
 
   const body = results.length
     ? keys.map((k) => `
-        <h2 class="section">${esc(subject.byTopic ? k : levelName(k, lang))}</h2>
-        <div class="list-box">${groups.get(k).map((m) => materialRow(m, false, done.has(m.id), lang)).join("")}</div>`).join("")
+        <h2 class="section" id="${anchor(k)}">${esc(subject.byTopic ? k : levelName(k, lang))}</h2>
+        ${groupHtml(groups.get(k))}`).join("")
     : (lessons.results.length ? "" : `<p class="empty">${t("nothing_here")}</p>`);
 
   return page(subjectName(slug, lang), `
     <p class="small"><a href="/">${arrow(lang)} ${t("home")}</a></p>
     <h1>${esc(subjectName(slug, lang))}</h1>
+    ${slug === "sol" ? `<p class="muted">${t("sol_intro")}</p>` : ""}
+    ${jump}
     ${lessonList}
     ${results.length || !lessons.results.length ? `<div class="chips" style="margin-top:16px">${chips}</div>` : ""}
     ${body}`, who);
@@ -358,8 +400,9 @@ async function openMaterial(env, request, who, id) {
 
   let res;
   if (m.src.startsWith("/")) {
-    // A file kept with the site, in the public folder.
-    res = await env.ASSETS.fetch(new Request(new URL(m.src, request.url)));
+    // A file kept with the site, in the public folder. Open it from its own folder,
+    // so pictures and videos saved next to it are found. ?m= tells the Turn in button which activity it is.
+    return redirect(`${m.src}?m=${id}`);
   } else if (m.src.startsWith("kv:")) {
     // A file added from the posting desk.
     const got = await env.FILES.getWithMetadata(m.src.slice(3), { type: "stream" });
@@ -381,6 +424,20 @@ async function openMaterial(env, request, who, id) {
     .on("body", { element(el) { el.append('<script src="/kit/turnin.js" defer></script>', { html: true }); } })
     .transform(new Response(res.body, { headers }));
   return withButton;
+}
+
+// A site file opened from an activity link: add the Turn in button to HTML pages.
+async function siteFileWithButton(env, request, url) {
+  let res = await env.ASSETS.fetch(new Request(new URL(url.pathname, url)));
+  if (res.status >= 300 && res.status < 400 && res.headers.get("Location")) {
+    res = await env.ASSETS.fetch(new Request(new URL(res.headers.get("Location"), url)));
+  }
+  const type = res.headers.get("Content-Type") || "";
+  const headers = { "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+  if (!res.ok || !type.includes("text/html")) return new Response(res.body, { status: res.status, headers });
+  return new HTMLRewriter()
+    .on("body", { element(el) { el.append('<script src="/kit/turnin.js" defer></script>', { html: true }); } })
+    .transform(new Response(res.body, { headers }));
 }
 
 async function materialStatus(env, who, id) {
@@ -420,7 +477,12 @@ async function turnIn(request, env, who) {
     // Turning in again updates the answers. Stars only come the first time.
     await env.DB.prepare("UPDATE submissions SET answers = ?, updated_at = datetime('now') WHERE id = ?").bind(answers, before.id).run();
   } else {
-    earned = m.stars;
+    // The same game can be listed in two places (for example Science and SOL). Stars only once.
+    const same = await env.DB.prepare(
+      `SELECT 1 FROM submissions s JOIN materials o ON o.id = s.material_id
+       WHERE s.student_code = ? AND s.kind = 'answers' AND o.src = (SELECT src FROM materials WHERE id = ?)`
+    ).bind(who.code, id).first();
+    earned = same ? 0 : m.stars;
     await env.DB.prepare(
       "INSERT INTO submissions (student_code, student_name, material_id, kind, answers, stars, status) VALUES (?, ?, ?, 'answers', ?, ?, 'done')"
     ).bind(who.code, who.name, id, answers, earned).run();

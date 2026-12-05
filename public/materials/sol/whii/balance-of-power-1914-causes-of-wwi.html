@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance of Power 1914</title>
+<style>
+:root{
+  --navy:#0e1a2b; --navy2:#16263d; --navy3:#20354f; --ink:#e9eef5; --muted:#9fb0c6;
+  --parch:#f2e4c2; --parch2:#e6d3a6; --sea:#b9d3dc; --sea2:#a5c4cf;
+  --eng:#c62f3a; --spa:#e3a21a; --teal:#2bb3a3; --gold:#f2c14e; --good:#2e9d5b; --bad:#d64545;
+  --line:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--navy);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
+button{font:inherit;cursor:pointer}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:17px;background:var(--teal);color:#06231f;min-height:46px;transition:transform .08s, filter .15s}
+.btn:hover{filter:brightness(1.1)} .btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2b1d00}
+.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:18px}
+
+/* language panels */
+.tr{display:none;margin-top:6px;padding:6px 10px;border-radius:8px;font-size:.95em}
+.tr.es{background:rgba(227,162,26,.12);border-left:3px solid var(--spa)}
+.tr.prs{background:rgba(43,179,163,.12);border-right:3px solid var(--teal);direction:rtl;text-align:right;font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+body.show-es .tr.es{display:block} body.show-prs .tr.prs{display:block}
+.tr.inl{font-size:.82em;padding:2px 8px;margin-top:4px}
+#langbar{position:fixed;top:10px;right:10px;z-index:60;display:flex;gap:6px}
+#langbar button{border:1px solid var(--line);background:rgba(14,26,43,.9);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+#langbar button.on{background:var(--teal);color:#05201c;border-color:var(--teal)}
+
+/* tap-to-define */
+.term{border-bottom:2px dotted var(--gold);cursor:help}
+.light .term{border-bottom-color:#7a4cc2}
+#defcard{position:fixed;z-index:90;max-width:300px;background:#101c2e;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;font-size:15px}
+#defcard b{color:var(--gold)} #defcard .x{float:right;background:none;border:0;color:#fff;font-size:18px;line-height:1}
+#defcard .d-es{color:#ffd68a;margin-top:6px} #defcard .d-prs{color:#9de8de;margin-top:6px;direction:rtl;text-align:right}
+
+/* intro */
+#s-intro{background:radial-gradient(ellipse at 50% 20%,#24406a 0%,#0e1a2b 60%,#070d16 100%)}
+.title-card{text-align:center;padding-top:6vh}
+.title-card h1{font-size:clamp(34px,6vw,64px);margin:10px 0 0;letter-spacing:1px;color:#fff;text-shadow:0 3px 0 #000}
+.title-card .sub{font-size:clamp(18px,2.6vw,26px);color:var(--gold);font-family:Georgia,serif}
+.vs{display:flex;justify-content:center;align-items:center;gap:22px;margin:22px 0}
+.vs .flag{width:120px;height:80px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.vs .v{font:700 32px Georgia,serif;color:var(--gold)}
+.facts{max-width:640px;margin:18px auto;text-align:left}
+.fact{opacity:0;transform:translateY(10px);transition:all .5s;padding:8px 12px;border-left:3px solid var(--gold);margin:8px 0;background:rgba(255,255,255,.04);border-radius:6px}
+.fact.show{opacity:1;transform:none}
+.namebox{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.namebox input{font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#0b1524;color:#fff;min-width:240px}
+
+/* predictions */
+.pred{margin:14px 0}
+.pred .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600;min-height:44px}
+.pill.on{background:var(--gold);color:#2b1d00;border-color:var(--gold)}
+
+/* side select */
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.side{border:3px solid var(--line);border-radius:18px;padding:18px;text-align:center;background:var(--navy2);color:var(--ink);transition:transform .15s,border-color .15s}
+.side:hover{transform:translateY(-4px)}
+.side.E:hover{border-color:var(--eng)} .side.S:hover{border-color:var(--spa)}
+.side svg{width:100%;max-width:260px}
+.side h2{margin:8px 0 4px}
+.side ul{text-align:left;margin:8px auto;max-width:280px;padding-left:20px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{font-size:30px;line-height:1}
+.goal{border:2px solid var(--gold);border-radius:14px;padding:14px;background:rgba(242,193,78,.08)}
+
+/* HUD */
+#hud{position:sticky;top:0;z-index:40;background:rgba(9,17,29,.96);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-right:190px}
+.hud-year{font:700 26px Georgia,serif;color:var(--gold)}
+.hud-turn{font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--navy3);border-radius:999px;padding:4px 12px;font-weight:700;white-space:nowrap}
+.chip small{font-weight:500;color:var(--muted)}
+.meter{min-width:220px;flex:1;max-width:340px}
+.meter .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.meter .bar{height:14px;border-radius:999px;background:linear-gradient(90deg,#2e9d5b 0 25%,#d8c13a 25% 50%,#e67e22 50% 75%,#d64545 75% 100%);position:relative;opacity:.95}
+.meter .fill{position:absolute;top:-4px;width:6px;height:22px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px #000;transition:left .6s}
+.meter .stage{font-weight:800}
+#scale{width:200px;height:66px}
+
+/* game layout */
+#game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:12px;padding:12px}
+#mapbox{align-self:start;position:sticky;top:96px;background:#0b1626;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+#map{display:block;width:100%;height:auto}
+#bsvg .reg{stroke:#5a4630;stroke-width:.8}
+#map .reg{cursor:pointer;stroke:#5a4630;stroke-width:.8;transition:fill .6s}
+#map .reg:hover{filter:brightness(1.08);stroke:#000;stroke-width:1.6}
+#map .reg.sel{stroke:#000;stroke-width:2.6}
+#map .reg.home{cursor:pointer}
+#map .lbl text,#bsvg .lbl text{font-family:Georgia,serif;font-weight:700;paint-order:stroke;stroke:#f6ecd2;stroke-width:3.5px;fill:#2a1d10;pointer-events:none}
+#map .lbl .stars,#bsvg .lbl .stars{font-size:11px;fill:#8a5a00;stroke-width:3px}
+#map .float{font:800 18px system-ui;paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none}
+.pulse{animation:pulse 1s ease-out}
+@keyframes pulse{0%{filter:brightness(1.6)}100%{filter:none}}
+#panel{display:flex;flex-direction:column;gap:12px}
+.phasebar{display:flex;gap:4px}
+.causes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.causes div{background:var(--navy3);border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700}
+.causes .cb{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:3px}
+.causes .cb i{display:block;height:6px;border-radius:3px}
+.phasebar div{flex:1;text-align:center;font-size:12px;font-weight:700;padding:6px 2px;border-radius:8px;background:var(--navy3);color:var(--muted)}
+.phasebar div.on{background:var(--gold);color:#2b1d00}
+.phasebar div.done{background:#24533f;color:#bfe9d1}
+.news-head{display:flex;gap:12px;align-items:center}
+.news-head svg{width:64px;height:64px;flex:none}
+.news-head .yr{font:700 14px system-ui;color:var(--gold);letter-spacing:2px}
+.news-head h2{margin:0;font-size:24px}
+.choice{display:block;width:100%;text-align:left;background:var(--navy3);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:12px 14px;margin:8px 0;min-height:48px}
+.choice:hover{border-color:var(--gold)}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fx span{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.fx .up{color:#8ee6a9} .fx .dn{color:#ff9d9d} .fx .war{color:#ffb36b}
+.real{border-left:4px solid var(--gold);background:rgba(242,193,78,.08);padding:10px 12px;border-radius:8px}
+.real b{color:var(--gold)}
+.advisor{display:flex;gap:10px;align-items:flex-start;background:#122339;border:1px solid #2e4a6e;border-radius:14px;padding:10px 12px}
+.advisor .face{flex:none;width:46px;height:46px}
+.advisor .who{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.regcard h3{margin:0 0 4px;font-size:22px}
+.leanbar{height:12px;border-radius:999px;background:linear-gradient(90deg,var(--spa),var(--parch) 50%,var(--eng));position:relative;margin:8px 0 2px}
+.leanbar i{position:absolute;top:-4px;width:6px;height:20px;background:#111;border:2px solid #fff;border-radius:3px;transform:translateX(-3px);transition:left .5s}
+.leanlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.act{display:flex;flex-direction:column;justify-content:flex-start;background:var(--navy3);border:2px solid transparent;color:var(--ink);border-radius:12px;padding:10px;text-align:left;min-height:84px}
+.act:hover:not([disabled]){border-color:var(--teal)}
+.act[disabled]{opacity:.38;cursor:not-allowed}
+.act .top{display:flex;justify-content:space-between;font-weight:800}
+.act .cost{color:var(--gold)}
+.act .why{display:block;font-size:12px;color:#ffb3b3;margin-top:2px}
+.act .d{font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
+.log{font-size:14px;max-height:260px;overflow:auto}
+.log div{padding:6px 0;border-bottom:1px solid var(--line)}
+.muted{color:var(--muted)}
+.big{font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:#13233a;border:2px solid var(--gold);border-radius:18px;max-width:560px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .25s}
+#modal .box.alarm{border-color:var(--bad);animation:pop .25s, shake .5s .25s}
+#modal h2{margin:0 0 8px}
+#modal .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#modal .btns .btn{flex:1;justify-content:center}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* battle */
+#s-battle{background:#08121f}
+#bsvg{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#0b1626}
+
+/* reading (light) */
+.light{background:#f7f4ee;color:#222}
+.light .wrap{max-width:1040px}
+.light .card{background:#fff;border-color:#e2dccf;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.light .tr.es{background:#fff4dc} .light .tr.prs{background:#e2f6f2}
+.light .btn.ghost{color:#222;border-color:#ccc}
+.banner{color:#fff;border-radius:14px 14px 0 0;padding:12px 16px;font:700 22px Georgia,serif;margin-top:22px}
+.rr{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid #e2dccf;border-top:0;border-radius:0 0 14px 14px;background:#fff}
+.rr>div{padding:16px}
+.rr .resp{border-left:1px solid #e2dccf;background:#fbfaf6}
+.q{margin-bottom:14px}
+.q select{font-size:16px;padding:8px;border-radius:8px;border:2px solid #bbb;max-width:100%;margin-top:4px;background:#fff;color:#222}
+.q select.right{border-color:var(--good);background:#eaf8ef} .q select.wrong{border-color:var(--bad);background:#fdeeee}
+textarea{width:100%;min-height:96px;font:16px/1.4 system-ui;padding:10px;border-radius:10px;border:2px solid #ccc}
+.mis{background:#fdeeee;border-left:4px solid var(--bad);padding:8px 10px;border-radius:6px;margin:8px 0}
+.tru{background:#eaf8ef;border-left:4px solid var(--good);padding:8px 10px;border-radius:6px;margin:8px 0}
+pre#exportText{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;max-height:340px;overflow:auto;font-size:13px;color:#222}
+
+@media (max-width:900px){
+  #game{grid-template-columns:1fr}
+  #mapbox{position:relative;top:0}
+  #hud{padding-right:12px;padding-top:48px}
+  .sides,.steps{grid-template-columns:1fr}
+  .rr{grid-template-columns:1fr} .rr .resp{border-left:0;border-top:1px solid #e2dccf}
+}
+@media print{#langbar,#hud,.noprint{display:none!important} body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div id="langbar">
+  <button id="bEs" title="Show Spanish">Español</button>
+  <button id="bPrs" title="Show Dari">دری</button>
+  <button id="bMute" title="Sound on/off">🔊</button>
+</div>
+<div id="defcard"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+
+<!-- 1. INTRO -->
+<section class="screen active" id="s-intro"><div class="wrap">
+  <div class="title-card">
+    <div class="sub">A strategy game · 1898–1914 · The causes of World War I</div>
+    <h1>Balance of Power 1914</h1>
+    <div class="vs"><svg class="flag" viewBox="0 0 60 40" id="flagE1"></svg><span class="v">vs</span><svg class="flag" viewBox="0 0 60 40" id="flagS1"></svg></div>
+    <div class="sub">The Allies &nbsp;·&nbsp; The Central Powers</div>
+  </div>
+  <div class="facts" id="facts"></div>
+  <div class="namebox" id="nameBox" style="opacity:0;transition:opacity .6s">
+    <input id="stuName" placeholder="Type your name" autocomplete="off">
+    <button class="btn gold" id="startBtn">▶ Start</button>
+  </div>
+</div></section>
+
+<!-- 2. PREDICTIONS -->
+<section class="screen" id="s-predict"><div class="wrap">
+  <h1>Before you play: what do you think?</h1>
+  <div id="predHelp"></div>
+  <div id="predList"></div>
+  <button class="btn gold" id="predNext" disabled>Next ▶</button>
+  <span class="muted" id="predNote"> Answer all 4 to go on.</span>
+</div></section>
+
+<!-- 3. CHOOSE SIDE -->
+<section class="screen" id="s-side"><div class="wrap">
+  <h1>Choose your side</h1>
+  <div id="sideHelp"></div>
+  <div class="sides">
+    <button class="side E" data-side="E"><svg viewBox="0 0 260 150" id="artE"></svg><h2 class="serif">The Allies</h2><div class="muted">Britain, France and Russia</div>
+      <ul><li>The biggest navy (Britain)</li><li>The biggest army (Russia)</li><li>Spread far apart</li></ul></button>
+    <button class="side S" data-side="S"><svg viewBox="0 0 260 150" id="artS"></svg><h2 class="serif">The Central Powers</h2><div class="muted">Germany and Austria-Hungary</div>
+      <ul><li>The best-trained army (Germany)</li><li>Strong factories</li><li>In the middle of Europe</li></ul></button>
+  </div>
+</div></section>
+
+<!-- 4. HOW TO PLAY -->
+<section class="screen" id="s-how"><div class="wrap">
+  <h1>How to play</h1>
+  <div class="steps" id="stepList"></div>
+  <div class="goal" id="goalBox"></div>
+  <p class="muted">Tip: tap any <span class="term" style="cursor:default">dotted word</span> to see what it means.</p>
+  <button class="btn gold" id="howGo">Start the year 1898 ▶</button>
+</div></section>
+
+<!-- 5. GAME -->
+<section class="screen" id="s-game">
+  <div id="hud">
+    <div><div class="hud-year" id="hYear">1559</div><div class="hud-turn" id="hTurn">Year 1 of 8</div></div>
+    <div class="chip" id="hSide"></div>
+    <div class="chip" title="Your gold">💰 <span id="hGold">0</span> <small>gold</small></div>
+    <div class="chip" title="Your army and navy strength">🪖 <span id="hNavy">0</span> <small>strength</small></div>
+    <div class="chip" title="Rival army and navy strength">🪖 <span id="hRNavy">0</span> <small id="hRName">rival</small></div>
+    <div class="meter"><div class="lab"><span>⚠️ War meter</span><span class="stage" id="hStage">Peace</span></div><div class="bar"><div class="fill" id="hFill"></div></div></div>
+    <svg id="scale" viewBox="-25 0 200 66"></svg>
+  </div>
+  <div id="game">
+    <div id="mapbox"><svg id="map" viewBox="0 0 1000 736"></svg></div>
+    <div id="panel"></div>
+  </div>
+</section>
+
+<!-- 6. BATTLE -->
+<section class="screen" id="s-battle"><div class="wrap" style="max-width:1100px">
+  <h1 class="serif" id="bTitle" style="margin:6px 0">1914 · The July Crisis</h1>
+  <svg id="bsvg" viewBox="0 0 1000 736"></svg>
+  <div class="card" id="bpanel" style="margin-top:12px"></div>
+</div></section>
+
+<!-- 7. REPORT -->
+<section class="screen" id="s-report"><div class="wrap" id="report"></div></section>
+
+<!-- 8. READING -->
+<section class="screen light" id="s-read"><div class="wrap">
+  <h1 class="serif" style="color:#1f2d40">What really happened</h1>
+  <p>You played the game. Now read the real history. Answer the questions on the right.</p>
+  <div id="readList"></div>
+  <div class="card" style="margin-top:22px">
+    <h2 class="serif" style="margin-top:0">Your predictions vs. your game</h2>
+    <div id="predBack"></div>
+    <div id="reflectQ"></div>
+    <textarea id="reflect" placeholder="Before the game, I thought … Now I think … because …"></textarea>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn" id="checkBtn">✔ Check my answers</button>
+    <span id="checkScore" class="big"></span>
+    <span class="spacer"></span>
+    <button class="btn gold" id="toEnd">Finish and turn in ▶</button>
+  </div>
+</div></section>
+
+<!-- 9. EXPORT -->
+<section class="screen light" id="s-end"><div class="wrap">
+  <h1 class="serif" style="color:#1f2d40">Turn in your work</h1>
+  <p>Copy your work and paste it into Canvas. Or download the file and upload it.</p>
+  <div class="row noprint" style="margin-bottom:12px">
+    <button class="btn" id="copyBtn">📋 Copy my work</button>
+    <button class="btn" id="dlBtn">⬇️ Download my work</button>
+    <button class="btn ghost" id="printBtn">🖨️ Print</button>
+    <span id="copyMsg" class="muted"></span>
+  </div>
+  <pre id="exportText"></pre>
+  <button class="btn ghost noprint" id="backRead">◀ Back to the reading</button>
+</div></section>
+
+<script>
+const GEO={"regions": {"britain": {"d": "M109.1,166.6 112.4,176.3 112.2,181.3 114.3,191.7 111.9,196.2 111.2,200.9 107.1,205.5 109.4,207.9 105.5,209.3 101.9,208.8 100.1,210.0 98.9,207.8 98.3,209.8 89.7,211.4 88.1,213.9 84,215.3 81,217.9 75.2,216.4 76.4,218.7 75.3,220.6 60.7,225.7 58,224.9 51.9,226.0 53.9,223.2 56.9,221.3 56,221.1 47.2,223.2 55.7,216.7 47.8,219.2 43.6,218.5 43,216.9 50.6,210.8 42.8,210.5 43.3,208.8 47,207.1 52.9,207.8 50.7,204.2 55.2,200.8 69.1,197.6 65.7,195.8 62.7,198.7 56.4,198.2 50.5,200.2 57.9,194.2 59.1,192.5 58,191.3 60.6,187.7 66.7,185.1 63.3,184.1 57.1,184.3 55.3,182.1 51.2,181.9 52.5,180.6 47.7,180.2 48.3,178.6 47.2,177.0 53.7,175.6 50.6,174.4 50.8,172.7 56.1,170.9 56.1,169.1 50.6,169.5 51.5,164.0 50.2,164.5 49.5,161.8 47.6,162.6 48.2,160.1 56.3,158.9 60.4,159.2 63.2,161.3 65.5,159.4 73,160.5 71.7,158.0 78.2,154.2 79.8,151.0 74.5,151.8 69.4,150.1 75.8,145.1 75.5,142.0 77.4,139.0 86,138.1 85.8,136.6 87.4,136.4 89.2,139.6 87.5,143.2 90.5,141.4 89.8,136.6 93.4,135.4 92.3,133.9 93.3,133.8 99,136.9 95.5,139.2 95.4,141.1 97.8,140.6 99.2,138.2 106.9,136.8 112.6,137.3 119.4,146.8 119.5,148.3 116.7,150.0 116.7,151.0 121.6,150.5 122.4,151.5 123.2,155.8 120.1,153.2 120.4,157.2 122,157.4 121.2,159.8 117.6,160.6 114.4,165.0 111.1,164.1 112.1,165.8ZM44.8,166.8 49.9,166.6 49.9,169.0 48.1,167.2ZM124.7,127.8 127,125.5 128.5,126.7 129.4,131.8 125.7,131.1ZM109.7,128.1 110,124.2 106.7,125.9 107.1,123.3 112.6,120.4 113.8,126.0ZM114,120.5 116.2,119.3 115.2,118.9 115.7,117.7 119.2,115.9 114.9,123.4 113.6,122.4ZM112.4,107.1 109.5,105.2 112.4,103.3 118.6,107.1 118.4,110.6 109.6,111.8 109.8,110.7 111.7,110.3ZM106.8,102.9 104.8,104.9 103.8,105.0 105.4,103.0ZM91.7,95.0 91.5,95.8 89.5,96.0 89.8,94.8ZM109.4,93.8 109.7,96.1 107.6,94.6ZM92.1,91.9 91.6,85.9 93.9,86.2 94.2,92.3ZM112.5,87.5 119.5,88.6 120.1,89.6 114.9,93.9 114.1,90.2 109.4,90.2 107.5,87.2 103.6,86.4 102.4,84.1 105.2,83.0 104.6,81.6 108.5,80.7 109.7,79.0 112,81.1ZM89.9,80.7 95,78.8 96.8,80.1 95.3,82.3 93.1,82.3ZM108.1,69.4 107.7,70.7 99,77.2 97,75.7 100.7,73.1 97.4,71.2 98.6,70.1 97.1,69.4 96.9,66.9 98.1,65.8 102.8,66.8 102,64.1 110.8,59.3 111.5,62.6 109.4,66.8 105.6,69.0ZM191.6,247.3 187.4,245.4 191.5,242.9 195.6,244.9 193.4,247.0ZM154.7,227.7 149.3,223.4 143.6,224.0 146,221.8 141.2,219.9 137.6,220.0 132.7,222.6 129.1,220.7 126.8,216.6 129.7,213.8 141.2,209.1 145,206.0 147.8,200.9 146.2,199.3 146.8,197.0 145.6,194.3 145.8,192.0 136.3,194.6 137,192.6 143.1,186.6 151.4,182.7 158.5,181.8 162.3,183.8 161.2,180.6 162.8,179.9 165.2,182.7 168,182.6 165.3,181.7 162.8,177.8 165.1,172.6 163.4,171.6 163.1,170.0 163.4,168.5 165.5,167.2 166,162.0 161.2,163.2 154.5,155.1 154.2,152.8 156.3,147.9 159.5,144.7 163.3,143.6 154.9,143.7 148.2,147.7 145.3,147.7 143.3,146.1 139,148.2 134.1,146.2 132.6,149.9 128.9,145.9 128.3,142.8 130.2,142.8 136.4,130.6 135.6,128.3 132.9,125.9 133.2,121.7 134.3,120.2 137.9,120.2 133.7,117.5 134.4,115.0 132.3,118.1 129.6,119.1 127.4,121.4 127.4,117.2 131.1,113.2 129.7,114.1 124.4,118.9 124.8,124.2 122,133.2 121,134.6 119.1,134.6 118.5,133.1 119.9,127.7 122.8,123.4 120.9,123.2 121.1,117.4 124.7,106.5 128,100.7 120.4,106.1 116.9,105.4 115.2,102.4 112.5,102.0 119.1,98.5 117,97.3 121.4,92.6 121.9,89.5 120.3,87.1 118.1,86.0 118,83.9 121.6,82.0 120,81.4 118.9,79.1 121.1,74.1 128.5,74.1 124.3,69.6 125.6,65.6 131,65.0 129.6,62.1 130.8,57.8 134.2,57.6 135.8,59.1 139.4,57.7 140.4,59.1 159.6,55.8 163,56.2 161.6,62.3 147.7,72.2 146.9,74.8 149.8,75.6 146.2,78.9 145.3,81.3 157.3,78.2 163.3,79.0 179,78.3 182.4,80.5 183.9,83.7 179.9,88.9 176,98.2 170.6,105.4 158.8,110.1 165.8,109.3 169.6,111.2 169.2,112.7 167.7,113.9 164.2,114.1 157.9,118.1 150.9,116.5 153.9,118.4 163.1,119.9 166.5,118.1 170.4,118.1 177.9,121.1 185.9,129.0 192.8,149.5 202,154.3 211.7,163.4 209.7,165.7 214.9,175.5 208.6,172.5 202.2,172.8 208.2,173.6 215.1,178.9 217.5,182.0 218.9,186.2 213.8,192.2 217.6,194.5 219.3,194.2 222.2,190.8 233.9,191.8 240.2,195.8 241.7,202.6 238.6,211.7 234.6,214.8 233.2,214.4 233.9,217.4 231.1,218.8 228.7,218.3 225.4,220.2 227.8,221.1 227.6,223.9 220,226.4 221.7,226.0 224.3,228.3 227.6,229.0 236.2,228.9 235.9,233.2 230.2,236.4 228.8,239.3 225.7,239.1 216.4,243.1 209.7,241.9 200.2,243.1 189.8,239.9 191.2,241.8 188.2,243.5 179.8,244.0 180.9,246.3 179.7,246.9 174.5,246.1 173.2,247.0 167.5,244.5 163.9,244.2 157.2,246.2 152.7,255.6 150.9,255.8 144.3,251.9 135.6,254.4 130.9,257.4 129.2,260.3 127.4,260.7 124,258.8 120.9,260.0 120.3,258.1 121.7,256.6 125.5,255.4 132.8,248.6 137.9,242.8 138.9,238.0 142.6,236.9 144.4,233.0 150.1,232.0 161.6,232.6 173.2,219.9 159.6,228.0ZM141.4,186.8 138.4,183.8 138.2,180.8 139.9,180.0 142.3,180.1 144.9,182.8 146.7,182.7ZM136,160.9 139.2,157.3 141.3,156.9 141.9,159.9 137.4,164.9 134.6,164.5ZM165.6,51.6 164.9,53.7 163.3,51.7ZM157.4,49.6 159.4,49.7 161.2,52.4 159.3,52.7ZM167.3,49.7 160.6,49.3 159.9,47.5 158.4,48.2 158.8,44.4 163,45.1 162.7,47.4 166.9,47.9 167.8,48.5ZM163,39.8 164.3,39.3 168.3,43.1 166.9,43.7 166.1,41.6ZM173.6,40.4 169.4,42.0 170.4,40.6ZM195.8,13.2 193.4,23.6 191.7,26.6 190.8,25.9 192.1,21.0 191.4,19.3 188.8,19.6 188.2,18.3 185.8,17.5 190.5,15.8 189.3,12.6 187.3,12.0 189.9,9.5 191.7,9.3 191.9,12.7 192.8,12.2 194.1,13.8ZM196.6,6.7 195.8,8.4 195.5,11.8 193.9,9.4 195.1,6.6ZM198.1,7.4 198,4.5 200.3,4.5 199.5,7.5Z", "cx": 182, "cy": 159}, "france": {"d": "M368,435.6 369.5,448.2 367.1,453.0 366.7,458.9 363.6,465.9 357.4,461.0 358.7,458.4 355.9,456.9 356.3,453.0 354.3,452.9 355.6,449.0 353.8,447.4 353.4,446.1 355.2,444.5 353.4,442.8 357.5,436.8 361.2,435.5 362.8,433.8 365.7,434.3 366.5,427.1 368.1,428.0ZM237.4,440.9 236.4,440.3 236.4,437.1 234.2,434.4 224.5,431.2 223.4,434.9 216.3,434.2 212.4,434.9 208.1,431.6 203.4,432.3 200.5,428.9 193.8,427.0 191.7,425.1 189.6,426.6 188.8,425.8 189.9,421.8 184.3,419.8 183.6,417.8 186.3,417.1 188.7,414.1 192.6,390.5 193.9,388.0 195.4,387.4 194.1,385.6 192.6,387.9 195.3,367.4 199.5,371.0 201.7,377.8 204,380.0 202.5,377.9 200.1,368.9 193.4,363.0 193.2,361.7 196.1,362.4 194.3,348.9 190.2,347.9 183.8,344.0 179.3,337.0 178.8,334.4 180,331.6 177,328.6 178.5,326.3 179.8,326.0 184.5,327.4 180.7,325.1 174.5,325.9 172,325.1 171.6,323.4 173.3,321.3 171.2,320.0 167.6,320.3 168.2,318.2 167.4,317.6 164.5,318.2 161.3,316.0 156.6,315.6 149.1,312.6 142.4,313.0 140.5,309.5 136.4,307.8 142.1,304.7 138,301.9 143.5,301.5 141,300.0 135.7,300.1 135,298.1 135.7,295.9 138.8,294.0 146.5,291.9 152.2,291.9 156.1,289.4 160.1,288.8 163.8,290.0 168.9,296.0 173,293.4 179,293.4 180.2,294.9 181.8,292.2 183.1,293.8 190.5,293.3 187.4,289.6 187.1,280.2 183.3,273.4 182.6,268.8 192.4,268.8 192.8,273.2 194.4,275.8 210.4,278.0 219.9,274.4 215.2,272.9 216.1,268.3 223.1,264.5 233.4,261.3 239.1,255.3 238.9,243.7 240.4,240.2 244.4,237.7 254.4,235.2 255.6,240.4 258.3,243.4 259.6,244.3 264,242.7 266.1,245.5 266.7,248.6 272,249.9 273.5,254.0 274.5,253.1 277.8,253.3 281.4,255.4 281.5,262.2 287.5,262.2 292,257.6 292.7,258.0 291.5,262.2 292.8,266.3 299.5,268.9 303.3,272.9 307.9,272.2 311.5,274.4 315.3,273.3 320.1,275.6 323.4,281.2 326,280.1 327.8,280.7 328.4,282.3 335.1,281.4 337.8,283.5 346.3,285.6 346.4,287.7 341.5,293.6 337.9,305.0 336.4,316.5 337.8,318.4 333.4,322.2 331.1,322.2 330,320.9 327.2,321.7 326.1,323.1 327.8,324.8 322.3,331.9 318.8,333.7 318.1,338.3 314,341.7 312.5,345.4 312.9,349.6 310.9,351.2 311.5,352.9 314.6,351.7 315.8,350.3 315.2,348.4 318.4,346.0 324.1,346.6 324.7,349.7 324,352.3 328.1,358.0 324.5,360.7 324.3,362.4 330.3,370.5 329,374.3 325.2,376.8 321.6,377.2 323.5,381.9 327.3,383.7 328.3,386.7 325.2,391.6 325.7,394.4 327.2,397.1 330.2,399.0 333.8,400.7 338.2,399.8 338.8,401.8 335.6,407.0 335.8,409.3 330.7,411.8 323.1,418.6 322.1,421.3 319.5,423.5 313.3,425.8 308.2,425.2 306,423.3 301.6,422.1 300.2,419.3 296.2,418.8 296,416.9 290.3,418.6 282.3,416.1 279.5,413.4 277.1,414.1 266.4,422.9 264.9,425.6 262.9,431.4 263.7,437.2 265.7,441.0 260.4,440.4 257.3,441.5 256.5,443.2 249.1,441.3 245.6,442.7 244.6,441.1 241,439.3ZM190.3,355.5 193.7,358.5 193.2,360.6 190.6,357.0ZM180.1,280.7 176.4,280.8 176.6,278.7 180,279.5ZM171.4,273.0 171.3,274.8 169.8,274.3 169.7,273.9Z", "cx": 249, "cy": 340}, "germany": {"d": "M362.6,316.6 358.6,316.9 353.5,314.1 350.7,316.2 353.5,317.4 351.2,318.4 342.9,319.1 337,318.1 337.9,305.0 341.5,293.6 346.4,287.7 346.3,285.6 337.8,283.5 335.1,281.4 328.4,282.3 327.8,280.7 326,280.1 323.4,281.2 320.1,275.6 317,274.2 319.3,266.0 315.6,264.3 313.6,261.9 313.1,259.0 314.2,255.7 317.3,253.7 316.9,250.5 314.3,248.8 315.2,247.1 311.3,243.4 312.2,239.8 309,236.8 313.5,234.0 312.6,232.2 314.6,226.8 310.5,218.4 314.1,216.6 317.2,217.9 323.5,215.9 324.5,214.2 323.2,211.8 328.1,207.4 327.8,203.8 323.6,202.7 322.7,201.2 323.6,198.7 328,198.7 330.7,190.8 331,183.3 328.6,181.1 329.5,176.8 331.1,174.5 344.3,173.6 346.9,177.1 345.9,178.9 348.2,179.4 349.6,175.6 352.2,177.8 352.3,180.6 352.8,171.4 354.3,169.2 358.8,170.2 363.9,169.7 370.1,175.7 373.4,176.8 370.9,175.7 365.6,169.6 360.2,168.0 358.9,166.2 359,160.1 356.9,158.8 354.7,159.2 354.8,156.8 359.7,155.1 359.8,153.5 355.3,147.4 355.1,144.8 358.9,144.9 364.7,147.1 370.6,145.9 375.1,147.7 377.3,150.2 377.4,152.4 374.8,155.0 379.3,154.6 380.4,156.5 382.8,155.8 388.9,158.7 393.5,157.2 394.4,159.6 393.4,161.9 390.2,164.5 392,166.4 395,166.0 399.8,167.6 406.3,162.8 411.5,162.3 419.1,155.1 426.5,156.5 428.5,159.5 433.4,162.9 437.9,162.6 440.3,169.7 442.9,171.8 446.7,172.7 449.2,185.3 444.6,192.9 452.6,201.2 451.6,205.2 454.8,211.8 452.3,217.7 454.3,221.8 454.3,225.1 457.3,226.5 459.1,231.5 455,241.8 452.5,240.9 451.4,237.6 447.7,236.6 446.7,237.5 448.5,239.9 435.2,244.5 433.2,247.0 432.2,246.5 429,249.1 426.3,249.6 425.1,251.6 422.2,251.0 418.7,251.9 414.2,256.9 412.6,254.4 411.2,254.1 413.1,258.9 418.1,263.7 416.1,267.4 420,274.0 430.8,282.7 432.6,285.5 435,286.0 438.7,289.4 438.9,294.8 437.1,296.3 434,294.9 432.2,300.2 424.4,303.9 422.1,306.2 425.3,311.3 424.4,315.4 426.6,315.9 427,316.9 426.3,321.1 423,319.6 422.3,317.3 420.9,316.6 417.6,317.4 413.1,315.4 412.7,317.8 405,318.6 398.2,322.4 394,323.2 391.2,320.1 384.1,319.4 383,323.8 379.9,325.9 380.2,323.9 378,323.2 376.4,320.5 372.8,318.8 369.1,320.0ZM446,169.3 441.2,169.1 439.6,163.2 445.9,167.4ZM434,158.2 432,160.4 428.7,157.6 429,153.3 431.6,149.7 433,149.6 437.1,153.5 435.6,155.2 437.7,157.2 437.7,159.6ZM393.5,155.2 394.7,153.6 397.1,154.3 397.9,156.3ZM351,148.7 352.5,148.2 353.8,149.3 351.6,149.8ZM351.5,141.2 350.4,144.9 354.5,145.1 349.8,146.1 348.8,148.0 349,144.7Z", "cx": 385, "cy": 235}, "austria": {"d": "M464.9,404.4 466,406.1 463.3,403.5ZM461.1,406.0 456.6,399.8 462.2,406.2ZM462.6,402.3 462.9,403.1 459.9,400.0ZM461.5,396.4 454.6,387.2 462.8,395.4ZM503.5,431.0 490,418.2 481.7,414.6 475,415.2 474.3,411.9 467,405.9 461.9,399.7 460.9,397.7 466.6,397.3 458.5,389.4 457.1,387.0 456.5,378.1 451.5,372.9 447.6,372.0 441.9,383.9 440.2,383.9 436.4,377.4 434.6,368.6 440.4,365.4 437.9,361.9 435.6,360.7 435.9,356.7 434.1,356.6 436.4,352.0 433,351.2 432.3,350.0 437.5,343.9 416.1,339.6 412.2,334.0 412.5,330.5 406,332.8 397.3,333.1 392.1,338.0 384.3,335.7 382.6,332.9 379.1,336.0 374.9,334.0 374.4,332.3 370,331.1 369.2,326.1 370.8,321.4 369.1,320.0 372.8,318.8 380.2,323.9 379.9,325.9 383,323.8 384.1,319.4 391.2,320.1 394,323.2 398.2,322.4 405,318.6 412.7,317.8 413.1,315.4 417.6,317.4 420.9,316.6 422.3,317.3 423,319.6 426.3,321.1 427,316.9 426.6,315.9 424.4,315.4 425.3,311.3 422.1,306.2 424.4,303.9 432.2,300.2 434,294.9 437.9,295.9 439.4,290.5 435,286.0 432.6,285.5 424.7,277.2 423,277.2 420.8,275.2 416.1,267.4 418.1,263.7 413.1,258.9 411.2,254.1 412.6,254.4 414.2,256.9 418.7,251.9 422.2,251.0 425.1,251.6 426.3,249.6 429,249.1 432.2,246.5 433.2,247.0 435.2,244.5 448.5,239.9 446.7,237.5 447.7,236.6 451.4,237.6 452.5,240.9 454.3,241.9 458.6,240.2 458.7,237.2 463.1,238.5 464.7,242.0 470.8,243.7 475.4,246.7 479.9,245.7 482.1,247.6 478.7,251.2 485.7,258.8 491.5,255.6 489.7,251.1 494.1,252.3 498.4,255.2 503.1,254.0 503.7,255.8 501.4,257.9 505.2,261.6 508.5,260.4 513,263.3 517.2,264.1 517.8,267.0 521.2,270.4 521.7,272.9 523.4,273.2 523.9,275.6 526.8,275.5 528.5,272.9 531.6,270.8 534.7,275.3 537.1,276.2 536.8,280.1 537.5,280.4 539.4,279.7 541.7,280.7 543.5,277.5 546.7,275.9 550.9,275.7 556.3,277.5 558.5,275.1 562.9,274.8 571.8,276.8 573.9,280.0 582.4,283.3 578.4,292.5 575.9,295.2 575.7,299.1 577.7,299.1 579.3,302.7 582.1,303.9 583.1,305.6 586.2,306.1 587.9,310.0 583.5,314.3 578.3,315.2 573.6,320.5 573.5,323.1 568,331.5 565.3,339.5 562.4,341.8 561.5,346.5 559.2,349.5 557.8,350.5 553.2,350.4 550.8,353.1 549.1,352.3 544.7,353.7 552.4,362.5 553.5,362.2 553.8,368.9 557.6,372.4 564.8,375.9 565.2,377.1 563,379.8 565.9,381.9 565.7,382.8 552.8,387.3 551.2,385.1 550.8,381.5 546.5,377.7 542.7,386.7 540.1,388.7 539.8,387.3 536.3,385.5 536.7,382.2 530.3,382.0 526.3,395.2 534,402.7 533.4,404.1 528.4,404.6 532.4,410.8 532.3,413.4 531.8,414.2 528.6,413.6 525.7,415.2 524,414.6 523.4,415.7 524.8,420.6 522,419.3 519.1,422.0 518.2,426.8 515.6,427.5 515.6,432.8 517,436.0 515.2,438.8 516.5,441.0 505.1,432.3 492.4,427.1 495.2,426.9ZM453.5,384.2 454.8,383.7 456.5,386.8 453.6,385.5ZM447.6,382.4 447.1,376.6 448.3,376.0 450.1,380.7 450.3,389.0ZM449.6,377.7 451.8,374.7 455.7,380.5 453.7,381.1ZM498.7,432.2 503.8,434.6 497.3,432.5ZM494.7,429.5 489.2,430.0 486.6,429.1 485.9,427.6 493.2,428.3ZM483.8,422.1 486.7,423.3 494.8,424.5 486.4,424.6 481.4,422.4ZM482.6,418.3 488.9,419.2 489.8,420.0 485.5,421.1 482.2,420.0Z", "cx": 491, "cy": 339}, "russia": {"d": "M798.9,370.8 803.2,371.2 805.8,369.2 807.7,369.2 812.4,370.7 809.4,378.4 800.9,379.9 797.7,377.6 794.3,377.7 788,384.7 782,384.6 777.9,386.6 771.4,393.7 768.7,394.5 764.6,393.5 761.2,390.6 763.9,382.2 762.9,377.7 760.3,375.5 756.9,375.4 752.5,371.7 747.5,372.2 745.8,370.4 756.2,362.2 758.4,361.8 764.7,357.5 763.6,354.0 760.9,354.9 757.1,352.1 745.3,354.3 738,350.1 734.7,349.6 733.8,348.5 737.3,347.6 737.6,346.0 732.7,345.0 730.1,343.1 743.4,345.0 746.9,341.6 743.2,342.8 738.2,341.0 736.5,337.6 736.4,332.9 733.5,327.4 736,334.3 735.4,340.8 729.8,340.5 730.3,337.8 727.7,341.3 717.7,343.1 715.4,349.9 708.3,359.4 701.7,362.6 698.6,362.8 698.1,365.7 699.3,367.2 699.8,373.8 697.6,371.2 694.9,370.0 686.5,373.1 684.7,372.6 684.4,374.4 679.3,373.1 677.1,371.8 673.1,365.8 674.5,364.6 673.5,356.9 675.9,345.5 675.8,341.0 673.1,333.0 665.6,324.4 653.9,303.7 650.8,302.5 644.1,303.9 641.8,308.9 630.3,310.9 625.5,313.0 623.9,314.8 621,315.5 614.3,310.0 609.3,311.0 600.9,308.9 596.6,309.0 592.2,306.7 587.9,310.0 586.2,306.1 583.1,305.6 582.1,303.9 579.3,302.7 577.7,299.1 575.7,299.1 575.9,295.2 578.4,292.5 582.4,283.3 586.8,284.5 587.5,283.5 585.1,280.9 585.6,278.0 584.2,272.2 585.1,270.6 601.6,252.3 605.9,251.5 607.8,248.7 606,242.6 607.9,240.5 600.8,230.1 600.7,226.8 598.8,222.8 600.6,212.8 592.8,206.9 596.7,201.5 604.7,197.0 604.9,192.3 599.8,175.8 597.4,162.8 589.6,157.5 534.3,155.3 538.5,151.2 540.4,144.4 547.3,143.7 551.9,140.1 557.4,133.0 559.1,127.9 557.7,134.2 550.5,142.9 555.3,144.7 560.3,144.0 561.1,131.7 558.2,123.2 557.4,112.6 558.3,99.2 562.9,94.6 564.7,87.3 569.1,81.4 582.7,77.8 584.2,80.9 592.2,87.3 594.7,92.9 600.6,95.7 605.2,94.8 612.6,89.1 611.3,76.4 615,62.8 611.9,62.2 610.2,64.4 608.2,64.9 602.5,62.7 598.3,55.6 601.1,52.6 598.2,52.5 597,49.4 598.4,47.5 597.6,46.7 598.1,42.9 602.8,41.0 607.7,40.6 607.2,38.7 609.2,38.6 612.6,36.3 630,35.1 631.3,34.2 631.1,32.3 649.4,34.3 655.1,36.8 670.1,37.7 672.9,34.3 672.1,30.3 672.8,28.9 677.4,31.1 680.4,27.3 684.1,28.3 687.4,27.8 690.7,23.8 706.7,26.8 707.5,24.8 700.1,19.1 689.4,19.2 682.4,14.8 679.9,10.9 682.1,12.1 682.5,9.2 680.3,7.7 674.8,10.2 663.1,12.7 658.9,10.8 647.9,13.9 648.4,8.9 645.3,13.7 642.5,14.1 638.4,12.5 639.7,15.6 635.1,17.4 633.5,15.8 625.3,19.1 616.2,21.0 613.6,23.2 601.8,24.6 597.5,24.1 590.3,28.1 589.4,27.9 593.2,23.2 589.9,21.4 588.5,18.8 585.8,22.4 581.1,23.1 580.8,20.0 583.2,18.3 582,17.1 583.1,14.7 577.8,14.2 571.2,11.7 570.4,9.6 567.2,11.1 564.3,9.6 563.1,0.8 565.6,-6.7 565.5,-11.5 1007.8,-11.9 1007.8,264.9 1005.1,264.6 994.8,252.3 993.1,251.4 990.3,252.7 988.1,256.1 987.3,261.2 983.1,264.7 981.4,268.4 980,276.3 983.8,281.4 978.4,289.6 976.8,295.1 977.7,299.0 984.3,303.2 985.2,305.7 984.8,310.0 986.6,313.7 988,314.9 991.1,313.4 1001.4,314.8 1007.8,323.7 1007.8,357.8 1002.2,362.5 996.9,364.3 994.7,363.7 993.6,366.1 990.8,363.9 991.9,367.4 990,370.0 989,374.8 984.6,384.3 983.3,382.9 982.6,385.2 979.2,388.2 978.5,391.8 979.2,393.8 983.6,395.6 988.3,401.3 990.8,414.3 992.5,407.7 993.8,406.5 991.6,415.4 990.8,426.7 993.7,429.8 995.2,435.1 1001,442.8 1005.9,452.4 1007.8,453.9 1007.8,457.1 1006.1,460.7 1000.6,464.1 997.4,469.9 991.8,469.6 987.5,467.5 986.6,464.2 979.1,455.7 976.2,456.0 975.7,454.3 966.1,450.4 960.9,446.4 962,439.4 956.1,438.7 953.1,435.2 948.4,433.3 946.7,436.6 944.6,433.8 942.4,433.5 933.4,437.8 931.2,437.7 929.8,436.6 930.5,433.5 919.2,427.8 917.6,425.3 913.8,423.5 910.6,423.8 908.2,422.2 902.1,423.0 894.4,422.3 890.8,419.6 886.3,418.6 879.2,414.8 877,415.3 871,414.0 868.2,417.5 847.5,396.9 838.7,393.8 833.3,387.2 830.9,388.0 827.5,387.2 822.7,380.7 813.7,377.0 813.1,375.6 818.4,373.1 814.8,371.2 816,370.3 817.2,369.9 822.9,373.5 830,371.0 830.4,368.4 829.4,368.1 829.4,366.6 833.2,361.0 834.7,356.2 836,355.1 837.1,357.8 838.8,354.0 843.8,354.1 837,346.9 834.4,346.6 831.9,341.1 835.2,341.6 839.5,339.6 844,340.5 843,336.9 856.6,331.5 855.4,326.1 852.5,326.0 851,328.3 846.7,329.1 844.8,328.9 848.2,326.3 845.2,326.8 838.7,330.6 828.3,330.7 824.9,334.5 820.2,335.4 816,339.3 812.1,338.1 807.6,340.6 800.2,341.4 793.2,347.2 789.9,352.2 786.8,353.7 791.2,349.6 790.4,345.8 787.6,349.9 784.1,351.7 785.1,359.1 792.7,371.6 795.7,372.6ZM998.3,366.7 998.8,364.6 999.1,368.8ZM731.5,349.8 737.6,351.4 739.9,352.6 730.3,350.1 729.4,347.4ZM591.3,61.8 585.5,65.8 579.7,66.1 578,67.4 576.1,72.0 573.5,72.9 573.3,71.4 576.6,67.6 571.6,65.0 571.2,64.1 573.3,62.1 571.3,59.4 574.9,59.9 582.5,56.3 587,56.5 589.4,56.9 595.2,60.5ZM595.6,58.2 591,56.7 591.7,55.6 595.4,55.8ZM580.3,50.7 574.5,48.8 581.1,48.1 584.2,45.4 585.5,47.1 588.5,47.7 590.1,51.4 587.4,52.8 586.1,51.8 584.4,54.4 582.4,54.9 581.3,54.3ZM566,21.4 565.5,20.2 567.6,19.7 567.5,21.2ZM569.2,21.2 568.7,19.7 571.3,19.0 570.8,20.4ZM577.8,19.8 574.8,16.9 576.4,14.9 579.4,15.3 580.4,16.5 578.7,17.3 579.5,19.8ZM572.7,14.2 572.1,14.4 573.5,15.8 570.6,14.7 570.7,12.6ZM561.6,8.6 564.6,11.2 564.3,12.3 562.1,12.4 560.7,9.4Z", "cx": 804, "cy": 228}, "serbia": {"d": "M583.1,448.8 587.3,451.4 590,457.4 588.8,466.5 585.9,467.6 585.4,470.8 581.7,472.2 576.6,471.2 573.5,471.9 569.9,476.2 566.6,478.1 563.8,477.2 556.6,478.6 556.1,477.3 552.4,476.7 548.8,468.5 548.1,462.6 549.2,461.3 550.2,450.9 548.7,445.9 544.7,443.2 542.5,438.8 541.5,438.2 537.3,439.9 536.3,436.2 535.1,436.3 529,447.2 530.3,449.6 530,454.4 527.5,452.5 522.7,445.3 518.4,442.3 518.6,440.7 516.5,441.0 515.2,438.8 517,436.0 515.6,432.8 515.6,427.5 518.2,426.8 519.1,422.0 522,419.3 524.8,420.6 523.4,415.7 524,414.6 525.7,415.2 528.6,413.6 531.8,414.2 532.3,413.4 532.4,410.8 528.4,404.6 533.4,404.1 534,402.7 526.3,395.2 530.3,382.0 536.7,382.2 536.3,385.5 539.8,387.3 540.1,388.7 542.7,386.7 543.6,383.2 545.7,381.3 546.1,378.2 547.4,377.8 550.8,381.5 551.2,385.1 552.8,387.3 563.1,384.1 567.6,386.9 572.1,387.9 575.1,390.9 581.7,387.0 585.4,389.4 585.6,390.2 581.8,392.1 582.3,394.8 585.1,398.1 583.8,399.1 583.4,402.0 580.5,403.6 579.6,408.9 582.7,416.7 589.6,423.0 585.1,430.3 582.1,430.6 580.8,432.4 580.7,436.3 582.3,439.8 580.5,443.4 579.2,443.8Z", "cx": 551, "cy": 429}, "belgium": {"d": "M313.6,261.9 315.6,264.3 319.3,266.0 317,274.2 314.3,273.2 311.5,274.4 307.9,272.2 303.3,272.9 299.5,268.9 292.8,266.3 291.5,262.2 292.7,258.0 291.3,257.9 289.3,261.2 287.5,262.2 281.5,262.2 281.4,255.4 277.8,253.3 274.5,253.1 273.5,254.0 272,249.9 266.7,248.6 266.1,245.5 264,242.7 259.6,244.3 258.3,243.4 255.6,240.4 254.4,235.2 267.9,228.5 269.3,231.7 271.7,230.7 277,232.6 281.4,230.2 282.3,228.3 285.2,228.8 284.9,227.3 286.8,226.2 289,227.5 291,225.8 292.5,227.9 295.5,226.4 298.5,230.9 302.8,230.7 308,233.9 307.3,238.7 305.5,241.2 306.3,242.8 311.3,243.4 315.2,247.1 314.3,248.8 316.9,250.5 317.3,253.7 314.2,255.7 313.1,259.0Z", "cx": 294, "cy": 250}, "italy": {"d": "M408.8,573.7 410.1,574.3 410.5,575.8 408.7,575.2ZM462.2,552.9 460.6,561.1 462.6,564.2 461.7,565.0 463.7,569.7 461.2,572.6 460.7,577.4 455.2,576.9 450.7,574.8 446.7,568.9 444.8,567.5 439.2,566.8 424.8,556.5 420.2,555.9 416.8,550.5 418.7,545.0 421.7,541.9 424.5,545.4 426.9,544.3 428.7,541.7 430.8,541.7 439,546.7 443.3,545.3 450.8,545.2 455.4,542.3 460.8,542.6 468.2,539.2 469.3,539.9ZM350.1,519.7 352,520.9 351,523.2 350.1,521.6ZM373.5,485.5 371.1,492.4 372.1,498.3 369.7,518.6 368.5,519.2 361.4,516.8 360,523.4 358.6,524.6 354.8,524.2 351,517.6 350.7,511.1 351.5,505.4 353,505.1 353.1,502.6 350.8,500.7 351.9,491.8 347.3,483.3 347.8,477.1 350.1,478.6 353.5,478.6 357.6,476.2 364.3,468.9 370.6,474.6 369.6,476.6 371.7,479.3ZM441.8,481.2 440.7,482.2 440.1,481.6 440.4,480.7ZM348.5,472.6 349.8,472.6 347.5,475.1 347.8,474.3ZM329.9,359.1 336.6,356.8 340.7,358.1 344,355.9 346.2,352.4 345.7,349.8 351.1,345.7 351.6,350.4 354.7,353.6 357.6,354.4 356.9,356.3 359.8,360.3 360.9,359.9 360.6,355.9 364.6,349.4 365.5,344.5 367.5,344.8 369.2,349.0 375.9,347.7 378.2,350.8 379.3,350.2 377.5,344.8 378.3,342.0 380.1,341.5 381.4,342.8 384,343.2 384.3,335.7 393.2,337.8 395.5,334.0 397.3,333.1 406,332.8 412.5,330.5 412.2,334.0 416.1,339.6 437.5,343.9 432.3,350.0 433,351.2 436.4,352.0 434.1,356.6 435.9,356.7 435.6,360.7 437.9,361.9 440.4,365.4 437.9,366.0 438.9,365.1 436.4,361.7 433.7,363.1 429.5,361.7 426.6,364.9 416.8,368.9 418.5,367.1 417.7,367.0 414.2,369.4 413.4,374.3 418.3,380.8 416,384.8 414.3,384.0 413.8,386.6 416.2,398.4 421,403.9 435.3,413.9 442.6,434.9 451.3,445.4 461.6,452.8 474.6,452.7 477.9,453.7 477.7,457.0 473.8,460.3 473.6,462.8 484.3,469.5 493.3,473.5 499.4,478.8 507.3,483.2 515.6,493.5 516,496.3 513.6,503.0 509.3,500.2 505.8,492.1 498.1,490.7 495.8,489.3 494.6,486.8 492.1,486.6 490.4,487.9 486.2,495.5 483.8,504.7 485,507.3 488.7,508.8 493.5,513.5 494.5,522.5 493.2,524.4 490.8,523.9 485.3,527.2 484.2,536.5 479.9,540.3 476.2,547.6 470.7,547.7 469.4,545.4 469.4,542.1 470.3,540.0 472.3,539.1 473.7,534.8 473.3,531.7 474.8,529.3 478.5,528.2 478.7,523.9 477,521.9 475.6,514.1 470.2,499.0 468.4,497.5 463.7,497.1 458,493.1 458,487.6 455,482.9 448,484.5 450,481.4 447.5,479.4 443.2,479.5 440.2,471.9 438.1,469.4 430.1,468.1 427.5,469.2 423.6,465.3 420,463.8 410.9,452.7 406.5,449.3 403.7,444.4 398.2,441.2 395,441.4 396.3,440.4 396,438.5 390.1,432.1 388.5,429.0 385.3,428.3 385.4,422.7 382.2,415.3 380,405.0 372.5,401.3 365.3,396.2 356.7,393.7 353.2,395.5 344.2,406.7 335.8,409.3 335.6,407.0 338.8,401.8 338.2,399.8 333,400.5 326.1,395.8 325.2,391.6 328.3,386.7 327.6,384.1 323.5,381.9 321.6,377.2 325.2,376.8 329,374.3 330.3,370.5 324.6,363.1 324.5,360.7 328.1,358.0ZM382.4,433.2 379.1,433.6 378.7,432.6 383.4,430.9 383.8,434.3Z", "cx": 421, "cy": 439}, "ottoman": {"d": "M893.3,462.7 898.4,464.7 900.1,463.2 902.6,463.3 909,464.6 911.3,461.3 914.2,461.6 914.8,463.3 920.5,468.2 921.1,470.3 924.8,471.3 925.2,473.5 928.1,476.7 929.5,481.7 927,487.3 929.3,494.8 928.6,495.7 933.1,498.2 938.8,497.8 940.6,498.9 947.5,507.1 943.7,504.2 941.6,506.7 940.5,512.5 934.5,513.5 935.4,517.3 937,519.1 936.9,524.1 938.5,526.4 939,537.1 941.5,538.3 937.6,548.4 943.3,552.3 943.5,559.7 947.1,563.6 946.6,566.6 944,565.8 938.7,570.5 937.4,568.8 937.2,564.1 936,562.8 934.3,562.6 931.4,564.7 928.8,564.6 919.2,561.3 916.7,562.3 914,561.2 908.8,566.9 907.2,567.4 906.4,564.5 904.6,562.9 902.3,565.1 893.4,567.9 880.1,567.7 868.8,574.1 858,577.6 848.3,577.3 843,573.3 838.9,572.3 826.5,578.5 820.5,578.2 818.4,575.7 813.8,574.7 811.8,582.9 813.4,588.2 809.1,589.7 808.7,593.7 806.3,595.2 805.1,597.8 801.2,595.7 802.3,593.8 799.9,586.4 806.1,578.1 805.9,574.6 803.8,572.1 797.4,576.5 795.4,579.6 793,580.1 781.7,574.4 775.1,579.4 769.5,586.7 765.2,589.4 752.7,591.5 750.5,592.9 743.6,589.4 737.8,581.0 726.8,574.7 715.2,573.2 712,587.3 711,588.0 708.5,586.5 699.6,590.0 691.9,586.0 688.9,577.3 687.8,576.8 685.3,577.7 679.8,574.7 676.9,574.5 675.1,577.4 672.2,578.7 673.3,575.9 668.7,576.3 666.2,577.7 662.9,576.8 665.8,575.1 672,574.0 675.9,569.3 661.2,569.5 659.8,570.6 660.4,567.0 664.3,566.1 664,564.1 659.1,560.8 657.9,555.7 656.6,554.4 659.2,552.8 659.3,546.8 653.5,544.9 650.3,541.5 648.7,542.7 643.9,539.7 644.7,537.5 645.9,537.5 645.3,531.4 646.3,531.0 648.7,533.0 648.9,536.3 650.2,538.3 651,536.3 653.2,537.4 657.9,535.5 654,534.8 651.6,529.4 655.7,525.2 652.5,523.4 653.1,519.8 650.3,515.6 653.8,509.4 641,511.4 642.1,499.0 644.2,498.2 651.2,489.2 655.7,489.3 657.5,488.0 660.2,487.9 661,489.8 663.3,491.2 667.4,490.9 669.4,489.7 667.5,487.3 669.8,486.6 671.7,487.1 671.3,490.0 688.4,489.5 689.2,488.7 684.8,486.1 687.6,483.8 702.1,481.2 694.3,479.5 690.1,476.5 689,474.8 690.7,469.8 703.3,471.4 710.3,470.3 717.9,473.0 725.2,472.4 728.6,467.4 742.5,457.7 758.5,451.1 782.5,452.3 786.7,449.7 789.1,450.6 788.6,453.8 791.5,457.7 795.7,459.9 801.7,458.0 803.8,458.8 805.9,464.9 809.6,468.5 811.3,468.8 813.6,466.6 815.7,466.4 819.2,468.5 820.5,470.6 831.9,473.1 834.3,475.0 842,476.8 859.1,472.5 865.4,475.4 872.9,475.9 886.3,468.8ZM633.7,495.5 637.8,493.1 638.6,495.5 634.9,496.2ZM675.1,461.8 689.2,469.5 687.6,474.8 684.7,475.6 674.7,473.1 670.7,475.2 667.7,474.7 663.7,475.6 659.7,482.4 651.8,486.9 644.5,495.8 642.4,497.0 643.3,491.3 650.9,485.8 652.1,483.9 640.8,484.2 639.8,481.5 644.5,476.1 644.5,469.3 649.4,465.5 648.6,460.7 644.4,458.0 645,456.0 647.5,455.4 649.2,452.1 659.5,449.0 664.3,453.1 669.9,451.6 672.1,452.0 671.7,454.7Z", "cx": 795, "cy": 524}, "bulgaria": {"d": "M669.9,451.6 664.3,453.1 659.5,449.0 649.2,452.1 647.5,455.4 645,456.0 644.4,458.0 640.9,457.8 640.2,459.0 641.3,465.8 637.9,467.6 635.6,467.2 626.8,469.2 622.6,466.3 620.2,465.6 619,466.5 614.3,461.8 607.3,462.5 606.5,464.1 600.4,465.8 593.9,465.9 592.5,467.4 588.6,467.0 590,457.4 587.3,451.4 583.1,448.8 579.2,443.8 582.1,440.8 580.7,436.3 581.2,431.2 585.1,430.3 589.6,423.0 581.7,415.2 579.6,408.9 580.5,403.6 583.4,402.0 583.8,399.1 585.1,398.1 590.4,401.9 587.8,405.0 588.6,407.7 593.6,406.7 630.9,411.6 636.1,409.3 642.6,403.6 656.9,399.8 662.5,403.3 667.6,404.8 670,404.1 672.7,408.0 675.5,409.1 681.5,409.9 681.1,415.6 679.5,418.3 677.1,417.4 674.1,418.1 670.7,423.1 670.1,433.4 667.9,434.5 663.4,440.1 667.1,442.9 672.1,452.0Z", "cx": 625, "cy": 434}, "romania": {"d": "M677.1,371.8 684.4,374.4 684.7,372.6 686.5,373.1 694.9,370.0 697.6,371.2 699.8,373.8 697.4,383.7 689.1,385.8 689.8,380.6 688,380.2 686.5,381.9 687.1,384.5 685.1,390.3 686.4,390.1 682.5,396.7 682.7,404.1 681.5,409.9 675.5,409.1 672.7,408.0 670,404.1 667.6,404.8 662.5,403.3 656.9,399.8 642.6,403.6 636.1,409.3 630.9,411.6 593.6,406.7 588.6,407.7 587.8,405.0 590.4,401.9 584.8,397.9 581.7,393.4 582.6,390.9 585,390.6 585.4,389.4 581.7,387.0 575.1,390.9 572.1,387.9 567.6,386.9 563.1,384.1 563,383.3 565.9,382.4 563,379.8 565.2,376.5 557.6,372.4 553.8,368.9 553.5,362.2 552.4,362.5 544.7,353.7 549.1,352.3 550.8,353.1 553.2,350.4 557.8,350.5 559.2,349.5 561.5,346.5 562.4,341.8 565.3,339.5 568,331.5 573.5,323.1 573.6,320.5 578.3,315.2 583.5,314.3 592.2,306.7 596.6,309.0 600.9,308.9 609.3,311.0 615.8,310.4 621,315.5 623.9,314.8 625.5,313.0 630.3,310.9 641.8,308.9 644.1,303.9 650.8,302.5 655.2,305.1 665.6,324.4 673.1,333.0 675.8,341.0 675.9,345.5 673.5,356.9 674.5,364.6 673.1,365.8Z", "cx": 612, "cy": 360}, "greece": {"d": "M589.1,584.6 591.5,587.9 590.6,590.3 588.5,588.5ZM613.3,576.8 613.9,576.0 615.1,575.6 615,577.5 611.7,578.2 612.2,576.1ZM618.8,571.2 617.9,572.0 617.5,569.5 618.1,569.4ZM614.9,567.0 613.3,566.9 614.3,565.0 615,565.4ZM614.2,560.3 613.5,561.8 612.5,562.5 613.4,558.7ZM621.2,557.9 621.7,560.7 621.3,560.7ZM612.6,553.8 611.1,557.5 611.6,553.9ZM550.9,549.7 552.1,547.9 557.1,553.2 555.7,552.6 554.2,554.2ZM618.8,546.5 622,548.5 622.1,553.6 618,548.7 617.8,547.2ZM597.9,546.5 599,548.0 598.3,548.6 596.8,547.9ZM553.3,544.6 549.4,543.7 548.2,540.7 546.6,542.0 547.5,538.3 549.3,538.4 550,535.0 551,539.9 553.7,542.9ZM552.3,535.5 553.2,538.4 552.4,538.7 551,534.8ZM608,530.3 609.6,533.4 610.9,541.0 616,543.3 615.1,546.7 612.2,545.8 609.8,543.5 607,537.0 600.6,535.7 600.1,533.1 594.1,527.2 590.4,525.5 588.9,526.3 587.8,525.6 595.1,521.7 598.6,526.9 604.3,529.9ZM549.9,532.4 552.2,526.2 552.6,527.3 552.5,531.1ZM614.3,523.0 615.6,523.9 617.4,527.0 615.2,527.5 615.6,526.5 613.9,525.1ZM648.6,460.7 649,466.6 644.5,469.3 644.5,476.1 639.8,481.5 636.7,478.7 626.8,476.6 624.4,475.1 619.3,478.4 614.2,476.2 607.7,481.6 602.5,481.0 602.1,482.7 604.4,485.8 604.2,488.8 606.8,489.0 609.8,491.0 612,495.2 608.9,492.1 604.9,490.2 601.9,490.9 601.8,492.0 605.8,496.0 606.4,498.2 605.5,499.6 600.8,493.4 596.9,492.5 597,496.0 601,499.7 600.2,500.6 596.4,499.0 595.1,493.6 588.3,489.3 587.5,487.1 588.7,484.7 583.9,487.0 583.3,497.9 587.3,503.5 589.6,509.1 593.8,514.0 595.3,518.3 592.5,520.1 592.6,516.4 589.8,514.6 588.7,515.2 587.3,516.4 588.1,518.5 589.4,521.8 591,521.6 586.7,524.8 582.9,525.6 594.1,530.5 596,533.8 599.3,534.6 601.2,537.9 605.8,539.7 607.4,551.6 607.2,553.1 605.9,553.9 598.8,545.5 590.7,548.6 593.2,555.3 596.4,556.2 598,559.0 592.6,562.1 590.2,558.6 586.3,556.1 585.4,557.1 590.9,573.5 590.6,578.4 592.6,583.1 589.7,581.2 586.3,575.1 585.3,574.9 583.5,575.2 581.6,583.1 579.7,581.6 579.7,577.1 574.9,569.3 572.8,570.2 571.8,576.2 569.3,573.2 566.7,568.1 568.3,560.8 566.5,557.2 562.6,554.1 561.9,551.6 559.2,548.8 562.2,545.6 563.8,541.6 568,542.1 570.7,538.5 582.7,543.6 587.4,547.0 588.6,547.2 588.2,545.0 592,544.5 593,543.1 591.5,541.6 587.2,540.7 580.5,535.8 578.8,537.8 573,536.5 564.9,538.6 562.6,534.7 562.1,537.4 560.2,538.0 557,530.7 553.5,527.1 553.4,525.5 553.5,524.2 555.4,523.9 559,525.0 559.1,521.8 552.5,521.7 548.5,516.4 545.7,514.7 543.9,509.5 540.8,505.7 542.9,506.8 544.9,506.4 545.8,503.6 547.1,503.4 545.9,499.2 551.6,496.0 554,488.2 556.4,487.0 557.7,484.0 556.6,478.6 563.8,477.2 566.6,478.1 569.9,476.2 573.5,471.9 576.6,471.2 581.7,472.2 585.4,470.8 586.4,467.1 592.5,467.4 593.9,465.9 600.4,465.8 606.5,464.1 607.3,462.5 614.3,461.8 619,466.5 620.2,465.6 622.6,466.3 626.8,469.2 635.6,467.2 637.9,467.6 641.3,465.8 640.2,459.0 642.4,457.3ZM600.9,520.2 599.7,517.5 602.7,519.8ZM603.7,519.0 604.5,517.1 605.9,516.1 605.4,517.7ZM536,503.5 538.1,503.0 539.6,504.1 538.3,506.6 540.1,511.3 542.1,512.2 542.4,513.6 538.9,511.5 535,505.3ZM619,481.4 619,484.1 616.9,485.0 614.8,483.4 616.6,479.9ZM609.6,604.7 608.1,605.7 610.5,606.4 611.5,608.9 618.2,607.4 630.5,610.2 634.7,609.2 635.7,614.6 639.6,612.4 641.9,612.4 644.4,610.0 643.1,616.4 619.4,619.1 618,615.4 613.9,613.7 599.7,611.4 599.3,604.8 599.9,604.1 601,605.3 602,601.9 603.9,604.8 606.6,604.9 609.1,603.4ZM656.7,603.3 659.2,598.0 658.1,602.5 659.3,606.1 657.8,607.8ZM667.2,589.7 670.5,585.5 675.7,583.5 673,590.7 673.3,592.2 671.3,592.6 668.1,595.9 667.2,594.8ZM629.4,582.5 630.6,584.4 629.9,585.7 628.8,585.2ZM645.2,578.6 646.7,579.8 644.5,581.6 643.5,579.6 644.6,580.0ZM669.8,579.0 669.6,580.6 669.2,581.0 668.4,579.3ZM629,577.7 627,575.7 627.6,575.0 629.4,576.7ZM661.3,573.1 658,575.3 654.2,576.5 659,572.4ZM639.1,571.5 640.2,572.3 636.8,575.0 634.9,575.0ZM656.2,570.0 654.2,571.3 653.7,567.9ZM632.4,566.4 631.7,570.8 630.2,571.7 628.7,568.3 631.3,565.3ZM627.2,566.7 627.3,568.4 626,570.2 624.9,570.0 625.1,567.4ZM630.3,558.8 627.8,560.2 628.4,557.9ZM644.9,554.0 642.5,556.5 638.8,557.5 640.5,554.9ZM622.7,553.9 626.4,555.0 626.3,557.3ZM653,554.7 650.9,553.2 648.6,552.8 651.3,550.8 656.1,551.7 656.4,553.2ZM639,537.9 636.6,532.6 639.3,532.0 641.7,533.4 641.7,539.1 639.1,542.4 637.1,539.8ZM648.7,521.8 647.1,520.7 648.1,522.6 645.5,523.1 641.7,521.9 640.9,520.6 643.6,517.8 642,517.9 640.3,520.2 636.6,517.7 637.6,515.7 644.8,513.4ZM626.8,501.3 625.8,502.8 623.7,502.3 623.7,498.8 626.6,498.6 627.4,499.8 630.1,497.9 628.6,503.3 627,503.0ZM632.1,489.2 630.1,487.3 633,487.1 634,488.6Z", "cx": 570, "cy": 521}, "morocco": {"d": "M177.1,616.8 183.6,623.4 182.7,626.8 184.6,630.2 183.7,632.5 185.1,637.1 184.9,646.4 186.3,651.5 185.5,657.4 189.3,670.1 194.8,675.6 195.6,677.6 192.7,680.7 192.9,686.2 172.9,685.7 166.1,687.0 165,687.7 163.6,692.7 156.7,695.8 151.3,696.1 150,697.8 150.9,703.9 150.2,707.8 153.6,710.9 152.9,713.4 147.7,714.6 142.2,719.7 131.6,725.2 128.1,732.3 123.7,737.3 114.6,740.3 106.9,740.5 104.9,746.2 96.8,745.2 92.7,748.1 47.3,748.1 54.6,733.7 54.9,725.6 51.2,719.2 52.3,702.4 54.5,695.6 59.9,686.7 61.5,675.2 73.5,659.0 99.9,642.0 108.9,622.8 115.9,598.8 120.9,597.8 124.6,595.4 126.5,596.1 125.6,599.8 127,602.9 133.8,610.8 137.2,612.6 142.1,613.7 152.5,610.9 157.4,612.5 160.5,611.8 164.3,607.8 166.5,614.5 176.7,615.0Z", "cx": 128, "cy": 673}}, "bg": "M401.5,661.3 400.7,673.5 402,676.3 401.6,678.9 390.5,686.8 386.9,690.4 384.7,695.0 381.4,696.2 378.8,701.5 381.1,713.9 380.5,717.6 375.2,727.1 369,730.8 361.2,687.0 349.6,675.8 346,663.7 339.7,658.6 335.9,641.8 336.2,639.3 340,635.2 341.5,631.5 347.3,625.9 350.6,612.7 348.2,598.5 349.9,585.0 347.5,581.4 351.4,575.7 354,573.9 353.6,571.5 357.6,570.1 362.9,565.4 371.8,561.9 374.3,562.7 373.4,565.0 374.1,566.8 374.9,564.0 380.1,565.1 380,569.2 382.4,573.2 381.7,575.2 383.7,576.4 386.3,572.9 394.2,568.3 395.4,573.0 390,582.0 385.5,586.1 384.7,589.6 386.6,596.4 393.4,602.4 395.3,611.8 388.2,625.1 378.9,634.6 377.7,639.9 381.9,647.7 384.4,649.3 388.6,648.6 388.8,652.8 391.6,652.3 392.6,650.1 394.7,651.6 395.8,656.2 397.5,657.7 396.6,659.1 399.9,659.7ZM395.3,625.1 395.8,623.6 397.5,621.8 397.9,623.3ZM393.6,645.4 391,648.7 388.7,647.5 389.1,643.9 392,643.8ZM801.2,595.7 805.5,597.7 806.3,595.2 808.7,593.7 809.1,589.7 813.4,588.2 811.8,582.9 813.8,574.7 818.4,575.7 820.5,578.2 826.5,578.5 838.9,572.3 843,573.3 848.3,577.3 858,577.6 868.8,574.1 880.1,567.7 890.5,568.3 899.5,566.3 904.6,562.9 906.4,564.5 907,568.6 902.7,574.1 897.8,579.6 891.8,581.5 889.8,584.6 888.9,592.0 890.7,602.3 888.5,610.7 888.1,623.0 884.7,631.1 879.8,633.4 848.4,656.2 816.4,681.2 809.1,679.6 799.5,671.3 801.2,666.3 799.6,657.1 803.6,651.1 802,649.1 802.5,647.6 804.5,645.2 809,645.1 807.5,643.0 812.6,636.0 811.3,631.0 808.4,629.4 810.1,626.7 809.3,625.6 802.6,626.3 801.2,618.7 801.4,607.5 799.1,603.9 800.4,597.3ZM363.5,316.6 370.8,321.4 368.5,331.0 374.4,332.3 374.9,334.0 379.1,336.0 382.6,332.9 384.4,334.9 384,343.2 380.1,341.5 378.3,342.0 377.5,344.8 379,350.6 377.6,350.6 375.9,347.7 369.2,349.0 367.5,344.8 365.5,344.5 364.6,349.4 360.6,355.9 361.3,359.2 359.8,360.3 356.9,356.3 357.6,354.4 354.7,353.6 351.6,350.4 351.1,345.7 345.7,349.8 346.2,352.4 344,355.9 340.7,358.1 336.6,356.8 329.9,359.1 328.7,358.5 324,352.3 324.7,349.7 323.8,346.4 318.4,346.0 315.2,348.4 315.8,350.3 314.6,351.7 310.9,352.7 310.9,351.2 312.9,349.6 313.4,347.3 312.3,346.1 314,341.7 318.1,338.3 318.8,333.7 322.3,331.9 327,326.2 327.8,324.4 326.1,323.1 328.6,320.9 332.1,322.4 334.6,321.7 337.8,318.4 351.6,318.3 353.4,317.0 350.7,316.2 353.5,314.1 358.6,316.9ZM525.7,75.1 521.3,78.2 521,83.5 522.9,85.5 515.8,91.1 513.6,95.5 510.4,96.9 512.7,93.0 509.7,88.5 510.2,81.8 516.8,75.3 521.2,75.2 522.8,73.3ZM483.1,113.0 481.8,111.4 482,105.2 485.6,97.9 487.2,97.3 491.6,87.5 493.1,87.1ZM401,49.6 403.8,49.3 406.4,40.6 404.5,33.4 408.6,27.0 412.5,25.8 417.7,21.2 419.3,13.0 414.5,-0.1 420.9,-1.1 423.3,-5.3 424.1,-8.4 420.6,-11.9 494.1,-11.9 495.7,7.1 497.5,8.5 501.3,8.8 502.5,11.0 507.3,9.7 510.7,14.1 517.1,17.7 516.8,20.1 520.9,21.9 524.2,27.8 523.9,29.5 517.5,34.1 507.4,39.0 510.2,40.0 517.2,38.1 518.1,39.7 514.8,40.6 512.7,44.9 491.3,55.7 478.7,56.1 488.2,57.4 490.4,59.6 485.9,60.9 487.9,66.2 486.7,67.4 486.6,73.2 485,73.3 484.3,75.7 485.9,83.1 483,88.7 483.9,93.4 481,101.9 475.2,113.5 472.4,115.8 469.1,114.3 455.3,114.9 454.2,115.6 454.8,118.0 451.6,117.6 449,119.3 446,122.7 445.8,125.2 448.1,130.0 445.3,133.1 439.3,132.3 431.3,134.3 424.2,132.7 425.6,124.7 417.4,111.8 421.3,113.2 422.8,112.5 420.4,108.3 423.7,108.0 424.8,106.5 424.2,104.1 421.4,103.0 416.6,97.2 410.6,84.4 409.1,84.9 407.7,78.9 405.3,78.0 404.8,71.9 402.3,71.2 400.7,68.4 400.4,63.2 397.4,62.5 395.7,47.8 396.5,45.6 399.7,46.6ZM526.7,74.6 525,73.4 526.6,71.7 529.8,72.1 527,73.1ZM514.8,46.8 514.5,45.4 516,45.0ZM517.4,37.1 517.4,35.0 519.5,34.8 518.2,35.8ZM238.8,530.6 236.1,530.3 236.6,528.0 239.1,529.6ZM264.6,503.7 268.7,504.0 269.8,505.9 266.2,513.3 263.4,515.3 258.9,513.4 257.3,509.6 254,511.2 251.9,508.9 258.7,502.2 264.8,499.5ZM283.1,502.8 276.4,499.7 276.2,497.3 282.3,498.0 283.9,501.2ZM236.1,525.9 233.1,524.8 233.6,523.1 235.1,520.6 238.7,519.6 239.6,521.6ZM183.6,417.8 185,420.2 189.9,421.8 188.8,425.8 189.6,426.6 191.7,425.1 193.8,427.0 200.5,428.9 203.4,432.3 208.1,431.6 212.4,434.9 223.4,434.9 224.5,431.2 235.2,434.8 236.8,440.9 241,439.3 245.6,442.7 249.1,441.3 256.5,443.2 257.3,441.5 260.4,440.4 265.7,441.0 267.2,444.4 264.9,445.2 264.7,447.4 266.1,449.3 266.3,452.6 262.3,456.8 250.9,463.9 247.2,468.2 230,473.5 224.7,479.2 227.6,481.6 222.8,484.2 207.7,510.2 209.7,521.0 216.3,528.2 204.5,538.7 199.7,551.7 201.2,555.0 200.4,555.8 191.3,556.7 186.1,560.8 181.3,571.3 177.2,576.0 172.8,574.0 167.4,576.8 161.4,575.7 156.8,576.9 150.3,575.8 141.5,576.7 136.4,581.7 132.2,581.8 128.3,583.7 125.2,590.5 123.8,590.2 123.5,592.0 120.8,593.1 114,589.3 111,583.6 110.3,579.6 108.4,578.6 108,576.4 111.2,572.1 109.5,572.2 108.2,574.0 106.6,571.1 100.2,565.4 100.6,563.4 98.7,565.3 91.7,565.7 90.1,556.1 93.5,548.5 95.3,546.1 98,545.2 99,541.8 96.6,542.0 92.7,535.4 93.7,529.3 97.6,524.7 98.4,521.2 95.5,519.3 92.8,511.5 89.5,506.8 96.4,506.3 98.7,503.5 100,498.2 97.8,494.8 101.4,490.6 101,480.3 99.5,474.8 110,464.2 111.1,461.7 109.7,459.7 105.8,459.0 104.6,452.6 95.9,451.7 94.9,453.7 91.7,455.2 83.2,454.0 79.4,455.7 78.3,453.7 79.8,450.8 77.6,448.0 68,453.0 67.4,448.7 70.6,444.7 68.6,444.5 70,441.5 68.6,440.1 68.6,436.0 65,437.1 66.7,432.3 64.9,431.9 61.7,428.0 62.6,423.4 67.6,419.6 71,420.0 76.1,418.1 77.9,417.1 77.7,413.7 86.9,409.3 90.1,409.9 94,413.4 97.3,414.3 117.2,412.2 138.9,417.6 154,415.2 163.1,418.7 165.9,416.7 174.7,419.7ZM810.8,748.1 815.4,739.4 827.1,736.4 830,728.4 835.4,724.4 818.7,700.8 851.5,688.9 854.5,685.8 874.6,690.2 902.5,710.6 938.5,748.1ZM70.7,451.0 78.4,448.1 79.8,450.8 78.3,453.7 79.4,455.7 83.2,454.0 91.7,455.2 94.9,453.7 95.9,451.7 104.6,452.6 105.8,459.0 109.7,459.7 111.2,462.4 99.5,474.8 101,480.3 101.4,490.6 97.8,494.8 100,498.2 98.7,503.5 96.4,506.3 89.5,506.8 92.8,511.5 95.5,519.3 98.4,521.2 97.6,524.7 93.7,529.3 92.7,535.4 96.6,542.0 99,541.8 98,545.2 95.3,546.1 91,552.7 90.1,556.1 91.7,565.7 84.7,569.9 72.1,567.1 65.6,569.2 68.6,559.8 69,552.6 67.5,547.2 68.8,541.9 67.5,535.6 71,536.2 68.8,533.9 62.1,535.6 61.4,530.7 65.2,528.5 66.6,522.5 69,520.6 66.3,522.1 63.3,528.6 59.7,529.7 57.8,528.9 59.4,514.5 63.1,509.6 68.2,496.0 67.6,492.6 71.2,474.3 68.7,461.7 69.6,458.4 67.4,456.8ZM598.8,222.8 600.8,230.1 607.9,240.5 606,242.6 607.8,248.7 605.9,251.5 601.6,252.3 585.1,270.6 584.2,272.2 585.1,280.9 587.4,283.1 586.8,284.5 573.9,280.0 571.8,276.8 567.7,275.2 558.5,275.1 555,277.5 550.9,275.7 546.7,275.9 543.5,277.5 541.7,280.7 536.8,280.1 537.1,276.2 534.7,275.3 531.6,270.8 526.8,275.5 523.9,275.6 523.4,273.2 521.7,272.9 521.2,270.4 517.8,267.0 517.2,264.1 513,263.3 508.5,260.4 505.2,261.6 501.9,258.5 501.3,257.5 503.7,255.8 503.1,254.0 498.4,255.2 494.1,252.3 489.7,251.1 491.5,255.6 485.7,258.8 478.7,251.2 482.1,247.6 479.9,245.7 475.4,246.7 470.8,243.7 464.7,242.0 463.1,238.5 458.7,237.2 458.6,240.2 455.7,240.8 459.1,231.5 457.3,226.5 454.3,225.1 454.3,221.8 452.3,217.7 454.8,211.8 451.6,205.2 452.6,201.2 444.6,192.9 449.2,185.3 446.7,172.7 452,174.8 451.6,170.4 446,169.3 445.9,167.4 448.8,168.0 478.3,159.4 484.4,153.1 489.7,152.1 495.9,148.9 509.4,146.4 513.3,146.3 520.5,150.0 521.1,151.2 515.2,148.6 519,156.0 524,158.0 531.1,157.1 534.3,155.3 576.3,157.7 588.2,157.0 597.4,162.8 599.8,175.8 604.5,189.3 604.7,197.0 596.7,201.5 592.8,206.9 600.6,212.8ZM420.6,-11.9 424.1,-8.4 421.3,-1.4 414.5,-0.1 419.3,13.0 417.7,21.2 412.5,25.8 408.6,27.0 404.5,33.4 406.4,40.6 405,47.1 402.2,50.0 401,49.6 399.3,45.0 390.6,43.1 387.5,38.3 386.7,29.3 385.7,31.0 386.2,33.6 383.4,35.2 384,40.9 379.9,47.3 374.3,48.5 370.9,44.7 369.7,44.8 371.9,47.3 371.3,48.2 365.6,50.9 367,52.1 365.8,53.5 346.9,67.8 335.4,70.8 327.8,70.7 325.7,67.7 324.5,67.6 323.3,69.6 321,68.9 322.2,65.0 317.7,64.9 312.3,62.3 306.6,58.8 303.5,54.0 305,47.2 313,50.6 317.3,47.5 313,48.6 309.5,45.2 310.8,43.1 310.6,40.4 318,34.2 304.2,40.6 300.9,43.5 297.8,43.6 297.1,42.1 300,32.2 302.7,30.6 307.6,31.8 309.2,30.1 314.9,28.1 308.6,28.6 306.9,27.0 312.5,21.8 313.7,18.2 319.9,14.1 320.8,15.2 320,20.1 323.2,13.8 327.7,11.6 313.9,15.5 309.3,22.1 306.4,23.5 303.1,27.9 297.4,32.3 296.7,30.1 298.3,21.7 303.1,22.1 306.3,20.8 299.7,18.9 297.2,13.2 305.6,7.4 299,10.2 296.9,8.6 295.1,-0.9 311.1,-2.8 318.2,-2.0 324.1,-3.4 327.3,-1.3 328.4,1.1 328.4,-2.2 337.7,-5.0 334.4,-5.3 333.4,-7.1 335,-10.3 333.2,-8.8 332.3,-4.3 326.8,-3.8 322.1,-4.9 321.2,-6.9 319.4,-3.7 317.6,-3.2 312.7,-4.0 300.3,-2.6 295.3,-6.0 295,-10.3 300.5,-11.5 299.7,-11.9ZM294.3,-2.0 291.7,-2.0 292.1,-4.2 293.6,-4.7ZM296.4,19.3 294.2,18.0 294.3,13.1 295.8,14.5ZM311.3,243.4 306.3,242.9 305.5,241.2 307.3,238.7 308,233.9 302.8,230.7 298.5,230.9 295.5,226.4 292.5,227.9 291,225.8 289,227.5 286.8,226.2 284.9,227.3 284.7,229.0 278.7,227.0 275.7,227.8 271.8,226.7 269.6,224.7 274.4,223.3 280.9,226.7 283.1,226.3 278.7,223.3 281.6,223.0 277.7,218.2 286.5,206.4 291.2,191.4 293.1,192.2 296,190.9 300.8,187.7 303.7,183.6 309.3,181.1 324.7,179.5 327.2,182.2 331,183.3 330.9,190.0 328.3,198.3 323.6,198.7 322.7,201.2 323.6,202.7 327.8,203.8 328.1,207.4 323.2,211.8 324.5,214.2 323.5,215.9 317.2,217.9 314.1,216.6 310.5,218.4 314.6,226.8 312.6,232.2 313.5,234.0 309,236.8 312.2,239.8ZM282.3,228.3 277,232.6 271.7,230.7 269.3,231.7 267.9,228.5 276.7,229.1 278.8,228.1ZM293.7,184.4 295.4,182.6 296.8,182.7ZM300.3,180.8 298.1,180.7 304.5,179.6ZM291.5,190.0 290.2,189.1 293.1,185.6 293.1,188.3ZM277.8,219.9 279.8,222.1 277.8,222.6 273.6,220.2ZM323.4,176.2 322.3,175.6 324.5,175.1ZM451.2,598.0 448.2,596.8 448.2,594.3 451.3,596.5ZM446.6,593.5 445.6,592.7 445.4,592.3 447.4,592.3ZM368.8,331.0 368.5,328.4 369.2,326.1 370.5,330.0ZM365.6,733.5 375.2,727.1 381.1,715.7 378.8,701.5 381.4,696.2 384.7,695.0 386.9,690.4 390.5,686.8 401.6,678.9 402,676.3 400.7,673.5 401.6,660.7 406.6,662.8 414.3,668.4 422,669.7 430.7,667.0 445,671.9 450.9,676.6 461.7,679.5 464.7,685.0 467,696.9 470.4,702.4 477.3,706.2 488,707.4 505.2,714.2 511.1,717.8 519,726.4 523.4,729.4 526.4,729.9 529.2,729.4 536.1,724.7 542.6,713.4 543.1,707.9 540.2,699.3 539.6,693.1 542.8,683.6 551,675.0 558.2,670.3 564.1,669.8 567.6,666.5 576.6,666.9 591.4,674.1 591.7,680.9 594.6,683.7 603,685.0 608.5,688.5 620.7,689.1 623.1,691.5 625.2,696.9 620.3,704.5 622.1,720.1 617.9,731.5 620.8,748.1 372,748.1ZM802.6,626.3 807.8,625.1 810.1,626.7 808.4,629.4 811.3,631.0 812.6,636.0 807.5,643.0 809,645.1 804.5,645.2 803.3,646.4 802,649.1 803.4,651.6 796.5,659.3 795.3,659.1 794.7,662.2 793.3,663.2 788.4,663.0 796.6,640.5 797.2,635.4 802.6,628.2ZM1003.2,745.7 1001,741.0 1002.7,736.8 1005.3,741.4 1005.2,743.5ZM981.3,748.1 985.1,737.2 986.9,735.3 994.3,734.0 999.3,736.7 1002,746.4 999.1,745.4 996.9,748.1ZM1007.8,323.7 1001.4,314.8 991.1,313.4 988,314.9 986.6,313.7 984.8,310.0 984.3,303.2 977.7,299.0 976.8,295.1 978.4,289.6 983.8,281.4 980,276.3 981.4,268.4 983.1,264.7 987.3,261.2 988.6,254.8 991.5,251.7 994.8,252.3 1005.1,264.6 1007.8,264.9ZM801.3,671.8 804,676.1 809.1,679.6 816.4,681.2 848.4,656.2 853.1,677.0 851.8,677.5 852.8,681.5 856.2,680.4 856.9,683.0 851.5,688.9 818.7,700.8 835.4,724.4 830,728.4 827.1,736.4 815.4,739.4 810.8,748.1 786.3,748.1 788.9,732.9 788.9,726.3 793.8,709.4 793.2,707.0 795.8,694.3 796,673.5 798.6,671.4ZM800.4,655.1 801.2,666.3 799.5,671.3 796,673.5 795.6,679.4 789.8,676.1 787.7,677.8 785.9,684.9 786,692.9 788.7,693.1 789.9,694.7 785.8,698.2 784.6,703.8 788.3,703.8 794,701.1 793.8,709.4 789.5,723.8 788.9,732.9 786.2,746.8 784.9,748.1 774.2,707.6 778.8,700.0 778,698.6 781.3,691.2 788.4,663.0 793.3,663.2 795.3,659.1 796.5,659.3ZM778.8,699.6 775.9,705.5 774.2,707.6 773.5,704.8 778,698.6ZM795.6,679.4 795.8,694.3 794,701.1 785.1,704.2 785.8,698.2 789.9,694.7 788.7,693.1 785.8,692.5 785.9,684.9 787.7,677.8 789.8,676.1 792.5,676.7ZM907.2,567.4 914,561.2 916.7,562.3 919.2,561.3 928.8,564.6 936,562.8 938.7,570.5 944,565.8 946.1,566.1 948.5,574.8 950.8,577.2 951.3,582.5 954.4,585.3 956.4,593.4 959.7,594.3 963.2,598.0 969.6,598.0 971.3,599.1 966.8,603.1 966.5,606.2 968.7,609.9 969.1,614.5 965.6,616.8 961.6,622.3 960.9,627.6 958.7,627.4 957.6,631.4 959.4,636.1 957,641.9 962.6,650.7 964.9,650.5 964.8,653.3 967.2,655.1 969.3,659.5 968.7,666.0 973,666.7 985.2,677.7 987.9,677.5 989.3,678.7 991.6,685.2 996.9,693.6 994.4,703.0 994.4,712.4 999.8,712.7 999.9,725.2 1005.1,729.5 1007.8,737.4 1002,735.3 999.3,736.7 994.3,734.0 988.7,734.4 985.1,737.2 981.3,748.1 938.5,748.1 902.5,710.6 874.6,690.2 854.5,685.8 856.9,683.0 856.2,680.4 852.8,681.5 851.8,677.5 853.1,677.0 848.4,656.2 879.8,633.4 884.7,631.1 888.1,623.0 888.5,610.7 890.7,602.3 888.9,592.0 889.8,584.6 891.8,581.5 897.8,579.6ZM1007.5,736.2 1005.1,729.5 999.9,725.2 999.8,712.7 994.4,712.4 994.4,703.0 996.9,693.6 991.6,685.2 989.3,678.7 987.9,677.5 985.2,677.7 973,666.7 968.7,666.0 969.3,659.5 967.2,655.1 964.8,653.3 964.9,650.5 962.6,650.7 957,641.9 959.4,636.1 957.6,631.4 958.7,627.4 960.9,627.6 961.6,622.3 965.6,616.8 969.1,614.5 968.7,609.9 966.5,606.2 966.8,603.1 971.3,599.1 969.6,598.0 963.2,598.0 959.7,594.3 956.4,593.4 954.4,585.3 951.8,583.5 950.8,577.2 948.5,574.8 946.6,566.8 947.1,563.1 943.5,559.7 943.8,553.1 939.6,549.3 937.7,549.1 941.5,538.3 939,537.1 938.5,526.4 936.9,524.1 937,519.1 934.5,513.5 940.5,512.5 941.6,506.7 943.7,504.2 947.5,507.1 952.8,516.5 958.3,522.4 969.7,525.6 976,524.8 980.8,519.0 997.9,506.2 999.6,506.3 1004.9,513.0 1001.3,516.8 1004.4,522.1 999.5,525.2 1007.8,534.3ZM924.9,472.0 923.6,470.5 921.1,470.3 920.1,467.7 913.7,461.3 911.3,461.3 909,464.6 900.1,463.2 898.4,464.7 893.3,462.7 896.4,458.2 897.4,452.0 892.9,435.6 891.8,433.7 887,431.6 882.2,426.0 876.1,424.0 868.2,417.5 869.9,414.4 879.2,414.8 886.3,418.6 890.8,419.6 894.4,422.3 908.2,422.2 910.6,423.8 913.8,423.5 917.6,425.3 919.2,427.8 930.5,433.5 929.8,436.6 931.2,437.7 933.4,437.8 942.4,433.5 944.6,433.8 946.7,436.6 948.4,433.3 953.1,435.2 956.1,438.7 961.2,439.0 962.4,440.0 960.9,446.4 966.1,450.4 973.9,453.8 971.8,457.0 970.2,457.5 970,460.2 977.9,468.2 977.1,471.2 974.4,473.3 969.7,470.3 967.4,471.0 963.5,469.7 962.2,467.0 955.1,464.3 950.1,468.4 947.4,468.8 947.9,470.0 937.8,469.9ZM537.9,14.5 544.7,17.0 544,19.2 541.5,19.5 541.3,21.5 536.6,21.4 535.7,17.4 537.2,17.0 537.3,18.7 538.3,18.5ZM535.3,19.8 533.2,20.3 533.4,18.0 534.7,17.9ZM550.7,23.3 549.3,23.5 547.3,22.8 550.1,22.1ZM620.8,748.1 617.9,731.5 622.1,720.1 620.3,704.5 625.2,696.9 626.4,699.8 629,700.3 637.4,697.8 659.6,703.5 664.3,707.4 669.1,707.9 671.4,710.2 680.3,711.3 689.5,716.5 695.3,714.2 703.5,707.1 708.3,706.4 711.1,701.6 719.8,699.0 713.9,702.6 721.1,701.5 722.4,698.2 729.6,701.6 735.6,699.6 739.7,704.4 735.7,701.0 733.7,705.6 737.6,707.3 739.1,710.3 742.1,707.7 741,705.5 747.3,710.9 756,708.5 757,710.5 764.7,709.4 773.5,704.8 784.9,748.1 749.5,748.1 746.7,736.9 745.2,738.0 743.3,745.0 744.6,748.1ZM103.6,-9.8 102.1,-10.7 101,-11.9 103.1,-11.9ZM419,126.2 413.7,129.7 413.2,131.4 416,133.3 416.5,135.7 411.2,138.0 410.5,146.9 407.4,147.9 404,138.1 398,137.6 396.1,134.7 395.3,128.2 393,125.4 398.6,124.6 401.1,120.1 403.6,119.8 404.7,120.9 404.6,125.2 406.7,125.9 408.6,121.2 407.5,119.5 415,115.8 419.7,118.0 418.3,120.7ZM372.4,146.6 370.6,145.9 364.7,147.1 355.1,144.8 353.5,139.3 355.1,138.8 354.2,132.6 346.3,128.3 347.5,119.2 346.1,115.4 346.8,104.3 353.2,105.4 355.1,107.0 358.7,101.3 361.6,99.9 363.7,102.1 364.7,94.7 362.3,94.0 360.4,94.6 356.8,101.5 351.8,103.0 348.5,100.8 348.5,99.4 354.3,92.4 367.6,90.9 376.3,81.2 386.9,77.5 384.2,81.6 385.7,84.3 385.5,89.2 381.8,95.0 381.5,104.0 384.9,106.4 390.8,106.4 392.1,108.2 390.9,111.7 389.3,113.0 385.7,114.0 383.9,112.2 382.1,113.7 379.9,122.0 375.3,122.5 377.3,124.4 370.2,130.8 371.5,136.2 368,141.6 372.5,143.3ZM387.1,127.9 390.3,134.9 389.8,139.3 387.1,141.3 384.2,141.3 376.7,138.6 374.6,134.0 374.6,130.3 381.6,128.0 385.2,129.2ZM402.1,146.5 405.4,147.1 405.9,150.1 400.8,151.3 393.9,147.9 394.3,143.9 397.5,143.6ZM388.2,148.6 387.1,146.0 392.5,138.8 389.5,147.3ZM418.1,143.7 415.5,143.4 412.7,145.1 411.6,144.5 414.2,141.0 418.1,142.6ZM419.1,129.3 418.2,127.9 419.8,126.4 420.6,128.3ZM385.2,145.8 382.5,145.9 380.2,143.4ZM377.9,145.2 373.7,144.7 373.3,140.9 376.9,142.8ZM386.6,124.3 385.5,123.9 385.9,118.9 387.8,121.7ZM393.5,89.6 391.2,88.8 396.2,87.3 394.6,88.4ZM459.7,142.4 453.7,140.1 455,135.5 461,139.1ZM769.7,616.2 768,615.3 761.6,617.5 760.1,613.6 757,613.4 752.5,615.4 749.1,613.4 751.9,613.2 752.9,608.2 763.8,609.1 779.3,601.8 769.3,610.6ZM748.1,613.2 752.5,615.4 757,613.4 760.1,613.6 761.6,617.5 768,615.3 770.3,616.0 771,617.8 765.3,618.2 760.6,623.4 755.7,624.7 754,627.7 752.9,627.6 751.6,625.5 748.8,625.8 744.8,623.9 742.6,618.6 742.4,615.5 743.8,616.3ZM946.9,506.2 951,504.3 953.3,508.9 954.6,508.4 958,510.8 963.3,509.5 963,513.5 966.5,516.7 968.7,525.4 958.3,522.4 952.8,516.5ZM1007.8,534.3 999.6,526.0 1000.5,524.0 1004.4,522.1 1001.3,516.8 1004.9,513.0 999.6,506.3 995.9,507.1 991.1,510.7 974.9,524.7 974.9,520.9 973.4,517.9 976.4,517.2 972.8,512.9 974.7,511.2 974.8,509.3 972.1,507.8 970.2,508.4 960,499.3 965,498.2 966.3,493.2 959.8,488.8 956.6,483.6 960.1,478.6 957.3,475.3 951.5,472.9 953.6,471.5 950.5,468.1 954,464.9 955.1,464.3 962.2,467.0 962.4,468.8 965.6,470.6 969.7,470.3 973.9,473.2 975.6,472.9 977.9,468.2 971.9,462.9 969.8,459.4 970.2,457.5 971.8,457.0 973.9,453.8 975.7,454.3 976.2,456.0 979.1,455.7 985.6,462.7 988.5,468.3 996.2,470.3 1000.6,464.1 1006.1,460.7 1007.8,457.1ZM959.5,484.1 958.7,483.0 958.3,484.3ZM950.5,474.6 949.8,473.7 950.4,473.0 950.9,473.7ZM946.7,505.8 938.8,497.8 934.2,498.4 928.6,495.7 929.3,494.8 927,487.3 929.5,481.7 928.1,476.7 924.9,472.5 937.8,469.9 947.9,470.0 947.4,468.8 950.5,468.1 953.6,471.5 951.6,473.2 957.3,475.3 960.1,478.6 956.7,482.8 957.9,486.1 959.8,488.8 966.3,493.2 965,498.2 960,499.3 970.2,508.4 972.1,507.8 974.8,509.3 974.7,511.2 972.8,512.9 976.4,517.2 973.4,517.9 974.9,520.9 974.9,524.7 968.7,525.4 966.5,516.7 963,513.5 962.8,509.1 958,510.8 954.6,508.4 953,508.7 951,504.3ZM950,474.4 950.8,473.1 949.8,473.1ZM353.9,572.8 347.5,581.4 349.9,585.0 348.2,598.5 350.6,612.7 348.2,623.8 346.2,627.9 341.5,631.5 340,635.2 336.2,639.3 335.9,645.2 339.7,658.6 346,663.7 349.6,675.8 361.2,687.0 369,730.8 365.6,733.5 372,748.1 92.7,748.1 96.8,745.2 104.9,746.2 106.9,740.5 114.6,740.3 123.7,737.3 128.1,732.3 131.6,725.2 142.2,719.7 147.7,714.6 152.9,713.4 153.6,710.9 150.2,707.8 150.3,696.8 156.7,695.8 163.6,692.7 165.7,687.1 172.9,685.7 192.9,686.2 192.7,680.7 195.6,677.6 189.3,670.1 185.5,657.4 186.3,651.5 183.7,632.5 184.6,630.2 182.7,626.8 183.6,623.4 178.1,618.2 176.7,615.0 181.7,615.3 185.6,613.2 195.2,603.8 206.1,597.0 212.2,597.7 218.2,589.9 233.6,581.4 255.5,579.5 261.8,575.1 270.7,574.9 275,572.5 291,572.5 299.8,578.4 312.4,573.2 315.4,571.5 316.7,568.9 319.3,568.0 320.8,569.9 326.6,571.9 331.7,570.7 331.1,567.8 334.8,568.6 342.7,573.4 353.6,571.5ZM530,454.4 530.3,449.6 529,447.2 535.9,435.9 537.3,439.9 541.8,438.3 544.7,443.2 549.4,447.2 550.3,453.2 548.1,462.6 548.8,468.5 552.4,476.7 556.1,477.3 557.7,484.0 556.4,487.0 554,488.2 551.6,496.0 545.9,499.2 547.1,503.4 545.8,503.6 544.2,507.0 540.8,505.7 538.4,497.7 532.3,493.8 529.7,489.1 531.9,489.1 529.9,483.0 532,476.6 531.6,464.9 533.8,459.8 533.9,456.3Z", "pts": {"london": [211, 226], "paris": [252, 288], "berlin": [433, 201], "vienna": [481, 304], "petersburg": [710, 25], "moscow": [829, 125], "sarajevo": [515, 407], "belgrade": [548, 385], "brussels": [284, 241], "tangier": [118, 599], "agadir": [56, 726], "constantinople": [688, 475], "rome": [418, 454], "kiel": [379, 159], "portsmouth": [195, 242]}};
+/* ============================================================
+   CONTENT — Balance of Power 1914: the causes of World War I.
+   Internal keys: E = the Allies (Triple Entente), S = the Central Powers.
+   lean: + leans Allies, - leans Central Powers.
+   Every turn and action is tagged with one MAIN cause.
+   ============================================================ */
+
+const SIDES = {
+  E: { key:"E", ruler:{en:"the Allies",es:"los Aliados",prs:"متحدین"},
+       short:{en:"Allies",es:"Aliados",prs:"متحدین"},
+       land:{en:"the Allies",es:"los Aliados",prs:"متحدین"},
+       members:{en:"Britain, France and Russia",es:"Gran Bretaña, Francia y Rusia",prs:"بریتانیا، فرانسه و روسیه"},
+       advisor:{en:"Foreign minister",es:"Ministro de exteriores",prs:"وزیر خارجه"},
+       home:"britain", homes:["britain","france","russia"], port:"london", color:"#2f6bd0" },
+  S: { key:"S", ruler:{en:"the Central Powers",es:"las Potencias Centrales",prs:"قدرت‌های مرکزی"},
+       short:{en:"Central Powers",es:"Potencias Centrales",prs:"قدرت‌های مرکزی"},
+       land:{en:"the Central Powers",es:"las Potencias Centrales",prs:"قدرت‌های مرکزی"},
+       members:{en:"Germany and Austria-Hungary",es:"Alemania y Austria-Hungría",prs:"آلمان و اتریش-هنگری"},
+       advisor:{en:"Foreign minister",es:"Ministro de exteriores",prs:"وزیر خارجه"},
+       home:"germany", homes:["germany","austria"], port:"berlin", color:"#b8452f" }
+};
+
+const CAUSES = {
+  M:{icon:"🪖", color:"#8e5a2b", name:{en:"Militarism",es:"Militarismo",prs:"نظامی‌گری"}, short:{en:"Weapons and armies",es:"Armas y ejércitos",prs:"سلاح و اردو"}},
+  A:{icon:"🤝", color:"#2f6bd0", name:{en:"Alliances",es:"Alianzas",prs:"اتحادها"}, short:{en:"Promises to help friends",es:"Promesas de ayudar a amigos",prs:"وعدهٔ کمک به دوستان"}},
+  I:{icon:"🌍", color:"#2e9d5b", name:{en:"Imperialism",es:"Imperialismo",prs:"امپریالیزم"}, short:{en:"Racing for colonies",es:"Carrera por colonias",prs:"مسابقه برای مستعمره"}},
+  N:{icon:"🔥", color:"#d64545", name:{en:"Nationalism",es:"Nacionalismo",prs:"ملی‌گرایی"}, short:{en:"Pride in your nation",es:"Orgullo por tu nación",prs:"افتخار به ملت خود"}}
+};
+
+const REGIONS = {
+  britain:{home:"E", name:{en:"Britain",es:"Gran Bretaña",prs:"بریتانیا"},
+    info:{en:"Britain rules the biggest empire in the world. Its navy is the strongest. It is an island, so it needs ships.",
+          es:"Gran Bretaña gobierna el imperio más grande del mundo. Su marina es la más fuerte. Es una isla, así que necesita barcos.",
+          prs:"بریتانیا بر بزرگ‌ترین امپراتوری دنیا حکومت می‌کند. نیروی بحری آن قوی‌ترین است. یک جزیره است، پس به کشتی نیاز دارد."}},
+  france:{home:"E", name:{en:"France",es:"Francia",prs:"فرانسه"},
+    info:{en:"France lost land to Germany in 1871. Many French people want it back. France has colonies in Africa.",
+          es:"Francia perdió tierras frente a Alemania en 1871. Muchos franceses las quieren recuperar. Francia tiene colonias en África.",
+          prs:"فرانسه در سال ۱۸۷۱ زمین‌هایی را به آلمان باخت. بسیاری از فرانسوی‌ها آن را پس می‌خواهند. فرانسه در افریقا مستعمره دارد."}},
+  russia:{home:"E", name:{en:"Russia",es:"Rusia",prs:"روسیه"},
+    info:{en:"Russia is huge. It has the biggest army. But it is slow and poor. Russia says it protects Slavic peoples, like the Serbs.",
+          es:"Rusia es enorme. Tiene el ejército más grande. Pero es lenta y pobre. Rusia dice que protege a los pueblos eslavos, como los serbios.",
+          prs:"روسیه بسیار بزرگ است. بزرگ‌ترین اردو را دارد. اما کند و فقیر است. روسیه می‌گوید از مردمان اسلاو، مثل صرب‌ها، حمایت می‌کند."}},
+  germany:{home:"S", name:{en:"Germany",es:"Alemania",prs:"آلمان"},
+    info:{en:"Germany is a new country. It united in 1871. It has strong factories and the best-trained army. Its Kaiser wants colonies and a big navy.",
+          es:"Alemania es un país nuevo. Se unió en 1871. Tiene fábricas fuertes y el ejército mejor entrenado. Su káiser quiere colonias y una gran marina.",
+          prs:"آلمان یک کشور نو است. در سال ۱۸۷۱ متحد شد. فابریکه‌های قوی و بهترین اردوی آموزش‌دیده را دارد. قیصر آن مستعمره و یک نیروی بحری بزرگ می‌خواهد."}},
+  austria:{home:"S", name:{en:"Austria-Hungary",es:"Austria-Hungría",prs:"اتریش-هنگری"},
+    info:{en:"Austria-Hungary is an old empire of many nations. Germans, Hungarians, Czechs, Serbs and more live here. It is afraid of nationalism.",
+          es:"Austria-Hungría es un viejo imperio de muchas naciones. Aquí viven alemanes, húngaros, checos, serbios y más. Tiene miedo del nacionalismo.",
+          prs:"اتریش-هنگری یک امپراتوری کهنه با ملت‌های زیاد است. آلمانی‌ها، هنگری‌ها، چک‌ها، صرب‌ها و دیگران اینجا زندگی می‌کنند. از ملی‌گرایی می‌ترسد."}},
+  serbia:{w:3, lean:50, real:"E", name:{en:"Serbia",es:"Serbia",prs:"صربستان"},
+    info:{en:"Serbia is small and proud. Serbian nationalists want all Serbs in one country. Russia is its friend.",
+          es:"Serbia es pequeña y orgullosa. Los nacionalistas serbios quieren a todos los serbios en un solo país. Rusia es su amiga.",
+          prs:"صربستان کوچک و مغرور است. ملی‌گرایان صرب می‌خواهند همهٔ صرب‌ها در یک کشور باشند. روسیه دوست آن است."}},
+  belgium:{w:2, lean:0, real:"E", name:{en:"Belgium",es:"Bélgica",prs:"بلجیم"},
+    info:{en:"Belgium is small and neutral. Neutral means it does not take sides. Britain promised to protect it.",
+          es:"Bélgica es pequeña y neutral. Neutral significa que no toma partido. Gran Bretaña prometió protegerla.",
+          prs:"بلجیم کوچک و بی‌طرف است. بی‌طرف یعنی طرف هیچ کس را نمی‌گیرد. بریتانیا وعده داده از آن حمایت کند."}},
+  italy:{w:3, lean:-30, real:"E", name:{en:"Italy",es:"Italia",prs:"ایتالیا"},
+    info:{en:"Italy is in the Triple Alliance with Germany and Austria-Hungary. But Italy wants land from Austria. Will it stay?",
+          es:"Italia está en la Triple Alianza con Alemania y Austria-Hungría. Pero Italia quiere tierras de Austria. ¿Se quedará?",
+          prs:"ایتالیا با آلمان و اتریش-هنگری در اتحاد سه‌گانه است. اما ایتالیا زمین‌هایی از اتریش می‌خواهد. آیا می‌ماند؟"}},
+  ottoman:{w:3, lean:-10, real:"S", name:{en:"Ottoman Empire",es:"Imperio otomano",prs:"امپراتوری عثمانی"},
+    info:{en:"The Ottoman Empire is old and weak. It controls the sea road from the Black Sea to the Mediterranean. Russia wants that road.",
+          es:"El Imperio otomano es viejo y débil. Controla la ruta del mar Negro al Mediterráneo. Rusia quiere esa ruta.",
+          prs:"امپراتوری عثمانی کهنه و ضعیف است. راه دریایی از بحیرهٔ سیاه به مدیترانه را کنترول می‌کند. روسیه آن راه را می‌خواهد."}},
+  bulgaria:{w:1, lean:-10, real:"S", name:{en:"Bulgaria",es:"Bulgaria",prs:"بلغاریا"},
+    info:{en:"Bulgaria fought in the Balkan Wars. It lost land to Serbia. It is angry.",
+          es:"Bulgaria luchó en las guerras de los Balcanes. Perdió tierras frente a Serbia. Está enojada.",
+          prs:"بلغاریا در جنگ‌های بالکان جنگید. زمین‌هایی را به صربستان باخت. خشمگین است."}},
+  romania:{w:2, lean:-10, real:"E", name:{en:"Romania",es:"Rumania",prs:"رومانیا"},
+    info:{en:"Romania has a secret deal with Austria-Hungary. But many Romanians live inside Austria-Hungary. They want to join Romania.",
+          es:"Rumania tiene un acuerdo secreto con Austria-Hungría. Pero muchos rumanos viven dentro de Austria-Hungría. Quieren unirse a Rumania.",
+          prs:"رومانیا با اتریش-هنگری یک توافق پنهانی دارد. اما بسیاری از رومانیایی‌ها داخل اتریش-هنگری زندگی می‌کنند. آن‌ها می‌خواهند به رومانیا بپیوندند."}},
+  greece:{w:1, lean:10, real:"E", name:{en:"Greece",es:"Grecia",prs:"یونان"},
+    info:{en:"Greece won land in the Balkan Wars. Its king is family with the Kaiser. But many Greeks like Britain.",
+          es:"Grecia ganó tierras en las guerras de los Balcanes. Su rey es familia del káiser. Pero muchos griegos prefieren a Gran Bretaña.",
+          prs:"یونان در جنگ‌های بالکان زمین به دست آورد. پادشاه آن با قیصر خویشاوند است. اما بسیاری از یونانی‌ها بریتانیا را دوست دارند."}},
+  morocco:{w:2, lean:30, real:"E", name:{en:"Morocco",es:"Marruecos",prs:"مراکش"},
+    info:{en:"Morocco is a kingdom in North Africa. France and Germany both want to control it. It is a test of imperialism.",
+          es:"Marruecos es un reino en el norte de África. Francia y Alemania quieren controlarlo. Es una prueba del imperialismo.",
+          prs:"مراکش یک پادشاهی در شمال افریقا است. فرانسه و آلمان هر دو می‌خواهند آن را کنترول کنند. این یک آزمون امپریالیزم است."}}
+};
+
+const ACTIONS = {
+  friend:{icon:"🤝", cost:1, lean:10, tension:0, protest:0, cause:"A",
+    name:{en:"Make friends",es:"Hacer amigos",prs:"دوستی کردن"},
+    desc:{en:"Send diplomats and letters. Safe and cheap.",es:"Envía diplomáticos y cartas. Seguro y barato.",prs:"دیپلمات و نامه بفرست. بی‌خطر و ارزان."}},
+  gold:{icon:"📜", cost:2, lean:18, tension:3, protest:0.15, cause:"A",
+    name:{en:"Sign a treaty",es:"Firmar un tratado",prs:"امضای معاهده"},
+    desc:{en:"Promise to help them in a war. Money and loans too.",es:"Promete ayudarlos en una guerra. También dinero y préstamos.",prs:"وعده بده در جنگ کمک کنی. با پول و قرضه."}},
+  soldiers:{icon:"⚔️", cost:3, lean:30, tension:10, protest:0.55, cause:"M",
+    name:{en:"Send soldiers",es:"Enviar soldados",prs:"فرستادن سرباز"},
+    desc:{en:"A strong move. Your rival may get angry.",es:"Una jugada fuerte. Tu rival puede enojarse.",prs:"یک حرکت قوی. رقیب تو ممکن است عصبانی شود."}},
+  stir:{icon:"🔥", cost:2, lean:20, tension:8, protest:0.45, cause:"N",
+    name:{en:"Stir up nationalism",es:"Avivar el nacionalismo",prs:"تحریک ملی‌گرایی"},
+    desc:{en:"Help groups who want their own nation. Only works where your rival is stronger.",
+          es:"Ayuda a grupos que quieren su propia nación. Solo funciona donde tu rival es más fuerte.",
+          prs:"به گروه‌هایی کمک کن که ملت خود را می‌خواهند. فقط جایی کار می‌کند که رقیب تو قوی‌تر است."}},
+  ships:{icon:"🪖", cost:2, home:true, tension:3, cause:"M",
+    name:{en:"Build up army & navy",es:"Aumentar ejército y marina",prs:"تقویت اردو و نیروی بحری"},
+    desc:{en:"The arms race. More strength helps in crises. It also scares your rival.",es:"La carrera de armas. Más fuerza ayuda en las crisis. También asusta a tu rival.",prs:"مسابقهٔ تسلیحاتی. قدرت بیشتر در بحران کمک می‌کند. رقیب تو را هم می‌ترساند."}},
+  taxes:{icon:"🪙", cost:0, home:true, tension:0,
+    name:{en:"Collect taxes",es:"Cobrar impuestos",prs:"جمع کردن مالیات"},
+    desc:{en:"Get 2 gold. Use this when you are low on gold.",es:"Recibe 2 de oro. Úsalo cuando tengas poco oro.",prs:"۲ طلا بگیر. وقتی طلای کم داری از این استفاده کن."}}
+};
+
+const INTRO_FACTS = [
+  {en:"It is 1898. Europe rules much of the world.",es:"Es 1898. Europa gobierna gran parte del mundo.",prs:"سال ۱۸۹۸ است. اروپا بر بخش بزرگی از دنیا حکومت می‌کند."},
+  {en:"Five great powers watch each other closely.",es:"Cinco grandes potencias se vigilan de cerca.",prs:"پنج قدرت بزرگ همدیگر را از نزدیک زیر نظر دارند."},
+  {en:"They build bigger armies and navies every year.",es:"Cada año construyen ejércitos y marinas más grandes.",prs:"هر سال اردو و نیروی بحری بزرگ‌تر می‌سازند."},
+  {en:"They make promises to help each other in a war.",es:"Hacen promesas de ayudarse en una guerra.",prs:"وعده می‌دهند که در جنگ به همدیگر کمک کنند."},
+  {en:"They race to take colonies in Africa and Asia.",es:"Compiten por tomar colonias en África y Asia.",prs:"برای گرفتن مستعمره در افریقا و آسیا مسابقه می‌دهند."},
+  {en:"Many peoples want their own nation.",es:"Muchos pueblos quieren su propia nación.",prs:"بسیاری از مردمان ملت خود را می‌خواهند."},
+  {en:"Your job: grow your power. But every move can push Europe closer to war.",es:"Tu trabajo: hacer crecer tu poder. Pero cada jugada puede acercar a Europa a la guerra.",prs:"وظیفهٔ تو: قدرتت را بیشتر کن. اما هر حرکت می‌تواند اروپا را به جنگ نزدیک‌تر کند."}
+];
+
+const STEPS = [
+  {icon:"📜", en:"Read the news. Make one choice.", es:"Lee las noticias. Haz una elección.", prs:"خبر را بخوان. یک انتخاب کن."},
+  {icon:"🗺️", en:"Make 2 moves. Tap a place on the map. Pick an action.", es:"Haz 2 jugadas. Toca un lugar en el mapa. Elige una acción.", prs:"۲ حرکت کن. روی یک جا در نقشه بزن. یک کار را انتخاب کن."},
+  {icon:"♟️", en:"Your rival moves. Sometimes you must answer.", es:"Tu rival juega. A veces tienes que responder.", prs:"رقیب تو حرکت می‌کند. گاهی باید جواب بدهی."},
+  {icon:"🧨", en:"Watch the four causes grow: M-A-I-N.", es:"Mira crecer las cuatro causas: M-A-I-N.", prs:"رشد چهار علت را ببین: M-A-I-N."}
+];
+
+const GOAL = {en:"Goal: GROW more power than your rival by 1914. Every move feeds one cause of war: Militarism, Alliances, Imperialism or Nationalism. Watch the War meter. If it hits 100, war comes early.",
+  es:"Meta: CRECER en poder más que tu rival antes de 1914. Cada jugada alimenta una causa de la guerra: militarismo, alianzas, imperialismo o nacionalismo. Mira el medidor de guerra. Si llega a 100, la guerra llega antes.",
+  prs:"هدف: تا سال ۱۹۱۴ بیشتر از رقیب خود قدرت به دست بیاور. هر حرکت به یکی از علت‌های جنگ کمک می‌کند: نظامی‌گری، اتحادها، امپریالیزم یا ملی‌گرایی. مترِ جنگ را ببین. اگر به ۱۰۰ برسد، جنگ زودتر می‌آید."};
+
+const PREDICT = [
+  {en:"A strong army keeps a country safe.",es:"Un ejército fuerte mantiene seguro a un país.",prs:"یک اردوی قوی کشور را در امان نگه می‌دارد."},
+  {en:"Promises to help friends make war less likely.",es:"Las promesas de ayudar a los amigos hacen menos probable la guerra.",prs:"وعدهٔ کمک به دوستان احتمال جنگ را کم می‌کند."},
+  {en:"One small event can start a giant war.",es:"Un evento pequeño puede empezar una guerra gigante.",prs:"یک اتفاق کوچک می‌تواند یک جنگ بسیار بزرگ را شروع کند."},
+  {en:"Pride in your country is always a good thing.",es:"El orgullo por tu país siempre es algo bueno.",prs:"افتخار به کشور همیشه چیز خوبی است."}
+];
+
+/* ---------------- THE EIGHT TURNS ---------------- */
+const TURNS = [
+ { year:1898, cause:"M", title:{en:"The Naval Race",es:"La carrera naval",prs:"مسابقهٔ بحری"}, art:"ships",
+   text:{en:"Britain has the biggest navy in the world. Britain is an island. Its navy keeps it safe. Now Germany's Kaiser Wilhelm II wants a big navy too. Germany passes a law to build many new warships. Britain is worried. Why does Germany need a navy? Who is it for?",
+         es:"Gran Bretaña tiene la marina más grande del mundo. Gran Bretaña es una isla. Su marina la mantiene segura. Ahora el káiser Guillermo II de Alemania también quiere una gran marina. Alemania aprueba una ley para construir muchos barcos de guerra nuevos. Gran Bretaña está preocupada. ¿Para qué necesita Alemania una marina? ¿Contra quién es?",
+         prs:"بریتانیا بزرگ‌ترین نیروی بحری دنیا را دارد. بریتانیا یک جزیره است. نیروی بحری آن را در امان نگه می‌دارد. حالا قیصر ویلهلم دوم آلمان هم یک نیروی بحری بزرگ می‌خواهد. آلمان قانونی تصویب می‌کند تا کشتی‌های جنگی نو و زیادی بسازد. بریتانیا نگران است. آلمان چرا نیروی بحری لازم دارد؟ برای مقابله با چه کسی؟"},
+   E:[ {t:{en:"Build even more warships.",es:"Construye todavía más barcos de guerra.",prs:"کشتی‌های جنگی بیشتری بساز."}, fx:{navy:1, tension:8}},
+       {t:{en:"Ask Germany to slow down.",es:"Pide a Alemania que vaya más despacio.",prs:"از آلمان بخواه آهسته‌تر برود."}, fx:{tension:-4, respect:-1}},
+       {t:{en:"Look for new friends in Europe.",es:"Busca nuevos amigos en Europa.",prs:"در اروپا دوستان نو پیدا کن."}, fx:{lean:{italy:10}, tension:2}} ],
+   S:[ {t:{en:"Build a giant navy.",es:"Construye una marina gigante.",prs:"یک نیروی بحری بسیار بزرگ بساز."}, fx:{navy:2, gold:-2, tension:10}},
+       {t:{en:"Build a bigger army instead.",es:"Mejor construye un ejército más grande.",prs:"به جای آن اردوی بزرگ‌تر بساز."}, fx:{navy:1, tension:5}},
+       {t:{en:"Spend the money on factories.",es:"Gasta el dinero en fábricas.",prs:"پول را برای فابریکه‌ها خرچ کن."}, fx:{gold:3}} ],
+   real:{en:"Germany builds a big navy. Britain builds even more ships. A naval race begins. Each side feels less safe, not more.",
+         es:"Alemania construye una gran marina. Gran Bretaña construye todavía más barcos. Empieza una carrera naval. Cada lado se siente menos seguro, no más.",
+         prs:"آلمان یک نیروی بحری بزرگ می‌سازد. بریتانیا کشتی‌های بیشتری می‌سازد. یک مسابقهٔ بحری شروع می‌شود. هر طرف کمتر احساس امنیت می‌کند، نه بیشتر."}},
+
+ { year:1904, cause:"A", title:{en:"Old Enemies Become Friends",es:"Viejos enemigos se hacen amigos",prs:"دشمنان قدیمی دوست می‌شوند"}, art:"hands",
+   text:{en:"Britain and France are old enemies. They fought many wars. They fight over colonies in Africa. Now they are both afraid of Germany. So they make a deal. Britain gets Egypt. France gets Morocco. They call it the Entente Cordiale. That means “friendly agreement.” A few years later, Russia joins them. Now Germany feels surrounded.",
+         es:"Gran Bretaña y Francia son viejos enemigos. Pelearon muchas guerras. Pelean por colonias en África. Ahora las dos le tienen miedo a Alemania. Entonces hacen un trato. Gran Bretaña se queda con Egipto. Francia se queda con Marruecos. Lo llaman la Entente Cordial. Significa “acuerdo amistoso”. Unos años después, Rusia se une a ellas. Ahora Alemania se siente rodeada.",
+         prs:"بریتانیا و فرانسه دشمنان قدیمی هستند. جنگ‌های زیادی کردند. بر سر مستعمره‌ها در افریقا دعوا دارند. حالا هر دو از آلمان می‌ترسند. پس یک توافق می‌کنند. بریتانیا مصر را می‌گیرد. فرانسه مراکش را می‌گیرد. اسم آن را «انتانت کوردیال» می‌گذارند. یعنی «توافق دوستانه». چند سال بعد، روسیه هم به آن‌ها می‌پیوندد. حالا آلمان احساس می‌کند محاصره شده است."},
+   E:[ {t:{en:"Sign the friendly agreement.",es:"Firma el acuerdo amistoso.",prs:"توافق دوستانه را امضا کن."}, fx:{lean:{morocco:15}, tension:6, respect:1}},
+       {t:{en:"Invite Russia in too.",es:"Invita también a Rusia.",prs:"روسیه را هم دعوت کن."}, fx:{navy:1, tension:8}},
+       {t:{en:"Stay friends, but make no war promises.",es:"Sean amigos, pero sin promesas de guerra.",prs:"دوست بمانید، اما وعدهٔ جنگ ندهید."}, fx:{tension:-3}} ],
+   S:[ {t:{en:"Make the Triple Alliance stronger.",es:"Haz más fuerte la Triple Alianza.",prs:"اتحاد سه‌گانه را قوی‌تر کن."}, fx:{lean:{italy:15}, tension:6}},
+       {t:{en:"Make friends with the Ottoman Empire.",es:"Hazte amigo del Imperio otomano.",prs:"با امپراتوری عثمانی دوست شو."}, fx:{lean:{ottoman:15}, tension:4}},
+       {t:{en:"Try to split Britain and France apart.",es:"Intenta separar a Gran Bretaña y Francia.",prs:"تلاش کن بریتانیا و فرانسه را از هم جدا کنی."}, fx:{tension:5, respect:1}} ],
+   real:{en:"Britain and France sign the agreement. Soon Russia joins them. Europe is now two teams: the Triple Entente and the Triple Alliance.",
+         es:"Gran Bretaña y Francia firman el acuerdo. Pronto Rusia se une. Europa ahora tiene dos equipos: la Triple Entente y la Triple Alianza.",
+         prs:"بریتانیا و فرانسه توافق را امضا می‌کنند. به زودی روسیه هم می‌پیوندد. حالا اروپا دو تیم دارد: انتانت سه‌گانه و اتحاد سه‌گانه."}},
+
+ { year:1905, cause:"I", title:{en:"Crisis in Morocco",es:"Crisis en Marruecos",prs:"بحران در مراکش"}, art:"globe",
+   text:{en:"Morocco is in North Africa. France wants to control it. Kaiser Wilhelm sails to Morocco. He gives a speech. He says Morocco should be free. Is he really helping Morocco? No. He wants to test Britain and France. Will their friendship break?",
+         es:"Marruecos está en el norte de África. Francia quiere controlarlo. El káiser Guillermo navega a Marruecos. Da un discurso. Dice que Marruecos debe ser libre. ¿De verdad está ayudando a Marruecos? No. Quiere probar a Gran Bretaña y Francia. ¿Se romperá su amistad?",
+         prs:"مراکش در شمال افریقا است. فرانسه می‌خواهد آن را کنترول کند. قیصر ویلهلم با کشتی به مراکش می‌رود. یک سخنرانی می‌کند. می‌گوید مراکش باید آزاد باشد. آیا واقعاً به مراکش کمک می‌کند؟ نه. او می‌خواهد بریتانیا و فرانسه را آزمایش کند. آیا دوستی آن‌ها می‌شکند؟"},
+   E:[ {t:{en:"Stand together. Back France.",es:"Manténganse unidos. Apoyen a Francia.",prs:"با هم بایستید. از فرانسه حمایت کنید."}, fx:{lean:{morocco:20}, tension:10}},
+       {t:{en:"Hold a big meeting of all the powers.",es:"Haz una gran reunión de todas las potencias.",prs:"یک جلسهٔ بزرگ با همهٔ قدرت‌ها برگزار کن."}, fx:{lean:{morocco:10}, tension:-3, respect:1}},
+       {t:{en:"Let Germany have a share.",es:"Deja que Alemania tenga una parte.",prs:"بگذار آلمان هم سهمی بگیرد."}, fx:{lean:{morocco:-15}, tension:-8}} ],
+   S:[ {t:{en:"Demand a share of Morocco.",es:"Exige una parte de Marruecos.",prs:"سهمی از مراکش بخواه."}, fx:{lean:{morocco:15}, tension:10}},
+       {t:{en:"Ask for a big meeting.",es:"Pide una gran reunión.",prs:"یک جلسهٔ بزرگ بخواه."}, fx:{tension:-3}},
+       {t:{en:"Send warships to show strength.",es:"Envía barcos de guerra para mostrar fuerza.",prs:"برای نشان دادن قدرت کشتی جنگی بفرست."}, fx:{navy:1, tension:12}} ],
+   real:{en:"The powers meet at Algeciras, in Spain. Almost everyone backs France. Germany is embarrassed. The Entente gets stronger.",
+         es:"Las potencias se reúnen en Algeciras, en España. Casi todos apoyan a Francia. Alemania queda avergonzada. La Entente se hace más fuerte.",
+         prs:"قدرت‌ها در الخثیراس در هسپانیه جمع می‌شوند. تقریباً همه از فرانسه حمایت می‌کنند. آلمان شرمنده می‌شود. انتانت قوی‌تر می‌شود."}},
+
+ { year:1906, cause:"M", title:{en:"The Dreadnought",es:"El Dreadnought",prs:"درِدنات"}, art:"ships",
+   text:{en:"Britain builds a new battleship. It is called HMS Dreadnought. It is faster than any ship before. It has bigger guns. Now every other warship is old. So the race starts again from zero. Germany starts building its own dreadnoughts.",
+         es:"Gran Bretaña construye un nuevo acorazado. Se llama HMS Dreadnought. Es más rápido que cualquier barco anterior. Tiene cañones más grandes. Ahora todos los otros barcos de guerra son viejos. Así que la carrera empieza otra vez desde cero. Alemania empieza a construir sus propios dreadnoughts.",
+         prs:"بریتانیا یک کشتی جنگی نو می‌سازد. اسم آن «اچ‌ام‌اس درِدنات» است. از هر کشتی قبلی سریع‌تر است. توپ‌های بزرگ‌تری دارد. حالا همهٔ کشتی‌های جنگی دیگر کهنه شده‌اند. پس مسابقه دوباره از صفر شروع می‌شود. آلمان شروع به ساختن درِدنات‌های خودش می‌کند."},
+   E:[ {t:{en:"Build more dreadnoughts fast.",es:"Construye más dreadnoughts rápido.",prs:"زود درِدنات‌های بیشتری بساز."}, fx:{navy:2, gold:-3, tension:10}},
+       {t:{en:"Offer Germany a deal: fewer ships.",es:"Ofrece a Alemania un trato: menos barcos.",prs:"به آلمان توافقی پیشنهاد کن: کشتی کمتر."}, fx:{tension:-6}},
+       {t:{en:"Spend the money on the army.",es:"Gasta el dinero en el ejército.",prs:"پول را برای اردو خرچ کن."}, fx:{navy:1, gold:-1, tension:5}} ],
+   S:[ {t:{en:"Copy it. Build our own dreadnoughts.",es:"Cópialo. Construye nuestros propios dreadnoughts.",prs:"از آن کاپی کن. درِدنات خودمان را بساز."}, fx:{navy:2, gold:-3, tension:10}},
+       {t:{en:"Build the army instead.",es:"Mejor construye el ejército.",prs:"به جای آن اردو را بساز."}, fx:{navy:1, tension:5}},
+       {t:{en:"Talk with Britain about limits.",es:"Habla con Gran Bretaña sobre límites.",prs:"با بریتانیا دربارهٔ محدودیت صحبت کن."}, fx:{tension:-6, respect:-1}} ],
+   real:{en:"Both sides build dreadnoughts. Britain builds more. The naval race makes Britain and Germany distrust each other.",
+         es:"Los dos lados construyen dreadnoughts. Gran Bretaña construye más. La carrera naval hace que Gran Bretaña y Alemania desconfíen la una de la otra.",
+         prs:"هر دو طرف درِدنات می‌سازند. بریتانیا بیشتر می‌سازد. مسابقهٔ بحری باعث می‌شود بریتانیا و آلمان به همدیگر اعتماد نکنند."}},
+
+ { year:1908, cause:"N", title:{en:"Austria Takes Bosnia",es:"Austria toma Bosnia",prs:"اتریش بوسنیا را می‌گیرد"}, art:"flag",
+   text:{en:"Bosnia is in the Balkans. Austria-Hungary already controls it. Now Austria-Hungary makes it officially part of its empire. Many Serbs live in Bosnia. Serbia is furious. Serbian nationalists want all Serbs in one country. Russia is Serbia's friend. Will Russia fight?",
+         es:"Bosnia está en los Balcanes. Austria-Hungría ya la controla. Ahora Austria-Hungría la hace parte oficial de su imperio. Muchos serbios viven en Bosnia. Serbia está furiosa. Los nacionalistas serbios quieren a todos los serbios en un solo país. Rusia es amiga de Serbia. ¿Luchará Rusia?",
+         prs:"بوسنیا در بالکان است. اتریش-هنگری از قبل آن را کنترول می‌کند. حالا اتریش-هنگری آن را رسماً بخشی از امپراتوری خود می‌سازد. بسیاری از صرب‌ها در بوسنیا زندگی می‌کنند. صربستان بسیار خشمگین است. ملی‌گرایان صرب می‌خواهند همهٔ صرب‌ها در یک کشور باشند. روسیه دوست صربستان است. آیا روسیه می‌جنگد؟"},
+   E:[ {t:{en:"Back Serbia. Threaten Austria.",es:"Apoya a Serbia. Amenaza a Austria.",prs:"از صربستان حمایت کن. اتریش را تهدید کن."}, fx:{lean:{serbia:15}, tension:14}},
+       {t:{en:"Protest, but do not fight.",es:"Protesta, pero no luches.",prs:"اعتراض کن، اما نجنگ."}, fx:{lean:{serbia:5}, tension:3, respect:-1}},
+       {t:{en:"Tell Serbia to calm down.",es:"Dile a Serbia que se calme.",prs:"به صربستان بگو آرام باشد."}, fx:{lean:{serbia:-10}, tension:-6}} ],
+   S:[ {t:{en:"Germany backs Austria all the way.",es:"Alemania apoya a Austria hasta el final.",prs:"آلمان تا آخر از اتریش حمایت می‌کند."}, fx:{lean:{serbia:-10}, tension:12, respect:2}},
+       {t:{en:"Offer Serbia money to stay quiet.",es:"Ofrece dinero a Serbia para que se calle.",prs:"به صربستان پول پیشنهاد کن تا ساکت بماند."}, fx:{gold:-2, lean:{serbia:10}, tension:-3}},
+       {t:{en:"Let Austria handle it alone.",es:"Deja que Austria lo resuelva sola.",prs:"بگذار اتریش خودش آن را حل کند."}, fx:{tension:-2}} ],
+   real:{en:"Germany backs Austria-Hungary. Russia is not ready for war, so it backs down. Russia feels shamed. It promises itself: next time, we will not back down.",
+         es:"Alemania apoya a Austria-Hungría. Rusia no está lista para la guerra, así que se echa atrás. Rusia se siente avergonzada. Se promete: la próxima vez, no nos echaremos atrás.",
+         prs:"آلمان از اتریش-هنگری حمایت می‌کند. روسیه برای جنگ آماده نیست، پس عقب‌نشینی می‌کند. روسیه احساس شرم می‌کند. با خود عهد می‌کند: دفعهٔ بعد عقب‌نشینی نمی‌کنیم."}},
+
+ { year:1911, cause:"I", title:{en:"The Gunboat at Agadir",es:"El cañonero en Agadir",prs:"کشتی توپ‌دار در اگادیر"}, art:"globe",
+   text:{en:"France sends soldiers deeper into Morocco. So Germany sends a small warship, the Panther, to the port of Agadir. Germany wants land in Africa in return. Britain gives a strong speech. It says it will stand with France. People in Europe start to talk about war.",
+         es:"Francia envía soldados más adentro de Marruecos. Entonces Alemania envía un pequeño barco de guerra, el Panther, al puerto de Agadir. Alemania quiere tierras en África a cambio. Gran Bretaña da un discurso fuerte. Dice que estará con Francia. La gente en Europa empieza a hablar de guerra.",
+         prs:"فرانسه سربازان را به داخل مراکش می‌فرستد. پس آلمان یک کشتی جنگی کوچک به نام «پانتر» را به بندر اگادیر می‌فرستد. آلمان در عوض زمینی در افریقا می‌خواهد. بریتانیا یک سخنرانی سخت می‌کند. می‌گوید کنار فرانسه می‌ایستد. مردم اروپا شروع به صحبت دربارهٔ جنگ می‌کنند."},
+   E:[ {t:{en:"Stand with France. Warn Germany.",es:"Apoya a Francia. Advierte a Alemania.",prs:"کنار فرانسه بایست. به آلمان هشدار بده."}, fx:{lean:{morocco:20}, tension:12}},
+       {t:{en:"Give Germany some land in Central Africa.",es:"Dale a Alemania tierras en África central.",prs:"به آلمان زمینی در افریقای مرکزی بده."}, fx:{lean:{morocco:15}, gold:-2, tension:-4}},
+       {t:{en:"Stay quiet.",es:"Quédate callado.",prs:"ساکت بمان."}, fx:{lean:{morocco:-10}}} ],
+   S:[ {t:{en:"Keep the gunboat there. Demand land.",es:"Deja el cañonero allí. Exige tierras.",prs:"کشتی توپ‌دار را آنجا نگه دار. زمین بخواه."}, fx:{gold:2, tension:12}},
+       {t:{en:"Take some land in Central Africa and leave.",es:"Toma tierras en África central y vete.",prs:"زمینی در افریقای مرکزی بگیر و برو."}, fx:{gold:2, tension:-4}},
+       {t:{en:"Send more warships.",es:"Envía más barcos de guerra.",prs:"کشتی‌های جنگی بیشتری بفرست."}, fx:{navy:1, tension:15}} ],
+   real:{en:"Germany gets some land in Central Africa. France takes control of Morocco. But Germany feels cheated. Britain and France grow even closer.",
+         es:"Alemania recibe tierras en África central. Francia toma el control de Marruecos. Pero Alemania se siente engañada. Gran Bretaña y Francia se unen todavía más.",
+         prs:"آلمان زمینی در افریقای مرکزی می‌گیرد. فرانسه کنترول مراکش را به دست می‌گیرد. اما آلمان احساس می‌کند فریب خورده است. بریتانیا و فرانسه باز هم نزدیک‌تر می‌شوند."}},
+
+ { year:1912, cause:"N", title:{en:"The Balkan Wars",es:"Las guerras de los Balcanes",prs:"جنگ‌های بالکان"}, art:"fire",
+   text:{en:"The Ottoman Empire is weak. Serbia, Bulgaria, Greece and Montenegro team up. They attack the Ottomans and win. Then they fight each other over the land. Serbia doubles in size. Austria-Hungary is scared. Why? A big Serbia could pull Serbs out of Austria's empire. People call the Balkans the powder keg of Europe.",
+         es:"El Imperio otomano está débil. Serbia, Bulgaria, Grecia y Montenegro se unen. Atacan a los otomanos y ganan. Luego pelean entre ellos por la tierra. Serbia duplica su tamaño. Austria-Hungría tiene miedo. ¿Por qué? Una Serbia grande podría sacar a los serbios del imperio de Austria. La gente llama a los Balcanes el polvorín de Europa.",
+         prs:"امپراتوری عثمانی ضعیف است. صربستان، بلغاریا، یونان و مونته‌نگرو با هم متحد می‌شوند. به عثمانی‌ها حمله می‌کنند و می‌برند. بعد بر سر زمین با همدیگر می‌جنگند. صربستان دو برابر بزرگ‌تر می‌شود. اتریش-هنگری می‌ترسد. چرا؟ یک صربستان بزرگ می‌تواند صرب‌ها را از امپراتوری اتریش بیرون بکشد. مردم بالکان را «انبار باروت اروپا» می‌نامند."},
+   E:[ {t:{en:"Help Serbia grow stronger.",es:"Ayuda a Serbia a hacerse más fuerte.",prs:"کمک کن صربستان قوی‌تر شود."}, fx:{lean:{serbia:20}, tension:10}},
+       {t:{en:"Make friends with Greece and Romania.",es:"Hazte amigo de Grecia y Rumania.",prs:"با یونان و رومانیا دوست شو."}, fx:{lean:{greece:15, romania:10}, tension:4}},
+       {t:{en:"Call a peace meeting in London.",es:"Convoca una reunión de paz en Londres.",prs:"یک جلسهٔ صلح در لندن برگزار کن."}, fx:{tension:-8, respect:1}} ],
+   S:[ {t:{en:"Help Bulgaria and the Ottomans.",es:"Ayuda a Bulgaria y a los otomanos.",prs:"به بلغاریا و عثمانی‌ها کمک کن."}, fx:{lean:{bulgaria:20, ottoman:10}, tension:8}},
+       {t:{en:"Get ready to crush Serbia.",es:"Prepárate para aplastar a Serbia.",prs:"آماده شو صربستان را له کنی."}, fx:{navy:1, lean:{serbia:-10}, tension:14}},
+       {t:{en:"Call a peace meeting in London.",es:"Convoca una reunión de paz en Londres.",prs:"یک جلسهٔ صلح در لندن برگزار کن."}, fx:{tension:-8, respect:1}} ],
+   real:{en:"The great powers meet in London. They stop the wars, but nothing is really fixed. Serbia is bigger and prouder. Austria-Hungary is more afraid than ever.",
+         es:"Las grandes potencias se reúnen en Londres. Detienen las guerras, pero en realidad nada se arregla. Serbia es más grande y más orgullosa. Austria-Hungría tiene más miedo que nunca.",
+         prs:"قدرت‌های بزرگ در لندن جمع می‌شوند. جنگ‌ها را متوقف می‌کنند، اما در واقع هیچ چیز حل نمی‌شود. صربستان بزرگ‌تر و مغرورتر است. اتریش-هنگری از همیشه بیشتر می‌ترسد."}},
+
+ { year:1914, cause:"N", title:{en:"Shots in Sarajevo",es:"Disparos en Sarajevo",prs:"تیراندازی در سارایوو"}, art:"fire",
+   text:{en:"Archduke Franz Ferdinand will be the next ruler of Austria-Hungary. He visits Sarajevo, in Bosnia. A group called the Black Hand waits for him. They are Serbian nationalists. A young man named Gavrilo Princip shoots and kills the archduke and his wife, Sophie. Austria-Hungary blames Serbia. This is the spark. What happens next?",
+         es:"El archiduque Francisco Fernando será el próximo gobernante de Austria-Hungría. Visita Sarajevo, en Bosnia. Un grupo llamado la Mano Negra lo espera. Son nacionalistas serbios. Un joven llamado Gavrilo Princip dispara y mata al archiduque y a su esposa, Sofía. Austria-Hungría culpa a Serbia. Esta es la chispa. ¿Qué pasa ahora?",
+         prs:"آرشیدوک فرانتس فردیناند حاکم بعدی اتریش-هنگری است. او به سارایوو در بوسنیا می‌رود. گروهی به نام «دست سیاه» منتظر او است. آن‌ها ملی‌گرایان صرب هستند. یک مرد جوان به نام گاوریلو پرینسیپ آرشیدوک و همسرش سوفی را با تفنگ می‌کشد. اتریش-هنگری صربستان را مقصر می‌داند. این جرقه است. بعد چه می‌شود؟"},
+   E:[ {t:{en:"Say Serbia must help find the killers.",es:"Di que Serbia debe ayudar a encontrar a los asesinos.",prs:"بگو صربستان باید در پیدا کردن قاتلان کمک کند."}, fx:{lean:{serbia:-5}, tension:-3, respect:1}},
+       {t:{en:"Promise Serbia: we will protect you.",es:"Promete a Serbia: te protegeremos.",prs:"به صربستان وعده بده: از تو حمایت می‌کنیم."}, fx:{lean:{serbia:15}, tension:12}},
+       {t:{en:"Get the armies ready, just in case.",es:"Prepara los ejércitos, por si acaso.",prs:"اردوها را آماده کن، برای احتیاط."}, fx:{navy:1, tension:10}} ],
+   S:[ {t:{en:"Austria must punish Serbia hard.",es:"Austria debe castigar duro a Serbia.",prs:"اتریش باید صربستان را سخت جزا بدهد."}, fx:{tension:12, respect:1}},
+       {t:{en:"Ask for a fair investigation.",es:"Pide una investigación justa.",prs:"یک تحقیق عادلانه بخواه."}, fx:{tension:-4}},
+       {t:{en:"Get the armies ready, just in case.",es:"Prepara los ejércitos, por si acaso.",prs:"اردوها را آماده کن، برای احتیاط."}, fx:{navy:1, tension:10}} ],
+   real:{en:"Austria-Hungary decides to punish Serbia. Germany promises to back Austria no matter what. Europe has one month of peace left.",
+         es:"Austria-Hungría decide castigar a Serbia. Alemania promete apoyar a Austria pase lo que pase. A Europa le queda un mes de paz.",
+         prs:"اتریش-هنگری تصمیم می‌گیرد صربستان را جزا بدهد. آلمان وعده می‌دهد در هر حال از اتریش حمایت کند. برای اروپا یک ماه صلح باقی مانده است."}}
+];
+
+/* ---------------- THE JULY CRISIS (finale) ---------------- */
+const JULY = [
+ { date:{en:"July 5",es:"5 de julio",prs:"۵ جولای"}, title:{en:"The Blank Check",es:"El cheque en blanco",prs:"چک سفید"},
+   text:{en:"Austria-Hungary asks Germany: will you help us if Russia fights? Germany's answer is called the blank check. It means: we will help you, no matter what.",
+         es:"Austria-Hungría pregunta a Alemania: ¿nos ayudarás si Rusia lucha? La respuesta de Alemania se llama el cheque en blanco. Significa: te ayudaremos, pase lo que pase.",
+         prs:"اتریش-هنگری از آلمان می‌پرسد: اگر روسیه بجنگد، به ما کمک می‌کنی؟ جواب آلمان «چک سفید» نام دارد. یعنی: در هر حال به تو کمک می‌کنیم."},
+   E:[ {t:{en:"Warn Germany: Russia will protect Serbia.",es:"Advierte a Alemania: Rusia protegerá a Serbia.",prs:"به آلمان هشدار بده: روسیه از صربستان حمایت می‌کند."}, calm:false, tension:8},
+       {t:{en:"Stay quiet and wait.",es:"Quédate callado y espera.",prs:"ساکت بمان و صبر کن."}, calm:true, tension:0} ],
+   S:[ {t:{en:"Give Austria the blank check.",es:"Dale a Austria el cheque en blanco.",prs:"به اتریش چک سفید بده."}, calm:false, tension:12},
+       {t:{en:"Tell Austria: be careful. Talk first.",es:"Dile a Austria: ten cuidado. Primero habla.",prs:"به اتریش بگو: احتیاط کن. اول صحبت کن."}, calm:true, tension:-6} ] },
+ { date:{en:"July 23",es:"23 de julio",prs:"۲۳ جولای"}, title:{en:"The Ultimatum",es:"El ultimátum",prs:"اولتیماتوم"},
+   text:{en:"Austria-Hungary sends Serbia a list of very harsh demands. Serbia has 48 hours to say yes to everything. Serbia says yes to almost all of them. But not all.",
+         es:"Austria-Hungría envía a Serbia una lista de exigencias muy duras. Serbia tiene 48 horas para decir que sí a todo. Serbia dice que sí a casi todas. Pero no a todas.",
+         prs:"اتریش-هنگری فهرستی از خواسته‌های بسیار سخت به صربستان می‌فرستد. صربستان ۴۸ ساعت وقت دارد که به همه بله بگوید. صربستان تقریباً به همه بله می‌گوید. اما نه به همه."},
+   E:[ {t:{en:"Promise Serbia full support.",es:"Promete a Serbia todo tu apoyo.",prs:"به صربستان وعدهٔ حمایت کامل بده."}, calm:false, tension:10},
+       {t:{en:"Tell Serbia to accept almost everything.",es:"Dile a Serbia que acepte casi todo.",prs:"به صربستان بگو تقریباً همه را قبول کند."}, calm:true, tension:-5} ],
+   S:[ {t:{en:"Say “almost” is not enough.",es:"Di que “casi” no es suficiente.",prs:"بگو «تقریباً» کافی نیست."}, calm:false, tension:12},
+       {t:{en:"Accept Serbia's answer.",es:"Acepta la respuesta de Serbia.",prs:"جواب صربستان را قبول کن."}, calm:true, tension:-8} ] },
+ { date:{en:"July 30",es:"30 de julio",prs:"۳۰ جولای"}, title:{en:"Russia Mobilizes",es:"Rusia moviliza",prs:"روسیه بسیج می‌کند"},
+   text:{en:"Austria-Hungary declares war on Serbia. Russia is Serbia's friend. So Russia starts to mobilize its giant army. Mobilize means get the army ready for war. But Germany's war plan says: if Russia mobilizes, we must attack first.",
+         es:"Austria-Hungría declara la guerra a Serbia. Rusia es amiga de Serbia. Así que Rusia empieza a movilizar su ejército gigante. Movilizar significa preparar el ejército para la guerra. Pero el plan de guerra de Alemania dice: si Rusia moviliza, debemos atacar primero.",
+         prs:"اتریش-هنگری به صربستان اعلان جنگ می‌کند. روسیه دوست صربستان است. پس روسیه شروع به بسیج اردوی بزرگ خود می‌کند. بسیج یعنی آماده کردن اردو برای جنگ. اما نقشهٔ جنگی آلمان می‌گوید: اگر روسیه بسیج کند، ما باید اول حمله کنیم."},
+   E:[ {t:{en:"Mobilize the whole army.",es:"Moviliza todo el ejército.",prs:"تمام اردو را بسیج کن."}, calm:false, tension:14},
+       {t:{en:"Mobilize only against Austria.",es:"Moviliza solo contra Austria.",prs:"فقط در برابر اتریش بسیج کن."}, calm:true, tension:4} ],
+   S:[ {t:{en:"Declare war on Russia.",es:"Declara la guerra a Rusia.",prs:"به روسیه اعلان جنگ کن."}, calm:false, tension:15},
+       {t:{en:"Ask Russia to stop. Wait.",es:"Pide a Rusia que pare. Espera.",prs:"از روسیه بخواه دست نگه دارد. صبر کن."}, calm:true, tension:-4} ] },
+ { date:{en:"August 4",es:"4 de agosto",prs:"۴ اگست"}, title:{en:"The Road Through Belgium",es:"El camino por Bélgica",prs:"راه از میان بلجیم"},
+   text:{en:"Germany's plan is called the Schlieffen Plan. Beat France fast. Then turn and fight Russia. The fastest road to France goes through Belgium. Belgium is neutral. Britain promised to protect Belgium.",
+         es:"El plan de Alemania se llama el Plan Schlieffen. Vencer a Francia rápido. Luego dar la vuelta y luchar contra Rusia. El camino más rápido a Francia pasa por Bélgica. Bélgica es neutral. Gran Bretaña prometió proteger a Bélgica.",
+         prs:"نقشهٔ آلمان «نقشهٔ شلیفن» نام دارد. فرانسه را زود شکست بده. بعد برگرد و با روسیه بجنگ. سریع‌ترین راه به فرانسه از بلجیم می‌گذرد. بلجیم بی‌طرف است. بریتانیا وعده داده از بلجیم حمایت کند."},
+   E:[ {t:{en:"Defend Belgium. Declare war.",es:"Defiende a Bélgica. Declara la guerra.",prs:"از بلجیم دفاع کن. اعلان جنگ کن."}, calm:false, tension:15},
+       {t:{en:"Stay out of it.",es:"No te metas.",prs:"دخالت نکن."}, calm:true, tension:0} ],
+   S:[ {t:{en:"March through Belgium.",es:"Marcha por Bélgica.",prs:"از میان بلجیم رژه برو."}, calm:false, tension:15},
+       {t:{en:"Attack only in the east.",es:"Ataca solo en el este.",prs:"فقط در شرق حمله کن."}, calm:true, tension:-4} ] }
+];
+/* the real chain reaction, drawn on the map at the end */
+const CHAIN = [
+  {from:"austria", to:"serbia", en:"July 28: Austria-Hungary declares war on Serbia", es:"28 de julio: Austria-Hungría declara la guerra a Serbia", prs:"۲۸ جولای: اتریش-هنگری به صربستان اعلان جنگ می‌کند"},
+  {from:"russia", to:"austria", en:"July 30: Russia mobilizes to protect Serbia", es:"30 de julio: Rusia moviliza para proteger a Serbia", prs:"۳۰ جولای: روسیه برای حمایت از صربستان بسیج می‌کند"},
+  {from:"germany", to:"russia", en:"August 1: Germany declares war on Russia", es:"1 de agosto: Alemania declara la guerra a Rusia", prs:"۱ اگست: آلمان به روسیه اعلان جنگ می‌کند"},
+  {from:"germany", to:"france", en:"August 3: Germany declares war on France", es:"3 de agosto: Alemania declara la guerra a Francia", prs:"۳ اگست: آلمان به فرانسه اعلان جنگ می‌کند"},
+  {from:"germany", to:"belgium", en:"August 4: Germany invades Belgium", es:"4 de agosto: Alemania invade Bélgica", prs:"۴ اگست: آلمان به بلجیم حمله می‌کند"},
+  {from:"britain", to:"germany", en:"August 4: Britain declares war on Germany", es:"4 de agosto: Gran Bretaña declara la guerra a Alemania", prs:"۴ اگست: بریتانیا به آلمان اعلان جنگ می‌کند"}
+];
+const ENDING = {
+  war:{en:"War! One by one, the alliances pull every great power in.",es:"¡Guerra! Una por una, las alianzas arrastran a todas las grandes potencias.",prs:"جنگ! یکی پس از دیگری، اتحادها همهٔ قدرت‌های بزرگ را به جنگ می‌کشند."},
+  peace:{en:"In your game, the July Crisis passes without a world war. But the four causes are still there. The next spark could still set Europe on fire.",
+         es:"En tu juego, la crisis de julio pasa sin una guerra mundial. Pero las cuatro causas siguen ahí. La próxima chispa todavía podría incendiar Europa.",
+         prs:"در بازی تو، بحران جولای بدون جنگ جهانی می‌گذرد. اما چهار علت هنوز وجود دارند. جرقهٔ بعدی هنوز می‌تواند اروپا را آتش بزند."},
+  real:{en:"In real history, every step goes toward war. In one week, the great powers are at war. Later, the Ottoman Empire and Bulgaria join the Central Powers. Italy, Romania and Greece join the Allies. The war lasts four years. About 20 million people die.",
+        es:"En la historia real, cada paso va hacia la guerra. En una semana, las grandes potencias están en guerra. Después, el Imperio otomano y Bulgaria se unen a las Potencias Centrales. Italia, Rumania y Grecia se unen a los Aliados. La guerra dura cuatro años. Mueren unos 20 millones de personas.",
+        prs:"در تاریخ واقعی، هر قدم به طرف جنگ می‌رود. در یک هفته، قدرت‌های بزرگ در جنگ هستند. بعد، امپراتوری عثمانی و بلغاریا به قدرت‌های مرکزی می‌پیوندند. ایتالیا، رومانیا و یونان به متحدین می‌پیوندند. جنگ چهار سال طول می‌کشد. حدود ۲۰ میلیون نفر می‌میرند."}
+};
+
+/* ---------------- READING (after the game) ---------------- */
+const READING = [
+ { title:{en:"M and A: Weapons and Promises",es:"M y A: Armas y promesas",prs:"M و A: سلاح و وعده"}, color:"#1f4e79",
+   text:{en:"What causes World War I? Historians use a word to remember. The word is MAIN. M is for Militarism. Militarism means a country thinks a big army is the answer. Germany and Britain race to build the biggest navy. Every country makes plans for war. A is for Alliances. An alliance is a promise to help a friend in a war. Europe splits into two teams. The Triple Entente is Britain, France and Russia. The Triple Alliance is Germany, Austria-Hungary and Italy. So a small fight can pull in everyone. #Misconception: Alliances always keep the peace. #Truth: Alliances can turn a small war into a world war!",
+         es:"¿Qué causa la Primera Guerra Mundial? Los historiadores usan una palabra para recordar. La palabra es MAIN. M es de Militarismo. Militarismo significa que un país cree que un gran ejército es la respuesta. Alemania y Gran Bretaña compiten por tener la marina más grande. Cada país hace planes de guerra. A es de Alianzas. Una alianza es una promesa de ayudar a un amigo en una guerra. Europa se divide en dos equipos. La Triple Entente es Gran Bretaña, Francia y Rusia. La Triple Alianza es Alemania, Austria-Hungría e Italia. Así, una pelea pequeña puede arrastrar a todos. #Error: Las alianzas siempre mantienen la paz. #Verdad: ¡Las alianzas pueden convertir una guerra pequeña en una guerra mundial!",
+         prs:"علت جنگ جهانی اول چیست؟ تاریخ‌دانان برای به یاد آوردن از یک کلمه استفاده می‌کنند. آن کلمه MAIN است. M برای نظامی‌گری است. نظامی‌گری یعنی یک کشور فکر می‌کند جواب، یک اردوی بزرگ است. آلمان و بریتانیا برای ساختن بزرگ‌ترین نیروی بحری مسابقه می‌دهند. هر کشور برای جنگ نقشه می‌کشد. A برای اتحادها است. اتحاد یعنی وعدهٔ کمک به یک دوست در جنگ. اروپا به دو تیم تقسیم می‌شود. انتانت سه‌گانه بریتانیا، فرانسه و روسیه است. اتحاد سه‌گانه آلمان، اتریش-هنگری و ایتالیا است. پس یک دعوای کوچک می‌تواند همه را به جنگ بکشد. #اشتباه: اتحادها همیشه صلح را نگه می‌دارند. #حقیقت: اتحادها می‌توانند یک جنگ کوچک را به جنگ جهانی تبدیل کنند!"},
+   qs:[ {q:"Militarism means a country thinks … is the answer.", opts:["trade","a big army","a new king"], a:1},
+        {q:"Germany and Britain race to build the biggest …", opts:["navy","factory","city"], a:0},
+        {q:"The Triple Entente is Britain, France and …", opts:["Germany","Italy","Russia"], a:2},
+        {q:"An alliance is a promise to …", opts:["help a friend in a war","pay taxes","build a railroad"], a:0} ] },
+ { title:{en:"I and N: Empires and Pride",es:"I y N: Imperios y orgullo",prs:"I و N: امپراتوری‌ها و افتخار"}, color:"#8e1b26",
+   text:{en:"I is for Imperialism. European countries want colonies in Africa and Asia. Colonies bring raw materials, money and pride. Germany wants more colonies too. So Germany fights with France over Morocco, two times. N is for Nationalism. Nationalism is strong pride in your nation. Some peoples want their own country. Many Serbs live inside Austria-Hungary. They want to join Serbia. Austria-Hungary is afraid. Why? Its empire has many nations. If one leaves, others may leave too. So the Balkans become the powder keg of Europe. One spark can blow it up.",
+         es:"I es de Imperialismo. Los países europeos quieren colonias en África y Asia. Las colonias traen materias primas, dinero y orgullo. Alemania también quiere más colonias. Por eso Alemania pelea con Francia por Marruecos, dos veces. N es de Nacionalismo. El nacionalismo es un fuerte orgullo por tu nación. Algunos pueblos quieren su propio país. Muchos serbios viven dentro de Austria-Hungría. Quieren unirse a Serbia. Austria-Hungría tiene miedo. ¿Por qué? Su imperio tiene muchas naciones. Si una se va, otras pueden irse también. Así, los Balcanes se vuelven el polvorín de Europa. Una chispa puede hacerlo explotar.",
+         prs:"I برای امپریالیزم است. کشورهای اروپایی در افریقا و آسیا مستعمره می‌خواهند. مستعمره‌ها مواد خام، پول و افتخار می‌آورند. آلمان هم مستعمره‌های بیشتری می‌خواهد. پس آلمان دو بار بر سر مراکش با فرانسه درگیر می‌شود. N برای ملی‌گرایی است. ملی‌گرایی یعنی افتخار زیاد به ملت خود. بعضی مردمان کشور خود را می‌خواهند. بسیاری از صرب‌ها داخل اتریش-هنگری زندگی می‌کنند. آن‌ها می‌خواهند به صربستان بپیوندند. اتریش-هنگری می‌ترسد. چرا؟ امپراتوری آن ملت‌های زیادی دارد. اگر یکی برود، دیگران هم ممکن است بروند. پس بالکان «انبار باروت اروپا» می‌شود. یک جرقه می‌تواند آن را منفجر کند."},
+   qs:[ {q:"Imperialism means countries want …", opts:["peace","colonies","fewer ships"], a:1},
+        {q:"Germany and France argue two times over …", opts:["Morocco","Russia","Belgium"], a:0},
+        {q:"Nationalism is strong pride in your …", opts:["school","army","nation"], a:2} ],
+   write:{en:"Which MAIN cause do you think is the most dangerous? Why?",es:"¿Qué causa de MAIN crees que es la más peligrosa? ¿Por qué?",prs:"به نظر تو کدام علت MAIN خطرناک‌ترین است؟ چرا؟"},
+   starter:"I think ___ is the most dangerous because …" },
+ { title:{en:"The Spark and the Chain Reaction",es:"La chispa y la reacción en cadena",prs:"جرقه و واکنش زنجیره‌ای"}, color:"#0f6e62",
+   text:{en:"In 1914, a young Serbian nationalist named Gavrilo Princip shoots and kills Archduke Franz Ferdinand. Franz Ferdinand is the next ruler of Austria-Hungary. His wife Sophie is also killed. This is the spark. Then the alliances pull everyone in. Germany gives Austria-Hungary a blank check. That means: we will help you, no matter what. Austria-Hungary declares war on Serbia. Russia gets ready to help Serbia. Germany declares war on Russia and France. Germany marches through Belgium. So Britain declares war on Germany. In about one week, a small war becomes a world war. About 20 million people die.",
+         es:"En 1914, un joven nacionalista serbio llamado Gavrilo Princip dispara y mata al archiduque Francisco Fernando. Francisco Fernando es el próximo gobernante de Austria-Hungría. Su esposa Sofía también muere. Esta es la chispa. Luego las alianzas arrastran a todos. Alemania le da a Austria-Hungría un cheque en blanco. Significa: te ayudaremos, pase lo que pase. Austria-Hungría declara la guerra a Serbia. Rusia se prepara para ayudar a Serbia. Alemania declara la guerra a Rusia y a Francia. Alemania marcha por Bélgica. Entonces Gran Bretaña declara la guerra a Alemania. En más o menos una semana, una guerra pequeña se vuelve una guerra mundial. Mueren unos 20 millones de personas.",
+         prs:"در سال ۱۹۱۴، یک ملی‌گرای جوان صرب به نام گاوریلو پرینسیپ آرشیدوک فرانتس فردیناند را با تفنگ می‌کشد. فرانتس فردیناند حاکم بعدی اتریش-هنگری است. همسرش سوفی هم کشته می‌شود. این جرقه است. بعد اتحادها همه را به جنگ می‌کشند. آلمان به اتریش-هنگری «چک سفید» می‌دهد. یعنی: در هر حال به تو کمک می‌کنیم. اتریش-هنگری به صربستان اعلان جنگ می‌کند. روسیه آماده می‌شود به صربستان کمک کند. آلمان به روسیه و فرانسه اعلان جنگ می‌کند. آلمان از میان بلجیم رژه می‌رود. پس بریتانیا به آلمان اعلان جنگ می‌کند. در حدود یک هفته، یک جنگ کوچک به جنگ جهانی تبدیل می‌شود. حدود ۲۰ میلیون نفر می‌میرند."},
+   qs:[ {q:"The spark of the war is …", opts:["the naval race","the killing of Franz Ferdinand","a fight in Morocco"], a:1},
+        {q:"A blank check means: we will help you …", opts:["no matter what","only with money","next year"], a:0},
+        {q:"Britain joins the war when Germany marches through …", opts:["Italy","Spain","Belgium"], a:2} ] }
+];
+
+const REFLECT = {en:"Look at your predictions from the start. Did the game change what you think? Explain with one example from your game.",
+  es:"Mira tus predicciones del principio. ¿El juego cambió lo que piensas? Explica con un ejemplo de tu juego.",
+  prs:"پیش‌بینی‌های اول خود را ببین. آیا بازی فکر تو را تغییر داد؟ با یک مثال از بازی خود توضیح بده.",
+  starter:"Before the game, I thought … Now I think … because …"};
+
+/* ---------------- WORDS STUDENTS CAN TAP ---------------- */
+const TERMS = {
+  "militarism":{en:"Thinking that a big army and weapons are the answer.",es:"Pensar que un gran ejército y las armas son la respuesta.",prs:"این فکر که اردوی بزرگ و سلاح جواب است."},
+  "alliances":{en:"Promises between countries to help each other in a war.",es:"Promesas entre países de ayudarse en una guerra.",prs:"وعده‌های میان کشورها برای کمک به همدیگر در جنگ."},
+  "alliance":{en:"A promise between countries to help each other in a war.",es:"Una promesa entre países de ayudarse en una guerra.",prs:"وعده‌ای میان کشورها برای کمک به همدیگر در جنگ."},
+  "imperialism":{en:"When strong countries take control of other lands.",es:"Cuando países fuertes toman el control de otras tierras.",prs:"وقتی کشورهای قوی سرزمین‌های دیگر را کنترول می‌کنند."},
+  "nationalism":{en:"Strong pride in your nation. Sometimes, wanting your own country.",es:"Fuerte orgullo por tu nación. A veces, querer tu propio país.",prs:"افتخار زیاد به ملت خود. گاهی یعنی خواستن کشور خود."},
+  "nationalists":{en:"People with strong pride in their nation.",es:"Personas con un fuerte orgullo por su nación.",prs:"کسانی که به ملت خود افتخار زیاد دارند."},
+  "nationalist":{en:"A person with strong pride in their nation.",es:"Una persona con un fuerte orgullo por su nación.",prs:"کسی که به ملت خود افتخار زیاد دارد."},
+  "colonies":{en:"Lands ruled by a faraway country.",es:"Tierras gobernadas por un país lejano.",prs:"سرزمین‌هایی که یک کشور دور بر آن‌ها حکومت می‌کند."},
+  "navy":{en:"A country's warships and sailors.",es:"Los barcos de guerra y marineros de un país.",prs:"کشتی‌های جنگی و ملوانان یک کشور."},
+  "Kaiser":{en:"The German word for emperor.",es:"La palabra alemana para emperador.",prs:"کلمهٔ آلمانی برای امپراتور."},
+  "archduke":{en:"A prince of Austria-Hungary.",es:"Un príncipe de Austria-Hungría.",prs:"یک شهزادهٔ اتریش-هنگری."},
+  "empire":{en:"Many lands and peoples ruled by one ruler.",es:"Muchas tierras y pueblos gobernados por un solo gobernante.",prs:"سرزمین‌ها و مردمان زیادی که یک حاکم بر آن‌ها حکومت می‌کند."},
+  "mobilize":{en:"To get the army ready for war.",es:"Preparar el ejército para la guerra.",prs:"آماده کردن اردو برای جنگ."},
+  "ultimatum":{en:"A final list of demands. Say yes, or there is war.",es:"Una lista final de exigencias. Di que sí, o hay guerra.",prs:"فهرست آخر خواسته‌ها. بله بگو، وگرنه جنگ می‌شود."},
+  "blank check":{en:"A promise to help, no matter what.",es:"Una promesa de ayudar, pase lo que pase.",prs:"وعدهٔ کمک، در هر حال."},
+  "neutral":{en:"Not taking sides.",es:"Que no toma partido.",prs:"طرف هیچ کس را نگرفتن."},
+  "powder keg":{en:"A barrel of gunpowder. A place where one spark can start a big fight.",es:"Un barril de pólvora. Un lugar donde una chispa puede empezar una gran pelea.",prs:"بشکهٔ باروت. جایی که یک جرقه می‌تواند جنگ بزرگی را شروع کند."},
+  "Balkans":{en:"The region in southeast Europe with Serbia, Bosnia, Greece and Bulgaria.",es:"La región del sureste de Europa con Serbia, Bosnia, Grecia y Bulgaria.",prs:"منطقه‌ای در جنوب شرق اروپا با صربستان، بوسنیا، یونان و بلغاریا."},
+  "Triple Entente":{en:"The team of Britain, France and Russia.",es:"El equipo de Gran Bretaña, Francia y Rusia.",prs:"تیم بریتانیا، فرانسه و روسیه."},
+  "Triple Alliance":{en:"The team of Germany, Austria-Hungary and Italy.",es:"El equipo de Alemania, Austria-Hungría e Italia.",prs:"تیم آلمان، اتریش-هنگری و ایتالیا."},
+  "Entente":{en:"A French word for a friendly agreement.",es:"Una palabra francesa para un acuerdo amistoso.",prs:"یک کلمهٔ فرانسوی برای توافق دوستانه."},
+  "dreadnoughts":{en:"Big, fast battleships with huge guns.",es:"Acorazados grandes y rápidos con cañones enormes.",prs:"کشتی‌های جنگی بزرگ و سریع با توپ‌های بسیار بزرگ."},
+  "gunboat":{en:"A small warship with cannons.",es:"Un pequeño barco de guerra con cañones.",prs:"یک کشتی جنگی کوچک با توپ."},
+  "Schlieffen Plan":{en:"Germany's plan: beat France fast through Belgium, then fight Russia.",es:"El plan de Alemania: vencer rápido a Francia por Bélgica y luego luchar contra Rusia.",prs:"نقشهٔ آلمان: فرانسه را از راه بلجیم زود شکست بده، بعد با روسیه بجنگ."},
+  "raw materials":{en:"Things from nature used to make products, like rubber and oil.",es:"Cosas de la naturaleza que se usan para hacer productos, como caucho y petróleo.",prs:"چیزهایی از طبیعت که برای ساختن محصولات به کار می‌روند، مثل رابر و نفت."},
+  "investigation":{en:"A careful search for the truth.",es:"Una búsqueda cuidadosa de la verdad.",prs:"جستجوی دقیق برای حقیقت."},
+  "treaty":{en:"A written deal between countries.",es:"Un acuerdo escrito entre países.",prs:"یک توافق نوشته‌شده میان کشورها."},
+  "taxes":{en:"Money people must pay to the government.",es:"Dinero que la gente debe pagar al gobierno.",prs:"پولی که مردم باید به حکومت بدهند."}
+};
+
+/* ============================================================
+   ENGINE — Balance of Power 1914: the causes of World War I
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const FA = "۰۱۲۳۴۵۶۷۸۹";
+const fa = s => String(s).replace(/[0-9]/g, d => FA[d]);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- small UI strings in three languages ---------- */
+const UI = {
+  phases:["📜 News","🗺️ Your moves","♟️ Rival","⚖️ Results"],
+  predHelp:{en:"Pick one answer for each sentence. There are no wrong answers. You will look back at these at the end.",es:"Elige una respuesta para cada frase. No hay respuestas incorrectas. Las verás otra vez al final.",prs:"برای هر جمله یک جواب انتخاب کن. جواب غلط وجود ندارد. در آخر دوباره این‌ها را می‌بینی."},
+  sideHelp:{en:"Tap a side. The computer plays the other side.",es:"Toca un lado. La computadora juega con el otro lado.",prs:"یک طرف را انتخاب کن. کمپیوتر طرف دیگر را بازی می‌کند."},
+  pickNews:{en:"Pick one choice. The colored tags show what will change.",es:"Elige una opción. Las etiquetas de colores muestran lo que cambiará.",prs:"یک انتخاب کن. برچسب‌های رنگی نشان می‌دهند چه چیزی تغییر می‌کند."},
+  tapMap:{en:"Tap a place on the map. Then pick an action.",es:"Toca un lugar en el mapa. Luego elige una acción.",prs:"روی یک جا در نقشه بزن. بعد یک کار را انتخاب کن."},
+  backDown:{en:"If you back down, your move is cancelled and you lose respect. But the War meter goes down.",es:"Si te echas atrás, tu jugada se cancela y pierdes respeto. Pero el medidor de guerra baja.",prs:"اگر عقب‌نشینی کنی، حرکت تو لغو می‌شود و احترام از دست می‌دهی. اما مترِ جنگ پایین می‌آید."},
+  standFirm:{en:"If you stand firm, the War meter goes up. Your rival may back down. Then you win respect.",es:"Si te mantienes firme, el medidor de guerra sube. Tu rival puede echarse atrás. Entonces ganas respeto.",prs:"اگر محکم بایستی، مترِ جنگ بالا می‌رود. رقیب تو ممکن است عقب‌نشینی کند. آن وقت احترام به دست می‌آوری."},
+  warEarly:{en:"The War meter hits 100! War breaks out early. The alliances pull everyone in.",es:"¡El medidor de guerra llega a 100! La guerra estalla antes de tiempo. Las alianzas arrastran a todos.",prs:"مترِ جنگ به ۱۰۰ رسید! جنگ زودتر شروع می‌شود. اتحادها همه را به جنگ می‌کشند."},
+  income:{en:"New year, new money. Taxes and trade bring gold.",es:"Año nuevo, dinero nuevo. Los impuestos y el comercio traen oro.",prs:"سال نو، پول نو. مالیات و تجارت طلا می‌آورند."}
+};
+const STAGES = [
+  {max:25, en:"Peace", c:"#2e9d5b"}, {max:50, en:"Rivals", c:"#d8c13a"},
+  {max:75, en:"Danger", c:"#e67e22"}, {max:100, en:"Brink of war", c:"#d64545"}];
+
+/* ---------- three-language text helpers ---------- */
+function markTerms(text){
+  const keys = Object.keys(TERMS).sort((a,b)=>b.length-a.length);
+  const held = []; let out = esc(text);
+  for (const k of keys){
+    const re = new RegExp("\\b(" + k.replace(/ /g,"\\s") + ")\\b", "i");
+    if (re.test(out)){
+      out = out.replace(re, m => { held.push(`<span class="term" data-term="${k}">${m}</span>`); return "\u0000" + (held.length-1) + "\u0000"; });
+    }
+  }
+  return out.replace(/\u0000(\d+)\u0000/g, (_,i) => held[i]);
+}
+function T(o, opt={}){
+  const tag = opt.inline ? "span" : "div";
+  const en = opt.plain ? esc(o.en) : markTerms(o.en);
+  const cls = opt.inline ? " inl" : "";
+  return `<${tag} class="en">${en}</${tag}>` +
+         (o.es ? `<div class="tr es${cls}">${esc(o.es)}</div>` : "") +
+         (o.prs ? `<div class="tr prs${cls}" dir="rtl" lang="prs">${esc(fa(o.prs))}</div>` : "");
+}
+/* fill {r} style blanks in all three languages */
+function fill(o, vars){
+  const r = {};
+  for (const L of ["en","es","prs"]) r[L] = o[L].replace(/\{(\w+)\}/g, (_,k) => (vars[k] && vars[k][L] !== undefined) ? vars[k][L] : (vars[k] ?? ""));
+  return r;
+}
+
+/* ---------- sound (Web Audio) ---------- */
+let AC = null, muted = false;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
+function tone(f, d, type="sine", v=.15, f2){
+  if (muted) return; const a = ac(); if(!a) return;
+  const o = a.createOscillator(), g = a.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f, a.currentTime); if (f2) o.frequency.exponentialRampToValueAtTime(f2, a.currentTime+d);
+  g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime+d);
+  o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+d);
+}
+function noise(d, v=.3, freq=800){
+  if (muted) return; const a = ac(); if(!a) return;
+  const b = a.createBuffer(1, a.sampleRate*d, a.sampleRate), ch = b.getChannelData(0);
+  for (let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * Math.pow(1-i/ch.length, 2);
+  const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=freq;
+  const g = a.createGain(); g.gain.value = v; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+}
+const SND = {
+  click:()=>tone(520,.08,"sine",.12,880),
+  coin:()=>{tone(988,.08,"square",.06);setTimeout(()=>tone(1319,.15,"square",.06),70)},
+  up:()=>tone(200,.35,"sawtooth",.05,700),
+  down:()=>tone(600,.35,"sine",.1,200),
+  cannon:()=>{noise(.7,.6,400);tone(70,.4,"sine",.3,30)},
+  alarm:()=>{tone(800,.15,"square",.07);setTimeout(()=>tone(600,.15,"square",.07),180);setTimeout(()=>tone(800,.15,"square",.07),360)},
+  whoosh:()=>noise(.4,.15,1800),
+  fanfare:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.12),i*140)),
+  sad:()=>[392,349,311].forEach((f,i)=>setTimeout(()=>tone(f,.35,"triangle",.1),i*220))
+};
+
+/* ---------- art ---------- */
+function flagSVG(k){
+  const st = (a,b,c,v) => v ? `<rect width="20" height="40" fill="${a}"/><rect x="20" width="20" height="40" fill="${b}"/><rect x="40" width="20" height="40" fill="${c}"/>`
+                             : `<rect width="60" height="14" fill="${a}"/><rect y="13" width="60" height="14" fill="${b}"/><rect y="26" width="60" height="14" fill="${c}"/>`;
+  if (k==="britain") return `<rect width="60" height="40" fill="#1d2f6b"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/>`;
+  if (k==="france") return st("#1f3f9a","#fff","#d22e3a",true);
+  if (k==="russia") return st("#fff","#2453a5","#d22e3a");
+  if (k==="germany") return st("#111","#fff","#d22e3a");
+  if (k==="austria") return st("#d22e3a","#fff","#d22e3a");
+  const c = SIDES[k] ? SIDES[k].color : "#888";
+  return `<rect width="60" height="40" rx="4" fill="${c}"/><text x="30" y="29" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="24" fill="#fff">${k==="E"?"A":"C"}</text>`;
+}
+function sideFlags(side, w){ return SIDES[side].homes.map(h=>`<svg viewBox="0 0 60 40" width="${w}" height="${w*2/3}" style="vertical-align:middle;border-radius:3px;margin-right:3px">${flagSVG(h)}</svg>`).join(""); }
+function shipSVG(x,y,s,sail,cross,flip){
+  const k = flip?-1:1;
+  return `<g transform="translate(${x},${y}) scale(${s*k},${s})">
+   <path d="M-34 6 Q0 26 34 6 L28 18 Q0 30 -28 18 Z" fill="#5b3a1e" stroke="#2c1a0b" stroke-width="1.5"/>
+   <rect x="-30" y="2" width="60" height="5" fill="#7a4e28"/>
+   <line x1="-14" y1="4" x2="-14" y2="-40" stroke="#3a2412" stroke-width="2.5"/><line x1="10" y1="4" x2="10" y2="-50" stroke="#3a2412" stroke-width="2.5"/>
+   <path d="M-26 -34 Q-14 -24 -2 -34 L-2 -6 Q-14 2 -26 -6Z" fill="${sail}" stroke="#555" stroke-width=".8"/>
+   <path d="M-4 -44 Q10 -32 24 -44 L24 -8 Q10 0 -4 -8Z" fill="${sail}" stroke="#555" stroke-width=".8"/>
+   ${cross?`<path d="M10 -40 V-12 M0 -26 H20" stroke="${cross}" stroke-width="3.5"/>`:""}
+   <path d="M10 -50 l12 4 -12 4z" fill="${cross||'#b3202c'}"/></g>`;
+}
+function newsArt(kind){
+  const bg = `<circle cx="32" cy="32" r="31" fill="#20354f" stroke="#f2c14e" stroke-width="2"/>`;
+  const A = {
+    crown:`<path d="M14 42 L16 22 L24 32 L32 16 L40 32 L48 22 L50 42Z" fill="#f2c14e" stroke="#8a6000"/><rect x="14" y="42" width="36" height="6" fill="#d39e1d"/><circle cx="32" cy="36" r="3" fill="#c62f3a"/>`,
+    castle:`<path d="M14 50 V24 h6 v5 h6 v-5 h12 v5 h6 v-5 h6 V50Z" fill="#c9b48a" stroke="#5a4630"/><rect x="28" y="38" width="8" height="12" rx="4" fill="#3a2a18"/><path d="M32 24 V12 l10 3 -10 3" fill="#c62f3a" stroke="#3a2a18"/>`,
+    ships:`<g transform="translate(32,40) scale(.55)">${shipSVG(0,0,1,"#f5f0e1","#c62f3a").replace(/<g transform="translate\(0,0\) scale\(1,1\)">/,"<g>")}</g><path d="M6 50 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#7fb3c9" stroke-width="2" fill="none"/>`,
+    flag:`<line x1="20" y1="12" x2="20" y2="52" stroke="#d9c79c" stroke-width="3"/><path d="M20 14 Q32 8 46 14 L46 34 Q32 28 20 34Z" fill="#e87722"/><path d="M20 21 Q32 15 46 21 L46 27 Q32 21 20 27Z" fill="#fff"/>`,
+    treasure:`<rect x="14" y="30" width="36" height="20" rx="3" fill="#7a4e28" stroke="#3a2412"/><path d="M14 30 Q32 14 50 30Z" fill="#8f5c2f" stroke="#3a2412"/><circle cx="24" cy="28" r="4" fill="#f2c14e"/><circle cx="32" cy="25" r="4" fill="#f2c14e"/><circle cx="40" cy="28" r="4" fill="#e9eef5"/><rect x="29" y="36" width="6" height="7" fill="#f2c14e"/>`,
+    swords:`<g stroke="#e9eef5" stroke-width="4" stroke-linecap="round"><path d="M16 16 L46 46"/><path d="M48 16 L18 46"/></g><g stroke="#f2c14e" stroke-width="5" stroke-linecap="round"><path d="M40 46 L50 36"/><path d="M14 36 L24 46"/></g>`,
+    hands:`<path d="M10 36 L24 26 L34 30 L46 24 L54 32 L40 44 L28 44Z" fill="#e6bf98" stroke="#7a5a3a"/><path d="M10 36 L4 30" stroke="#2f6bd0" stroke-width="8"/><path d="M54 32 L60 26" stroke="#c62f3a" stroke-width="8"/>`,
+    globe:`<circle cx="32" cy="32" r="18" fill="#2b6f9e"/><path d="M22 22 q6 -4 10 2 q2 6 -4 8 q-6 4 -2 10 M38 18 q6 6 2 12 q-4 6 4 12" fill="#5fae5a" stroke="#5fae5a" stroke-width="3"/>`,
+    fire:`<path d="M32 12 C40 24 50 28 44 44 C40 54 24 54 20 44 C16 34 26 30 26 22 C30 28 32 26 32 12Z" fill="#f08a24"/><path d="M32 30 C36 36 40 38 37 46 C35 50 29 50 27 46 C25 40 31 38 32 30Z" fill="#ffd34d"/>`
+  };
+  return `<svg viewBox="0 0 64 64">${bg}${A[kind]||A.crown}</svg>`;
+}
+function advisorFace(side){
+  const hat = side==="E" ? "#1b1b1b" : "#2a2a2a";
+  return `<svg class="face" viewBox="0 0 46 46"><circle cx="23" cy="23" r="22" fill="#20354f"/><path d="M8 42 Q23 30 38 42" fill="${side==="E"?"#5a1a22":"#3a2a10"}"/><ellipse cx="23" cy="34" rx="12" ry="4" fill="#f6f1e4" stroke="#bbb"/><circle cx="23" cy="22" r="9" fill="#e6bf98"/><path d="M15 26 Q23 36 31 26 Q28 32 23 32 Q18 32 15 26" fill="#ddd"/><rect x="13" y="11" width="20" height="5" rx="2" fill="${hat}"/><circle cx="20" cy="21" r="1.2"/><circle cx="26" cy="21" r="1.2"/></svg>`;
+}
+
+/* ---------- game state ---------- */
+const G = {
+  name:"", side:null, rival:null, turn:0, gold:{E:5,S:5}, navy:{E:6,S:5}, causes:{M:0,A:0,I:0,N:0}, curCause:null, respect:{E:0,S:0},
+  battle:{E:0,S:0}, tension:10, lean:{}, start:{}, preds:[], history:[], warEarly:false,
+  crisisWon:0, crisisLost:0, battleResult:null, readAns:{}, written:{}, movesThisTurn:[]
+};
+for (const k in REGIONS) if (!REGIONS[k].home) G.lean[k] = REGIONS[k].lean;
+const other = s => s==="E" ? "S" : "E";
+const toward = (side, r) => side==="E" ? G.lean[r] : -G.lean[r];
+function shift(side, r, d){ const old = G.lean[r]; G.lean[r] = clamp(old + (side==="E"?d:-d), -100, 100); return G.lean[r]-old; }
+function power(side){
+  let p = 0;
+  for (const r in G.lean) p += REGIONS[r].w * Math.max(0, toward(side, r)) / 10;
+  return p + G.respect[side] + G.navy[side];
+}
+const gain = side => Math.round(power(side) - G.start[side]);
+function log(txt){ G.history.push(`${G.turn>=8?1914:TURNS[G.turn].year}: ${txt}`); }
+function addCause(c, n){ if (c && n > 0){ G.causes[c] += n; } }
+
+/* ---------- screens ---------- */
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $("#"+id).classList.add("active"); window.scrollTo(0,0); }
+
+/* ---------- modal returns the index of the button pressed ---------- */
+function modal(html, buttons, alarm){
+  return new Promise(res => {
+    const box = $("#mbox"); box.className = "box" + (alarm ? " alarm" : "");
+    box.innerHTML = html + `<div class="btns">${buttons.map((b,i)=>`<button class="btn ${b.cls||""}" data-i="${i}">${b.label}</button>`).join("")}</div>`;
+    $("#modal").classList.add("on");
+    box.querySelectorAll(".btns button").forEach(b => b.onclick = () => { SND.click(); $("#modal").classList.remove("on"); res(+b.dataset.i); });
+  });
+}
+
+/* ---------- HUD ---------- */
+function stageOf(t){ return STAGES.find(s => t <= s.max) || STAGES[3]; }
+function hud(){
+  const me = G.side, rv = G.rival;
+  $("#hYear").textContent = G.turn < 8 ? TURNS[G.turn].year : 1914;
+  $("#hTurn").textContent = `Year ${Math.min(G.turn+1,8)} of 8`;
+  $("#hSide").innerHTML = `${sideFlags(me,22)} ${SIDES[me].short.en}`;
+  $("#hGold").textContent = G.gold[me]; $("#hNavy").textContent = G.navy[me];
+  $("#hRNavy").textContent = G.navy[rv]; $("#hRName").textContent = SIDES[rv].short.en;
+  const t = clamp(G.tension,0,100), st = stageOf(t);
+  $("#hFill").style.left = `calc(${t}% - 3px)`; $("#hStage").textContent = `${st.en} · ${Math.round(t)}`; $("#hStage").style.color = st.c;
+  drawScale();
+}
+function drawScale(){
+  const gm = gain(G.side), gr = gain(G.rival);
+  const diff = clamp(gm - gr, -30, 30), ang = -diff * 0.5 * Math.PI/180;   // heavier side sinks
+  const cm = SIDES[G.side].color, cr = SIDES[G.rival].color, cx = 75, cy = 22, L = 50;
+  const lx = cx - L*Math.cos(ang), ly = cy - L*Math.sin(ang), rx = cx + L*Math.cos(ang), ry = cy + L*Math.sin(ang);
+  const pan = (x,y,c,txt) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#e8c56a"/><path d="M${x-15} ${y+10} h30 l-4 6 h-22z" fill="${c}"/><text x="${x}" y="${y+27}" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">${txt}</text>`;
+  $("#scale").innerHTML = `<text x="75" y="8" fill="#9fb0c6" font-size="8" text-anchor="middle">POWER GAINED</text>
+   <rect x="72" y="20" width="6" height="34" fill="#c9a24a"/><rect x="58" y="53" width="34" height="5" rx="2" fill="#c9a24a"/>
+   <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#e8c56a" stroke-width="4" stroke-linecap="round"/>
+   ${pan(lx,ly,cm,`You ${gm>=0?"+":""}${gm}`)}${pan(rx,ry,cr,`${SIDES[G.rival].short.en} ${gr>=0?"+":""}${gr}`)}`;
+}
+function setTension(d){
+  const before = G.tension; G.tension = clamp(G.tension + d, 0, 100); if (d > 0) addCause(G.curCause, (G.tension - before) * .6);
+  if (d > 0) SND.up(); else if (d < 0) SND.down();
+  hud(); return G.tension - before;
+}
+
+/* ---------- map ---------- */
+const LBL = { britain:[196,190], france:[250,345], germany:[396,236], austria:[488,330], russia:[760,200],
+  serbia:[560,428], belgium:[300,258], italy:[400,420], ottoman:[800,530], bulgaria:[640,440], romania:[618,362], greece:[560,525], morocco:[140,676] };
+function leanColor(l){
+  const P=[242,232,210], E=[47,107,208], S=[184,69,47]; const t = Math.abs(l)/100*.85; const C = l>=0?E:S;
+  return `rgb(${P.map((p,i)=>Math.round(p+(C[i]-p)*t)).join(",")})`;
+}
+function buildMap(){
+  const g = GEO;
+  let s = `<defs>
+   <pattern id="waves" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 q10 -6 20 0 t20 0" fill="none" stroke="#9cc0cc" stroke-width="1"/></pattern>
+   <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".35"/></filter>
+   <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b01e1e"/></marker></defs>
+   <rect width="1000" height="736" fill="#b9d3dc"/><rect width="1000" height="736" fill="url(#waves)" opacity=".55"/>
+   <path d="${g.bg}" fill="#d8ccb0" stroke="#a89a7c" stroke-width=".6"/>`;
+  for (const k in g.regions){
+    const R = REGIONS[k], d = g.regions[k].d;
+    const fill = R.home ? (R.home==="E" ? "#b9cdf0" : "#ecb9a9") : leanColor(G.lean[k]);
+    s += `<path class="reg${R.home?' home':''}" id="r-${k}" data-r="${k}" d="${d}" fill="${fill}" filter="url(#shadow)"/>`;
+  }
+  s += `<text x="40" y="330" font-family="Georgia" font-size="22" font-style="italic" fill="#3d5260" opacity=".75">Atlantic Ocean</text>
+   <text x="470" y="640" font-family="Georgia" font-size="16" font-style="italic" fill="#3d5260">Mediterranean Sea</text>
+   <text x="720" y="420" font-family="Georgia" font-size="13" font-style="italic" fill="#3d5260">Black Sea</text>
+   <text x="300" y="720" font-family="Georgia" font-size="14" font-style="italic" fill="#3d5260">Africa</text>
+   <g transform="translate(70,90)" opacity=".85"><circle r="34" fill="#f2e4c2" stroke="#5a4630" stroke-width="2"/><path d="M0 -30 L6 0 L0 30 L-6 0Z" fill="#5a4630"/><path d="M-30 0 L0 6 L30 0 L0 -6Z" fill="#8a7658"/><text y="-38" text-anchor="middle" font-family="Georgia" font-weight="700" fill="#3a2a18">N</text></g>`;
+  for (const p of ["london","paris","berlin","vienna","sarajevo","belgrade","constantinople","rome"]){
+    const [x,y] = g.pts[p]; s += `<circle cx="${x}" cy="${y}" r="3.5" fill="#2a1d10" stroke="#fff" stroke-width="1.2"/>`;
+  }
+  const sj = g.pts.sarajevo; s += `<text x="${sj[0]-6}" y="${sj[1]+14}" font-family="Georgia" font-size="11" text-anchor="end" fill="#2a1d10">Sarajevo</text>`;
+  s += `<g id="labels"></g><g id="fx"></g>`;
+  $("#map").innerHTML = s;
+  $("#map").querySelectorAll(".reg").forEach(p => p.addEventListener("click", () => onRegion(p.dataset.r)));
+  drawLabels();
+}
+function drawLabels(){
+  let s = "";
+  for (const k in LBL){
+    const R = REGIONS[k], [x,y] = LBL[k];
+    if (R.home){
+      s += `<g class="lbl" transform="translate(${x},${y})"><svg x="-14" y="-30" width="28" height="19" viewBox="0 0 60 40">${flagSVG(k)}</svg><text text-anchor="middle" font-size="14">${R.name.en}</text></g>`;
+      continue;
+    }
+    const pos = (G.lean[k]+100)/200*60 - 30;
+    s += `<g class="lbl" transform="translate(${x},${y})"><text text-anchor="middle" font-size="${k==='ottoman'?13:14}">${R.name.en}</text>
+      <text class="stars" y="13" text-anchor="middle">${"★".repeat(R.w)}</text>
+      <rect x="-30" y="18" width="60" height="6" rx="3" fill="#7a5a1a" opacity=".25"/><rect x="-30" y="18" width="30" height="6" rx="3" fill="#b8452f"/><rect x="0" y="18" width="30" height="6" rx="3" fill="#2f6bd0"/>
+      <rect x="${pos-2}" y="15" width="4" height="12" fill="#111" stroke="#fff" stroke-width="1"/></g>`;
+  }
+  $("#labels").innerHTML = s;
+}
+function recolor(r){
+  if (r){ const p = $("#r-"+r); p.setAttribute("fill", leanColor(G.lean[r])); p.classList.remove("pulse"); void p.getBBox(); p.classList.add("pulse"); }
+  else for (const k in G.lean) $("#r-"+k).setAttribute("fill", leanColor(G.lean[k]));
+  drawLabels();
+}
+function floatText(r, txt, color){
+  const [x,y] = LBL[r] || [500,300];
+  const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+  t.setAttribute("class","float"); t.setAttribute("x",x); t.setAttribute("y",y-24); t.setAttribute("text-anchor","middle"); t.setAttribute("fill",color); t.textContent = txt;
+  $("#fx").appendChild(t);
+  const t0 = performance.now();
+  (function step(now){ const k = (now-t0)/1400; t.setAttribute("y", y-24-k*30); t.setAttribute("opacity", 1-k); if (k<1) requestAnimationFrame(step); else t.remove(); })(t0);
+}
+function sailTo(side, r){
+  return new Promise(res => {
+    const from = GEO.pts[SIDES[side].port]; let to = LBL[r];
+    if (!to) return res();
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.innerHTML = `<circle r="13" fill="${SIDES[side].color}" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14">${G.tokenIcon||"✉️"}</text>`;
+    $("#fx").appendChild(g); SND.whoosh();
+    const t0 = performance.now(), dur = 900, mx = (from[0]+to[0])/2, my = Math.min(from[1],to[1]) - 40;
+    (function step(now){
+      const k = Math.min(1,(now-t0)/dur), u = 1-k;
+      const x = u*u*from[0] + 2*u*k*mx + k*k*to[0], y = u*u*from[1] + 2*u*k*my + k*k*to[1];
+      g.setAttribute("transform", `translate(${x},${y-6})`);
+      if (k<1) requestAnimationFrame(step); else { setTimeout(()=>g.remove(), 250); res(); }
+    })(t0);
+  });
+}
+
+/* ---------- effects ---------- */
+function fxChips(fx, side){
+  const out = [];
+  if (fx.gold) out.push(`<span class="${fx.gold>0?'up':'dn'}">💰 ${fx.gold>0?'+':''}${fx.gold} gold</span>`);
+  if (fx.navy) out.push(`<span class="up">🪖 +${fx.navy} strength</span>`);
+  if (fx.rivalNavy) out.push(`<span class="up">🔥 Rival ${fx.rivalNavy} ship</span>`);
+  if (fx.battle) out.push(`<span class="up">🛡️ +1 in the big battle</span>`);
+  if (fx.respect) out.push(`<span class="${fx.respect>0?'up':'dn'}">⭐ ${fx.respect>0?'+':''}${fx.respect} respect</span>`);
+  if (fx.lean) for (const r in fx.lean) out.push(`<span class="${fx.lean[r]>0?'up':'dn'}">🤝 ${REGIONS[r].name.en} ${fx.lean[r]>0?'+':''}${fx.lean[r]}</span>`);
+  if (fx.tension) out.push(`<span class="war">⚠️ War ${fx.tension>0?'+':''}${fx.tension}</span>`);
+  return `<div class="fx">${out.join("")}</div>`;
+}
+function applyFx(side, fx){
+  if (fx.gold) G.gold[side] = Math.max(0, G.gold[side] + fx.gold);
+  if (fx.navy) G.navy[side] += fx.navy;
+  if (fx.rivalNavy) G.navy[other(side)] = Math.max(1, G.navy[other(side)] + fx.rivalNavy);
+  if (fx.respect) G.respect[side] += fx.respect;
+  if (fx.battle) G.battle[side] += fx.battle;
+  if (fx.lean) for (const r in fx.lean){ shift(side, r, fx.lean[r]); recolor(r); floatText(r, (fx.lean[r]>0?"+":"")+fx.lean[r], SIDES[side].color); }
+  if (fx.tension) setTension(fx.tension);
+  hud();
+}
+
+/* ---------- panel ---------- */
+function causesStrip(){
+  const mx = Math.max(20, ...Object.values(G.causes));
+  return `<div class="causes" title="How much each cause of war has grown">${Object.keys(CAUSES).map(k=>{const C=CAUSES[k]; return `<div>${C.icon} ${esc(C.name.en)} <span style="float:right">${Math.round(G.causes[k])}</span><div class="cb"><i style="width:${G.causes[k]/mx*100}%;background:${C.color}"></i></div></div>`;}).join("")}</div>`;
+}
+function phaseBar(i){ return `<div class="phasebar">${UI.phases.map((p,j)=>`<div class="${j<i?'done':j===i?'on':''}">${p}</div>`).join("")}</div>${causesStrip()}`; }
+function advisor(o){
+  return `<div class="advisor">${advisorFace(G.side)}<div style="flex:1"><div class="who">${SIDES[G.side].advisor.en} · ${SIDES[G.side].short.en}</div>${T(o)}</div></div>`;
+}
+const P = html => { $("#panel").innerHTML = html; };
+function waitClick(sel){ return new Promise(res => { document.querySelectorAll(sel).forEach(b => b.onclick = () => { SND.click(); res(b); }); }); }
+
+/* advisor tip based on the board */
+function tip(){
+  const me = G.side, g = G.gold[me];
+  const H = SIDES[me].homes.map(h=>REGIONS[h].name);
+  const homesTxt = L => H.map(n=>n[L]).join(L==="prs"?" یا ":L==="es"?" o ":" or ");
+  if (g < 2) return {en:`You are low on gold. Tap ${homesTxt("en")} on the map and choose Collect taxes.`,
+                     es:`Te queda poco oro. Toca ${homesTxt("es")} en el mapa y elige Cobrar impuestos.`,
+                     prs:`طلای تو کم است. در نقشه روی ${homesTxt("prs")} بزن و «جمع کردن مالیات» را انتخاب کن.`};
+  if (G.tension >= 70) return {en:"Careful! The War meter is high. Make friends or send gold. Soldiers and trouble-making push it up fast.",
+                     es:"¡Cuidado! El medidor de guerra está alto. Haz amigos o envía oro. Los soldados y causar problemas lo suben rápido.",
+                     prs:"احتیاط کن! مترِ جنگ بالا است. دوستی کن یا طلا بفرست. سرباز و ایجاد دردسر آن را زود بالا می‌برند."};
+  if (G.turn >= 3 && G.navy[me] < G.navy[G.rival]) return {en:`The arms race is on. Your strength is ${G.navy[me]}. Your rival's is ${G.navy[G.rival]}. Strength helps you win crises. Tap ${homesTxt("en")} to build up. But remember: this feeds Militarism.`,
+                     es:`La carrera de armas está en marcha. Tu fuerza es ${G.navy[me]}. La de tu rival es ${G.navy[G.rival]}. La fuerza te ayuda a ganar crisis. Toca ${homesTxt("es")} para crecer. Pero recuerda: esto alimenta el militarismo.`,
+                     prs:`مسابقهٔ تسلیحاتی جریان دارد. قدرت تو ${G.navy[me]} است. قدرت رقیب ${G.navy[G.rival]} است. قدرت در بحران‌ها کمک می‌کند. برای تقویت روی ${homesTxt("prs")} بزن. اما یادت باشد: این به نظامی‌گری کمک می‌کند.`};
+  let best=null, bv=-1;
+  for (const r in G.lean){ const t = toward(me,r); if (t>-45 && t<55){ const v = REGIONS[r].w*10 - Math.abs(t)/5; if (v>bv){bv=v;best=r;} } }
+  if (!best) best = Object.keys(G.lean).sort((a,b)=>REGIONS[b].w-REGIONS[a].w)[0];
+  const N = REGIONS[best].name, st = "★".repeat(REGIONS[best].w);
+  return {en:`Try ${N.en} (${st}). It is up for grabs. More stars = more power.`,
+          es:`Prueba ${N.es} (${st}). Todavía se puede ganar. Más estrellas = más poder.`,
+          prs:`${N.prs} (${st}) را امتحان کن. هنوز می‌شود آن را به دست آورد. ستارهٔ بیشتر = قدرت بیشتر.`};
+}
+
+/* ---------- PHASE 1: NEWS ---------- */
+async function newsPhase(){
+  const N = TURNS[G.turn], me = G.side, rv = G.rival;
+  P(`${phaseBar(0)}<div class="card"><div class="news-head">${newsArt(N.art)}<div><div class="yr">NEWS · ${N.year} · ${CAUSES[N.cause].icon} ${CAUSES[N.cause].name.en.toUpperCase()}</div><h2 class="serif">${esc(N.title.en)}</h2></div></div>
+     ${T(N.title,{plain:true}).replace('<div class="en">'+esc(N.title.en)+'</div>','')}
+     <div style="margin-top:10px">${T(N.text)}</div></div>
+     ${advisor(UI.pickNews)}
+     <div class="card"><b>What do you do, ${SIDES[me].short.en}?</b>
+     ${N[me].map((c,i)=>`<button class="choice" data-i="${i}">${T(c.t,{inline:true,plain:true})}${fxChips(c.fx)}</button>`).join("")}</div>`);
+  const b = await waitClick("#panel .choice"); const i = +b.dataset.i, pick = N[me][i];
+  G.curCause = N.cause; addCause(N.cause, 2); applyFx(me, pick.fx); log(`${SIDES[me].short.en} chose: ${pick.t.en}`);
+  G.lastNews = pick.t.en;
+  /* rival picks its own answer */
+  const rw = N[rv].map(c => 1 + Math.random()*2 - (c.fx.tension||0)/(G.tension>60?8:30) + (c.fx.navy?1:0));
+  const ri = rw.indexOf(Math.max(...rw)), rpick0 = N[rv][ri];
+  const rpick = {t:rpick0.t, fx:Object.assign({}, rpick0.fx, rpick0.fx.tension ? {tension:Math.round(rpick0.fx.tension/2)} : {})};
+  await sleep(300); addCause(N.cause, 2); applyFx(rv, rpick.fx); G.curCause = null; log(`${SIDES[rv].short.en} chose: ${rpick.t.en}`);
+  checkWar();
+  P(`${phaseBar(0)}<div class="card"><div class="news-head">${newsArt(N.art)}<div><div class="yr">NEWS · ${N.year}</div><h2 class="serif">${esc(N.title.en)}</h2></div></div>
+     <p><b>You chose:</b> ${esc(pick.t.en)}</p>${fxChips(pick.fx)}
+     <p><b>${SIDES[rv].short.en} chose:</b> ${esc(rpick.t.en)}</p>${fxChips(rpick.fx)}
+     <div class="real" style="margin-top:12px"><b>📖 What really happened</b>${T(N.real)}</div>
+     <div class="real" style="margin-top:10px;border-left-color:${CAUSES[N.cause].color}"><b style="color:${CAUSES[N.cause].color}">${CAUSES[N.cause].icon} Cause of war: ${CAUSES[N.cause].name.en}</b>${T({en:CAUSES[N.cause].short.en+".",es:CAUSES[N.cause].name.es+": "+CAUSES[N.cause].short.es.toLowerCase()+".",prs:CAUSES[N.cause].name.prs+": "+CAUSES[N.cause].short.prs+"."})}</div>
+     <div style="margin-top:14px"><button class="btn gold" id="go">Make my moves ▶</button></div></div>`);
+  await waitClick("#go");
+}
+
+/* ---------- PHASE 2: MOVES ---------- */
+let pickResolver = null, selRegion = null;
+function onRegion(r){
+  if (!pickResolver) { selRegion = r; return; }
+  SND.click(); selRegion = r; document.querySelectorAll("#map .reg").forEach(p => p.classList.toggle("sel", p.dataset.r===r));
+  renderMoves();
+}
+function actionList(r){
+  const R = REGIONS[r], me = G.side;
+  if (R.home === me) return ["ships","taxes"];
+  if (R.home) return [];
+  return ["friend","gold","soldiers","stir"];
+}
+function whyNot(a, r){
+  const A = ACTIONS[a], me = G.side;
+  if (A.cost > G.gold[me]) return "Not enough gold";
+  if (a==="stir" && toward(me,r) >= 0) return "Only where your rival is stronger";
+  if (!REGIONS[r].home && toward(me,r) >= 100) return "Already 100% yours";
+  return "";
+}
+function renderMoves(){
+  const me = G.side, m = G.moveNo;
+  let html = `${phaseBar(1)}<div class="card row"><span class="big">Move <b>${m+1}</b> of 2</span><span class="spacer"></span><span class="chip">💰 ${G.gold[me]} gold</span></div>`;
+  if (!selRegion){
+    html += advisor(UI.tapMap) + advisor(tip());
+  } else {
+    const R = REGIONS[selRegion];
+    html += `<div class="card regcard"><h3 class="serif">${esc(R.name.en)} ${R.w?`<span style="color:var(--gold)">${"★".repeat(R.w)}</span>`:""}</h3>${T(R.info)}`;
+    if (!R.home){
+      const l = G.lean[selRegion];
+      html += `<div class="leanbar" style="background:linear-gradient(90deg,#b8452f,#f2e8d2 50%,#2f6bd0)"><i style="left:${(l+100)/2}%"></i></div><div class="leanlab"><span>${SIDES.S.short.en}</span><span>${l===0?"Neutral":(l>0?"Leans Allies "+l:"Leans Central Powers "+(-l))}</span><span>${SIDES.E.short.en}</span></div>`;
+    }
+    const acts = actionList(selRegion);
+    if (!acts.length) html += `<p class="muted">This is your rival's home. You cannot act here.</p>`;
+    else html += `<div class="acts">${acts.map(a => {
+        const A = ACTIONS[a], w = whyNot(a, selRegion), nm = A.name;
+        const eff = A.home ? (a==="ships"?"🪖 +1 strength · "+CAUSES.M.icon+" M":"💰 +2 gold") : `🤝 +${A.lean}${A.tension?` · ⚠️ War +${A.tension}`:""} · ${CAUSES[selRegion==="morocco"?"I":A.cause].icon} ${selRegion==="morocco"?"I":A.cause}`;
+        return `<button class="act" data-a="${a}" ${w?"disabled":""}><span class="top"><span>${A.icon} ${esc(nm.en)}</span><span class="cost">${A.cost?A.cost+" 💰":"free"}</span></span>
+          <span class="d">${esc(A.desc.en)}</span><span class="d" style="color:#cfe">${eff}</span>${w?`<span class="why">${w}</span>`:""}
+          <div class="tr es inl">${esc(nm.es)} — ${esc(A.desc.es)}</div><div class="tr prs inl" dir="rtl">${esc(nm.prs)} — ${esc(fa(A.desc.prs))}</div></button>`;}).join("")}</div>`;
+    html += `</div>`;
+  }
+  html += `<div class="row"><button class="btn ghost" id="skip">Skip this move</button></div>`;
+  P(html);
+  const done = v => { const f = pickResolver; if (!f) return; pickResolver = null; SND.click();
+    P(`${phaseBar(1)}<div class="card"><span class="big">${v ? "⛵ Your move is happening…" : "Move skipped."}</span></div>`); f(v); };
+  $("#panel").querySelectorAll(".act:not([disabled])").forEach(b => b.onclick = () => done({a:b.dataset.a, r:selRegion}));
+  $("#skip").onclick = () => done(null);
+}
+async function movesPhase(){
+  for (G.moveNo = 0; G.moveNo < 2; G.moveNo++){
+    selRegion = null; document.querySelectorAll("#map .reg").forEach(p => p.classList.remove("sel"));
+    const pick = await new Promise(res => { pickResolver = res; renderMoves(); });
+    if (!pick){ log(`${SIDES[G.side].short.en} skipped a move.`); continue; }
+    G.movesThisTurn.push(pick.r);
+    await doAction(G.side, pick.a, pick.r, true);
+    checkWar();
+  }
+}
+/* perform an action. Returns an undo function. */
+async function doAction(side, a, r, isPlayer){
+  const A = ACTIONS[a];
+  G.curCause = a==="taxes" ? null : (r==="morocco" ? "I" : A.cause); addCause(G.curCause, 2); G.tokenIcon = A.icon;
+  G.gold[side] -= A.cost; hud();
+  if (a === "taxes"){ G.gold[side] += 2; SND.coin(); hud(); log(`${SIDES[side].short.en} collected taxes.`); if (isPlayer) floatText(r,"+2 💰","#7a5a00"); G.curCause = null; return; }
+  if (a === "ships"){ G.navy[side] += 1; SND.cannon(); setTension(A.tension); log(`${SIDES[side].short.en} built up army and navy.`); floatText(r,"+1 🪖","#123"); hud(); G.curCause = null; return; }
+  await sailTo(side, r);
+  const before = G.lean[r], tb = G.tension; let stolen = 0;
+  const d = shift(side, r, A.lean); recolor(r); floatText(r, `+${Math.abs(d)}`, SIDES[side].color);
+  if (a==="stir" && r==="morocco"){ stolen = Math.min(1, G.gold[other(side)]); G.gold[other(side)] -= stolen; G.gold[side] += stolen; if (stolen) SND.coin(); }
+  setTension(A.tension);
+  const nm = A.name.en;
+  log(`${SIDES[side].short.en}: ${nm} → ${REGIONS[r].name.en}${stolen?` (took ${stolen} gold)`:""}.`);
+  const undo = () => { G.lean[r] = before; G.tension = tb; if (stolen){ G.gold[side]-=stolen; G.gold[other(side)]+=stolen; } recolor(r); hud(); };
+  if (isPlayer){
+    /* will the rival protest? */
+    let p = (A.protest||0) * (REGIONS[r].w/3 + .3); if (G.tension > 75) p *= .6;
+    if (Math.random() < p) await rivalProtests(r, nm, undo);
+  } else if (["soldiers","stir"].includes(a) && toward(G.side, r) > -20 - Math.abs(d)) {
+    await playerMayProtest(r, a, undo);
+  }
+  G.curCause = null;
+}
+
+/* ---------- CRISES (the heart of Balance of Power) ---------- */
+function crisisHTML(title, body, help){
+  return `<h2 class="serif">⚠️ ${title}</h2>${T(body)}<div class="muted" style="margin-top:10px;font-size:14px">${T(help)}</div>`;
+}
+async function rivalProtests(r, nm, undo){
+  const rv = G.rival, me = G.side; SND.alarm();
+  const body = fill({en:"The {ruler} are angry about your move in {place}! Their ambassador says: “Stop now, or there will be trouble.”",
+                     es:"¡Las {ruler} están molestas por tu jugada en {place}! Su embajador dice: “Para ahora, o habrá problemas”.",
+                     prs:"{ruler} از حرکت تو در {place} خشمگین هستند! سفیر آن‌ها می‌گوید: «همین حالا بس کن، وگرنه دردسر می‌شود.»"},
+                     {ruler:SIDES[rv].short, place:REGIONS[r].name});
+  if (rv==="E") body.es = body.es.replace("¡Las Aliados están molestas","¡Los Aliados están molestos");
+  const help = {en:UI.backDown.en+" "+UI.standFirm.en, es:UI.backDown.es+" "+UI.standFirm.es, prs:UI.backDown.prs+" "+UI.standFirm.prs};
+  const c = await modal(crisisHTML("Crisis!", body, help), [{label:"↩️ Back down",cls:"ghost"},{label:"✊ Stand firm",cls:"gold"}], true);
+  if (c === 0){ undo(); G.respect[me] -= 2; G.crisisLost++; setTension(-8); log(`Crisis over ${REGIONS[r].name.en}: you backed down.`); return; }
+  setTension(10); checkWar(true);
+  const backP = clamp(.45 + (gain(me)-gain(rv))*.01 + (G.tension-50)/200 + (G.navy[me]-G.navy[rv])*.03, .2, .8);
+  if (Math.random() < backP){
+    G.respect[me] += 3; G.respect[rv] -= 1; G.crisisWon++; SND.fanfare(); hud();
+    log(`Crisis over ${REGIONS[r].name.en}: the ${SIDES[rv].short.en} backed down.`);
+    await modal(`<h2 class="serif">✅ The ${SIDES[rv].short.en} back down!</h2>${T({en:"Your move stays. You win respect (+3).",es:"Tu jugada se queda. Ganas respeto (+3).",prs:"حرکت تو باقی می‌ماند. احترام به دست می‌آوری (+۳)."})}`, [{label:"Continue ▶",cls:"gold"}]);
+    return;
+  }
+  SND.alarm();
+  const c2 = await modal(crisisHTML(`The ${SIDES[rv].short.en} will not back down!`,
+     {en:"This is your last chance. If both sides stand firm, armies will clash at the border.",es:"Es tu última oportunidad. Si los dos lados se mantienen firmes, los ejércitos chocarán en la frontera.",prs:"این آخرین فرصت تو است. اگر هر دو طرف محکم بایستند، اردوها در سرحد درگیر می‌شوند."},
+     {en:"Back down: lose 4 respect. Stand firm: War meter +15 and each side loses 1 strength.",es:"Echarte atrás: pierdes 4 de respeto. Mantenerte firme: guerra +15 y cada lado pierde 1 de fuerza.",prs:"عقب‌نشینی: ۴ احترام از دست می‌دهی. محکم ایستادن: مترِ جنگ +۱۵ و هر طرف ۱ قدرت از دست می‌دهد."}),
+     [{label:"↩️ Back down now",cls:"ghost"},{label:"✊ Stand firm again",cls:"gold"}], true);
+  if (c2 === 0){ undo(); G.respect[me] -= 4; G.crisisLost++; setTension(-5); log(`Crisis over ${REGIONS[r].name.en}: you backed down at the last moment.`); return; }
+  await clash(r);
+}
+async function playerMayProtest(r, a, undo){
+  const rv = G.rival, me = G.side; SND.alarm();
+  const act = a==="soldiers" ? {en:"soldiers",es:"soldados",prs:"سرباز"} : {en:"agents to stir up nationalism",es:"agentes para avivar el nacionalismo",prs:"مأمورانی برای تحریک ملی‌گرایی"};
+  const body = fill({en:"The {ruler} send {act} to {place}. Do you protest?",
+                     es:"{ruler} envían {act} a {place}. ¿Protestas?",
+                     prs:"{ruler} به {place} {act} می‌فرستند. آیا اعتراض می‌کنی؟"},
+     {ruler:SIDES[rv].short, place:REGIONS[r].name, act});
+  const nm = ACTIONS[a].name.en;
+  const c = await modal(crisisHTML("Your rival makes a move", body,
+      {en:"Protest: the War meter goes up 5. Your rival may back down. Let it go: nothing happens.",es:"Protestar: la guerra sube 5. Tu rival puede echarse atrás. Dejarlo: no pasa nada.",prs:"اعتراض: مترِ جنگ ۵ بالا می‌رود. رقیب ممکن است عقب‌نشینی کند. رها کن: هیچ چیز نمی‌شود."}),
+      [{label:"🤐 Let it go",cls:"ghost"},{label:"📣 Protest",cls:"gold"}], true);
+  if (c === 0){ log(`You let the ${SIDES[rv].short.en}' move in ${REGIONS[r].name.en} go.`); return; }
+  setTension(5); checkWar(true);
+  const backP = clamp(.4 + (G.tension>70?.2:0) + (G.navy[me]-G.navy[rv])*.03, .2, .75);
+  if (Math.random() < backP){
+    undo(); G.respect[me] += 3; G.respect[rv] -= 2; G.crisisWon++; SND.fanfare(); hud();
+    log(`You protested. The ${SIDES[rv].short.en} backed down in ${REGIONS[r].name.en}.`);
+    await modal(`<h2 class="serif">✅ The ${SIDES[rv].short.en} back down!</h2>${T({en:"Their move is cancelled. You win respect (+3).",es:"Su jugada se cancela. Ganas respeto (+3).",prs:"حرکت آن‌ها لغو می‌شود. تو احترام به دست می‌آوری (+۳)."})}`, [{label:"Continue ▶",cls:"gold"}]);
+    return;
+  }
+  SND.alarm();
+  const c2 = await modal(crisisHTML(`The ${SIDES[rv].short.en} say no!`,
+     {en:"Your rival will not back down. What now?",es:"Tu rival no se echa atrás. ¿Y ahora?",prs:"رقیب تو عقب‌نشینی نمی‌کند. حالا چه؟"},
+     {en:"Back down: lose 2 respect. Stand firm: War meter +15 and each side loses 1 strength.",es:"Echarte atrás: pierdes 2 de respeto. Mantenerte firme: guerra +15 y cada lado pierde 1 de fuerza.",prs:"عقب‌نشینی: ۲ احترام از دست می‌دهی. محکم ایستادن: مترِ جنگ +۱۵ و هر طرف ۱ قدرت از دست می‌دهد."}),
+     [{label:"↩️ Back down",cls:"ghost"},{label:"✊ Stand firm",cls:"gold"}], true);
+  if (c2 === 0){ G.respect[me] -= 2; G.crisisLost++; hud(); log(`You backed down over ${REGIONS[r].name.en}.`); return; }
+  await clash(r);
+}
+async function clash(r){
+  setTension(15); SND.cannon(); setTimeout(SND.cannon, 400);
+  G.navy.E = Math.max(1, G.navy.E-1); G.navy.S = Math.max(1, G.navy.S-1); hud();
+  log(`Armies clashed near ${REGIONS[r].name.en}. Each side lost 1 strength.`);
+  await modal(`<h2 class="serif">💥 Armies clash at the border!</h2>${T({en:"Both sides stand firm. Soldiers shoot at each other at the border. Each side loses 1 strength. The War meter jumps.",es:"Los dos lados se mantienen firmes. Los soldados se disparan en la frontera. Cada lado pierde 1 de fuerza. El medidor de guerra sube mucho.",prs:"هر دو طرف محکم می‌ایستند. سربازان در سرحد به همدیگر شلیک می‌کنند. هر طرف ۱ قدرت از دست می‌دهد. مترِ جنگ بالا می‌پرد."})}`, [{label:"Continue ▶",cls:"gold"}], true);
+  checkWar(true);
+}
+class War extends Error {}
+function checkWar(){ if (G.tension >= 100 && !G.warEarly){ G.warEarly = true; throw new War(); } }
+
+/* ---------- PHASE 3: RIVAL ---------- */
+function aiChoose(){
+  const ai = G.rival, pl = G.side, cands = [];
+  for (const r in G.lean) for (const a of ["friend","gold","soldiers","stir"]){
+    const A = ACTIONS[a];
+    if (A.cost > G.gold[ai]) continue;
+    const t = toward(ai, r); if (a==="stir" && t >= 0) continue; if (t >= 95) continue;
+    const nt = Math.min(100, t + A.lean);
+    let v = REGIONS[r].w * ((Math.max(0,nt)-Math.max(0,t))/10 + .3*(nt-t)/10);
+    if (Math.abs(t) < 40) v += 1.2;
+    if (G.movesThisTurn.includes(r)) v += 1;
+    if ((G.aiDone||[]).includes(r)) v -= 1.8;
+    if (a==="stir" && r==="morocco") v += .8;
+    v -= A.cost * .45; if (a==="soldiers") v -= .8;
+    v -= (G.tension + A.tension >= 90) ? 9 : A.tension * (G.tension>55 ? .32 : .13);
+    cands.push({a, r, v: v + rnd(0,1.6)});
+  }
+  if (G.gold[ai] >= 2) cands.push({a:"ships", r:SIDES[ai].home, v: 1 + (G.turn>=4?3:0) + (G.navy[ai] <= G.navy[pl] ? 1.5 : 0) + rnd(0,1.5)});
+  cands.push({a:"taxes", r:SIDES[ai].home, v: G.gold[ai] < 2 ? 6 : 0});
+  cands.sort((x,y) => y.v - x.v);
+  return cands[0];
+}
+async function rivalPhase(){
+  const rv = G.rival;
+  P(`${phaseBar(2)}<div class="card"><h3 class="serif" style="margin-top:0">The ${esc(SIDES[rv].short.en)} are moving…</h3><div class="log" id="rlog"></div></div>`);
+  G.aiDone = [];
+  for (let i=0;i<2;i++){
+    await sleep(700);
+    const c = aiChoose(); const A = ACTIONS[c.a]; G.aiDone.push(c.r);
+    const nm = A.name;
+    $("#rlog").insertAdjacentHTML("beforeend", `<div>${A.icon} <b>${esc(nm.en)}</b> → ${esc(REGIONS[c.r].name.en)}</div>`);
+    await doAction(rv, c.a, c.r, false);
+    checkWar();
+  }
+  await sleep(500);
+}
+
+/* ---------- PHASE 4: RESULTS ---------- */
+function income(side){
+  let n = 0; for (const r in G.lean) if (toward(side, r) >= 30) n++;
+  return 3 + n - (side===G.rival ? 1 : 0);
+}
+async function resultsPhase(){
+  const me = G.side, rv = G.rival, im = income(me), ir = income(rv);
+  G.gold[me] += im; G.gold[rv] += ir; const cool = -(4 + Math.round(.12*G.tension)); setTension(cool); SND.coin(); hud();
+  const gm = gain(me), gr = gain(rv);
+  const lead = gm > gr ? `You are ahead by ${gm-gr}.` : gm < gr ? `The ${SIDES[rv].short.en} are ahead by ${gr-gm}.` : "It is a tie.";
+  P(`${phaseBar(3)}<div class="card"><h3 class="serif" style="margin-top:0">End of ${TURNS[G.turn].year}</h3>
+    ${T(UI.income)}
+    <p>⚠️ Tempers cool a little. War meter <b>${cool}</b>.</p><p>💰 You get <b>+${im} gold</b>. The ${SIDES[rv].short.en} get <b>+${ir} gold</b>.</p>
+    <p>⚖️ Power gained: <b style="color:${SIDES[me].color}">You ${gm>=0?"+":""}${gm}</b> · <b style="color:${SIDES[rv].color}">${SIDES[rv].short.en} ${gr>=0?"+":""}${gr}</b>. ${lead}</p>
+    <p class="muted" style="font-size:14px">Power = places that lean your way (★ count more) + army &amp; navy strength + respect.</p>
+    <button class="btn gold" id="go">${G.turn<7?`Go to ${TURNS[G.turn+1].year} ▶`:"The July Crisis begins ▶"}</button></div>`);
+  checkWar();
+  await waitClick("#go");
+}
+
+/* ---------- main loop ---------- */
+async function playGame(){
+  show("s-game"); buildMap(); hud();
+  try{
+    for (G.turn = 0; G.turn < 8; G.turn++){
+      G.movesThisTurn = []; hud();
+      await newsPhase(); await movesPhase(); await rivalPhase(); await resultsPhase();
+    }
+    G.turn = 8;
+  } catch(e){
+    if (!(e instanceof War)) { console.error(e); throw e; }
+    SND.alarm(); log("The War meter hit 100. War came early.");
+    $("#modal").classList.remove("on");
+    await modal(`<h2 class="serif">🔥 War!</h2>${T(UI.warEarly)}`, [{label:"To battle ▶",cls:"gold"}], true);
+  }
+  julyCrisis();
+}
+
+/* ---------- THE JULY CRISIS ---------- */
+function cloneMap(){
+  const h = $("#map").innerHTML.replace(/id="/g,'id="c-').replace(/url\(#/g,'url(#c-').replace(/href="#/g,'href="#c-');
+  $("#bsvg").innerHTML = h + `<g id="arrows"></g>`;
+}
+function drawArrow(i, war){
+  const C = CHAIN[i], a = LBL[C.from], b = LBL[C.to];
+  const mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2 - 40;
+  const col = war ? "#b01e1e" : "#555";
+  const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+  p.setAttribute("d", `M${a[0]},${a[1]-8} Q${mx},${my} ${b[0]},${b[1]-8}`); p.setAttribute("fill","none");
+  p.setAttribute("stroke", col); p.setAttribute("stroke-width", war ? 6 : 4); if (!war) p.setAttribute("stroke-dasharray","10 8");
+  p.setAttribute("marker-end","url(#c-ah)"); p.setAttribute("stroke-linecap","round");
+  $("#arrows").appendChild(p);
+  const L = p.getTotalLength(); p.style.strokeDasharray = war ? L : p.style.strokeDasharray; if (war){ p.style.strokeDashoffset = L; p.style.transition = "stroke-dashoffset .8s"; requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.strokeDashoffset = 0)); }
+  const n = document.createElementNS("http://www.w3.org/2000/svg","g");
+  n.innerHTML = `<circle cx="${mx}" cy="${my+20}" r="13" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${mx}" y="${my+25}" text-anchor="middle" font-weight="800" font-size="14" fill="#fff">${i+1}</text>`;
+  $("#arrows").appendChild(n);
+}
+async function julyCrisis(){
+  show("s-battle"); cloneMap(); hud();
+  const me = G.side, rv = G.rival; let calm = 0; G.july = [];
+  $("#bTitle").textContent = G.warEarly ? `${TURNS[Math.min(G.turn,7)].year} · War breaks out early!` : "1914 · The July Crisis";
+  if (!G.warEarly){
+    $("#bpanel").innerHTML = `${T({en:"Four weeks. Four big decisions. Every step can lead to peace or to war. Choose carefully.",es:"Cuatro semanas. Cuatro grandes decisiones. Cada paso puede llevar a la paz o a la guerra. Elige con cuidado.",prs:"چهار هفته. چهار تصمیم بزرگ. هر قدم می‌تواند به صلح یا به جنگ برسد. با دقت انتخاب کن."})}<div style="margin-top:10px"><button class="btn gold" id="jgo">Begin ▶</button></div>`;
+    await waitClick("#jgo");
+    for (let i=0;i<JULY.length;i++){
+      const J = JULY[i];
+      $("#bpanel").innerHTML = `<div class="yr" style="color:var(--gold);font-weight:700;letter-spacing:2px">STEP ${i+1} OF 4 · ${esc(J.date.en.toUpperCase())}</div><h2 class="serif" style="margin:4px 0">${esc(J.title.en)}</h2>${T(J.text)}
+        <p><b>What do you do?</b></p>${J[me].map((c,k)=>`<button class="choice" data-i="${k}" style="background:#20354f">${T(c.t,{inline:true,plain:true})}<div class="fx"><span class="${c.calm?'up':'war'}">${c.calm?'🕊️ Calmer':'⚠️ Toward war'} · War ${c.tension>0?'+':''}${c.tension}</span></div></button>`).join("")}`;
+      const b = await waitClick("#bpanel .choice"); const mine = J[me][+b.dataset.i];
+      const theirs = J[rv][Math.random() < (G.tension < 50 ? .45 : .28) ? 1 : 0];
+      if (mine.calm) calm++; if (theirs.calm) calm++;
+      G.curCause = "A"; addCause("A", 2); setTension(mine.tension); setTension(theirs.tension); G.curCause = null;
+      if (!mine.calm || !theirs.calm) SND.alarm(); else SND.down();
+      G.july.push(`${J.title.en}: you chose “${mine.t.en}”. The ${SIDES[rv].short.en} chose “${theirs.t.en}”.`);
+      log(`July Crisis — ${J.title.en}: you chose “${mine.t.en}”; the ${SIDES[rv].short.en} chose “${theirs.t.en}”.`);
+      $("#bpanel").innerHTML = `<h2 class="serif" style="margin-top:0">${esc(J.title.en)}</h2>
+        <p><b>You chose:</b> ${esc(mine.t.en)} ${mine.calm?"🕊️":"⚠️"}</p><p><b>The ${esc(SIDES[rv].short.en)} chose:</b> ${esc(theirs.t.en)} ${theirs.calm?"🕊️":"⚠️"}</p>
+        <p class="muted">War meter: ${Math.round(G.tension)}</p><button class="btn gold" id="jn">${i<3?"Next step ▶":"What happens? ▶"}</button>`;
+      await waitClick("#jn");
+    }
+  }
+  const war = G.warEarly || !(calm >= 6 && G.tension < 85);
+  G.julyResult = war ? "war" : "peace";
+  log(war ? "World War I begins." : "In this game, the July Crisis passed without a world war.");
+  $("#bpanel").innerHTML = `<h2 class="serif" style="margin-top:0">${war?"🔥 The chain reaction":"🕊️ What really happened next"}</h2>${war?"":T(ENDING.peace)}<ol id="chainList" style="padding-left:22px"></ol>`;
+  for (let i=0;i<CHAIN.length;i++){
+    await sleep(i?1000:500); drawArrow(i, war); if (war) SND.cannon(); else SND.click();
+    $("#chainList").insertAdjacentHTML("beforeend", `<li style="margin:6px 0">${T(CHAIN[i],{plain:true})}</li>`);
+  }
+  await sleep(600);
+  $("#bpanel").insertAdjacentHTML("beforeend", `${war?`<p class="big"><b>${esc(ENDING.war.en)}</b></p>${T(ENDING.war,{plain:true}).replace(/^<div class="en">.*?<\/div>/,"")}`:""}
+    <div class="real" style="margin-top:10px"><b>📖 What really happened</b>${T(ENDING.real)}</div>
+    <div style="margin-top:12px"><button class="btn gold" id="toRep">See the final Balance of Power ▶</button></div>`);
+  war ? SND.sad() : SND.fanfare();
+  await waitClick("#toRep"); report();
+}
+
+/* ---------- FINAL REPORT ---------- */
+function report(){
+  hud(); show("s-report"); const me = G.side, rv = G.rival, gm = gain(me), gr = gain(rv);
+  G.final = {me:gm, rv:gr};
+  const win = gm > gr ? "You win the Balance of Power!" : gm < gr ? `The ${SIDES[rv].short.en} win the Balance of Power.` : "The Balance of Power is even.";
+  const lab = l => l>0 ? `<span style="color:#7fa8ff">Allies ${l}</span>` : l<0 ? `<span style="color:#ff9a85">Central ${-l}</span>` : "Neutral";
+  const regionsRows = Object.keys(G.lean).map(r => { const l = G.lean[r], R = REGIONS[r]; return `<tr><td>${esc(R.name.en)} ${"★".repeat(R.w)}</td><td>${lab(R.lean)}</td><td><b>${lab(l)}</b></td><td>${R.real==="E"?'<span style="color:#7fa8ff">Allies</span>':'<span style="color:#ff9a85">Central Powers</span>'}</td></tr>`; }).join("");
+  const cmax = Math.max(1, ...Object.values(G.causes)), top = Object.keys(G.causes).sort((a,b)=>G.causes[b]-G.causes[a])[0];
+  const causeBars = Object.keys(CAUSES).map(k => { const C = CAUSES[k]; return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="width:150px;font-weight:700">${C.icon} ${esc(C.name.en)}</div><div style="flex:1;background:rgba(255,255,255,.08);border-radius:8px;height:22px"><div style="width:${G.causes[k]/cmax*100}%;background:${C.color};height:22px;border-radius:8px"></div></div><div style="width:40px;text-align:right;font-weight:800">${Math.round(G.causes[k])}</div></div>`; }).join("");
+  $("#report").innerHTML = `<h1 class="serif" style="color:var(--gold)">${win}</h1>
+    <div class="card"><svg viewBox="-25 0 200 66" style="width:100%;max-width:480px;display:block;margin:0 auto">${$("#scale").innerHTML}</svg>
+     <p class="big" style="text-align:center"><b style="color:${SIDES[me].color}">You: ${gm>=0?"+":""}${gm}</b> &nbsp;·&nbsp; <b style="color:${SIDES[rv].color}">${SIDES[rv].short.en}: ${gr>=0?"+":""}${gr}</b></p>
+     <p style="text-align:center" class="muted">Crises you won: ${G.crisisWon} · Crises you backed down from: ${G.crisisLost} · Highest danger: War meter ${Math.round(G.tension)} at the end${G.warEarly?" (war came early!)":""}</p></div>
+    <div class="card" style="margin-top:12px"><h3 class="serif" style="margin-top:0">🧨 The four causes in your game</h3>${causeBars}
+     <p>In your game, the cause that grew the most was <b style="color:${CAUSES[top].color}">${CAUSES[top].icon} ${esc(CAUSES[top].name.en)}</b>.</p>
+     ${T({en:"Historians say all four causes worked together. No single cause started the war. Together they made Europe a powder keg. The killing in Sarajevo was the spark.",es:"Los historiadores dicen que las cuatro causas trabajaron juntas. Ninguna causa sola empezó la guerra. Juntas hicieron de Europa un polvorín. El asesinato en Sarajevo fue la chispa.",prs:"تاریخ‌دانان می‌گویند هر چهار علت با هم کار کردند. هیچ علتی به تنهایی جنگ را شروع نکرد. با هم اروپا را به انبار باروت تبدیل کردند. قتل در سارایوو جرقه بود."})}</div>
+    <div class="card" style="margin-top:12px"><h3 class="serif" style="margin-top:0">The map: 1898 vs. 1914 vs. real history</h3>
+     <table style="width:100%;border-collapse:collapse">${"<tr><th align=left>Place</th><th align=left>Start</th><th align=left>Your game</th><th align=left>Real side in the war</th></tr>"+regionsRows}</table></div>
+    <div style="margin-top:16px"><button class="btn gold" id="toRead">Read what really happened ▶</button></div>`;
+  $("#toRead").onclick = () => { SND.click(); buildReading(); show("s-read"); };
+}
+
+/* ---------- READING ---------- */
+function readText(t){
+  /* turn #Misconception / #Truth into callouts */
+  return t.replace(/#(Misconception|Error|اشتباه):?\s*([^#]+)/, '<div class="mis"><b>#$1:</b> $2</div>')
+          .replace(/#(Truth|Verdad|حقیقت):?\s*(.+)$/, '<div class="tru"><b>#$1:</b> $2</div>');
+}
+let readBuilt = false;
+function buildReading(){
+  if (readBuilt) return; readBuilt = true;
+  $("#readList").innerHTML = READING.map((R,si) => `
+    <div class="banner" style="background:${R.color}">${si+1}. ${esc(R.title.en)}</div>
+    <div class="rr"><div>${readText(markTerms(R.text.en))}<div class="tr es">${readText(esc(R.text.es))}</div><div class="tr prs" dir="rtl">${readText(esc(fa(R.text.prs)))}</div></div>
+     <div class="resp">${R.qs.map((q,qi)=>`<div class="q"><div>${si+1}.${qi+1} ${esc(q.q)}</div>
+       <select data-k="${si}-${qi}"><option value="">— choose —</option>${q.opts.map((o,oi)=>`<option value="${oi}">${esc(o)}</option>`).join("")}</select></div>`).join("")}
+      ${R.write?`<div class="q"><b>✍️ ${esc(R.write.en)}</b><div class="tr es inl">${esc(R.write.es)}</div><div class="tr prs inl" dir="rtl">${esc(R.write.prs)}</div><textarea data-w="${si}" placeholder="${esc(R.starter)}"></textarea></div>`:""}
+     </div></div>`).join("");
+  $("#readList").querySelectorAll("select").forEach(s => s.onchange = () => { G.readAns[s.dataset.k] = s.value; s.classList.remove("right","wrong"); });
+  $("#readList").querySelectorAll("textarea").forEach(t => t.oninput = () => G.written[t.dataset.w] = t.value);
+  const opts = ["Agree","Disagree","Not sure"];
+  $("#predBack").innerHTML = `<ul>${PREDICT.map((p,i)=>`<li>${esc(p.en)} — <b>you said: ${opts[G.preds[i]]||"?"}</b></li>`).join("")}</ul>
+    <p>In the game you played <b>the ${SIDES[G.side].short.en}</b>. You won ${G.crisisWon} crises and backed down ${G.crisisLost} times. ${G.warEarly?"The War meter hit 100 early.":"War did not come early. It came with the July Crisis."}</p>`;
+  $("#reflectQ").innerHTML = `<b>✍️ ${esc(REFLECT.en)}</b><div class="tr es">${esc(REFLECT.es)}</div><div class="tr prs" dir="rtl">${esc(REFLECT.prs)}</div>`;
+}
+function checkReading(){
+  let right = 0, total = 0;
+  READING.forEach((R,si) => R.qs.forEach((q,qi) => {
+    total++; const s = document.querySelector(`select[data-k="${si}-${qi}"]`); s.classList.remove("right","wrong");
+    if (s.value === "") return; if (+s.value === q.a){ right++; s.classList.add("right"); } else s.classList.add("wrong");
+  }));
+  G.readScore = `${right}/${total}`; $("#checkScore").textContent = `Score: ${right} / ${total}`; right===total ? SND.fanfare() : SND.click();
+}
+
+/* ---------- EXPORT ---------- */
+function exportText(){
+  const opts = ["Agree","Disagree","Not sure"], L = [];
+  L.push("BALANCE OF POWER 1914: THE CAUSES OF WORLD WAR I"); L.push(`Name: ${G.name||"(no name)"}`); L.push(`Date: ${new Date().toLocaleDateString()}`); L.push(`Side played: ${SIDES[G.side].short.en} (${SIDES[G.side].members.en})`);
+  L.push("", "PREDICTIONS"); PREDICT.forEach((p,i)=>L.push(`- ${p.en} → ${opts[G.preds[i]]||"?"}`));
+  L.push("", "WHAT HAPPENED IN MY GAME"); G.history.forEach(h=>L.push("- "+h));
+  L.push("", "FINAL RESULTS");
+  L.push(`Power gained — me: ${G.final?G.final.me:"?"} · ${SIDES[G.rival].short.en}: ${G.final?G.final.rv:"?"}`);
+  L.push(`Crises won: ${G.crisisWon} · Backed down: ${G.crisisLost} · Final War meter: ${Math.round(G.tension)}${G.warEarly?" (war came early)":""}`);
+  L.push(`July Crisis: ${G.julyResult==="war"?"War":"No world war in my game"}`);
+  L.push(`Causes in my game — Militarism ${Math.round(G.causes.M)} · Alliances ${Math.round(G.causes.A)} · Imperialism ${Math.round(G.causes.I)} · Nationalism ${Math.round(G.causes.N)}`);
+  L.push("", `READING QUESTIONS (score ${G.readScore||"not checked"})`);
+  READING.forEach((R,si)=>R.qs.forEach((q,qi)=>{ const v = G.readAns[`${si}-${qi}`]; L.push(`${si+1}.${qi+1} ${q.q} ${v!==undefined&&v!==""?q.opts[+v]:"(blank)"}${v!==undefined&&v!==""?(+v===q.a?"  ✓":"  ✗"):""}`); }));
+  READING.forEach((R,si)=>{ if (R.write) L.push("", `WRITING: ${R.write.en}`, G.written[si]||"(blank)"); });
+  L.push("", `REFLECTION: ${REFLECT.en}`, $("#reflect").value||"(blank)");
+  return L.join("\n");
+}
+
+/* ---------- tap-to-define ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest(".term"), card = $("#defcard");
+  if (e.target.closest("#defcard .x") || (!t && !e.target.closest("#defcard"))){ card.style.display = "none"; if (!t) return; }
+  if (!t) return;
+  const k = t.dataset.term, D = TERMS[k]; if (!D) return;
+  const b = document.body;
+  card.innerHTML = `<button class="x">×</button><b>${esc(k)}</b><div>${esc(D.en)}</div>${b.classList.contains("show-es")?`<div class="d-es">${esc(D.es)}</div>`:""}${b.classList.contains("show-prs")?`<div class="d-prs">${esc(fa(D.prs))}</div>`:""}`;
+  const r = t.getBoundingClientRect(); card.style.display = "block";
+  card.style.left = Math.min(window.innerWidth - card.offsetWidth - 10, Math.max(10, r.left)) + "px";
+  card.style.top = (r.bottom + 8 + card.offsetHeight > window.innerHeight ? r.top - card.offsetHeight - 8 : r.bottom + 8) + "px";
+});
+
+/* ---------- wiring ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#flagE1").innerHTML = flagSVG("E"); $("#flagS1").innerHTML = flagSVG("S");
+  $("#artE").innerHTML = `<rect width="260" height="150" rx="12" fill="#17305e"/><svg x="30" y="56" width="56" height="37" viewBox="0 0 60 40">${flagSVG("britain")}</svg><svg x="102" y="56" width="56" height="37" viewBox="0 0 60 40">${flagSVG("france")}</svg><svg x="174" y="56" width="56" height="37" viewBox="0 0 60 40">${flagSVG("russia")}</svg>`;
+  $("#artS").innerHTML = `<rect width="260" height="150" rx="12" fill="#4a1f16"/><svg x="66" y="56" width="56" height="37" viewBox="0 0 60 40">${flagSVG("germany")}</svg><svg x="138" y="56" width="56" height="37" viewBox="0 0 60 40">${flagSVG("austria")}</svg>`;
+  /* language toggles */
+  $("#bEs").onclick = () => { document.body.classList.toggle("show-es"); $("#bEs").classList.toggle("on"); };
+  $("#bPrs").onclick = () => { document.body.classList.toggle("show-prs"); $("#bPrs").classList.toggle("on"); };
+  $("#bMute").onclick = () => { muted = !muted; $("#bMute").textContent = muted ? "🔇" : "🔊"; };
+  /* intro facts */
+  $("#facts").innerHTML = INTRO_FACTS.map(f => `<div class="fact">${T(f)}</div>`).join("");
+  document.querySelectorAll(".fact").forEach((f,i) => setTimeout(() => f.classList.add("show"), 600 + i*650));
+  setTimeout(() => $("#nameBox").style.opacity = 1, 600 + INTRO_FACTS.length*650);
+  $("#startBtn").onclick = () => { ac(); SND.fanfare(); G.name = $("#stuName").value.trim(); show("s-predict"); };
+  /* predictions */
+  $("#predHelp").innerHTML = T(UI.predHelp);
+  $("#predList").innerHTML = PREDICT.map((p,i) => `<div class="card pred"><b>${i+1}.</b> ${T(p)}<div class="opts">${["👍 Agree","👎 Disagree","🤔 Not sure"].map((o,j)=>`<button class="pill" data-p="${i}" data-v="${j}">${o}</button>`).join("")}</div></div>`).join("");
+  $("#predList").querySelectorAll(".pill").forEach(b => b.onclick = () => {
+    SND.click(); const i = +b.dataset.p; G.preds[i] = +b.dataset.v;
+    $("#predList").querySelectorAll(`.pill[data-p="${i}"]`).forEach(x => x.classList.toggle("on", x===b));
+    const done = PREDICT.every((_,k) => G.preds[k] !== undefined); $("#predNext").disabled = !done; $("#predNote").style.display = done ? "none" : "";
+  });
+  $("#predNext").onclick = () => { SND.click(); show("s-side"); };
+  /* side */
+  $("#sideHelp").innerHTML = T(UI.sideHelp);
+  document.querySelectorAll(".side").forEach(b => b.onclick = () => {
+    SND.fanfare(); G.side = b.dataset.side; G.rival = other(G.side);
+    G.start = {E:power("E"), S:power("S")};
+    $("#stepList").innerHTML = STEPS.map(s => `<div class="card step"><span class="n">${s.icon}</span><div>${T(s)}</div></div>`).join("");
+    $("#goalBox").innerHTML = T(GOAL);
+    show("s-how");
+  });
+  $("#howGo").onclick = () => { SND.click(); playGame(); };
+  /* reading + export */
+  $("#checkBtn").onclick = checkReading;
+  $("#toEnd").onclick = () => { checkReading(); $("#exportText").textContent = exportText(); show("s-end"); };
+  $("#backRead").onclick = () => show("s-read");
+  $("#copyBtn").onclick = async () => {
+    const txt = exportText();
+    try { await navigator.clipboard.writeText(txt); $("#copyMsg").textContent = "Copied! Paste it into Canvas."; }
+    catch(e){ const r = document.createRange(); r.selectNode($("#exportText")); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); $("#copyMsg").textContent = "Copied! Paste it into Canvas."; }
+  };
+  $("#dlBtn").onclick = () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()],{type:"text/plain"}));
+    a.download = `Balance of Power - ${(G.name||"student").replace(/[^\w -]/g,"")}.txt`; a.click();
+  };
+  $("#printBtn").onclick = () => window.print();
+});
+
+</script>
+</body>
+</html>

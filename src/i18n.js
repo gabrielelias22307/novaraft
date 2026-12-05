@@ -61,6 +61,9 @@ const STR = {
   all: ["All", "همه", "ټول", "Todos"],
   nothing_here: ["Nothing here yet. Check back soon.", "هنوز چیزی اینجا نیست. بعداً دوباره ببینید.", "تر اوسه دلته څه نشته. وروسته بیا وګورئ.", "Todavía no hay nada aquí. Vuelve pronto."],
   open: ["Open", "باز کنید", "خلاص کړئ", "Abrir"],
+  sol_intro: ["Pick your SOL test. Each test has reviews, word games and story games. Start with the review, then play.", "امتحان SOL خود را انتخاب کنید. هر امتحان مرور، بازی لغت و بازی داستانی دارد. اول مرور کنید، بعد بازی کنید.", "خپله SOL ازموینه غوره کړئ. هره ازموینه بیاکتنه، د لغتونو لوبې او کیسه‌یي لوبې لري. لومړی بیاکتنه وکړئ، بیا لوبه وکړئ.", "Elige tu examen SOL. Cada examen tiene repasos, juegos de palabras y juegos de historias. Empieza con el repaso y luego juega."],
+  series_count: ["{n} episodes", "{n} قسمت", "{n} برخې", "{n} episodios"],
+  series_done: ["{n} done", "{n} تمام شد", "{n} بشپړ شول", "{n} hechos"],
   must_do: ["Must do", "لازمی", "اړین", "Obligatorio"],
   extra: ["Extra", "اضافی", "اضافي", "Extra"],
 

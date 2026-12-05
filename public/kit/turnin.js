@@ -7,7 +7,8 @@
 //   - and, if the activity has a function called novaraftAnswers(),
 //     whatever that function returns (useful for drag-and-drops and games)
 (function () {
-  var match = location.pathname.match(/^\/m\/(\d+)/);
+  // The activity number comes from /m/12 or from ?m=12 (files opened from their own folder).
+  var match = location.pathname.match(/^\/m\/(\d+)/) || location.search.match(/[?&]m=(\d+)/);
   if (!match) return;
   var materialId = Number(match[1]);
   var info = null;
@@ -35,12 +36,23 @@
     "#nr-msg{position:fixed;left:12px;right:12px;bottom:84px;z-index:2147483001;background:#fff;color:#1d3557;border-radius:12px;" +
     "padding:14px 16px;box-shadow:0 4px 18px rgba(0,0,0,.25);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:none}" +
     "#nr-msg b{font-size:18px}" +
-    "body{padding-bottom:84px !important}";
+    "html.nr-pad body{padding-bottom:84px !important}" +
+    // Game mode: for full-screen games the bar hides behind a round ★ button students can drag anywhere.
+    "#nr-fab{position:fixed;z-index:2147483000;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#3a8a5a;color:#fff;" +
+    "font:700 22px/1 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.45);display:none;touch-action:none;cursor:grab;padding:0}" +
+    "html.nr-game #nr-fab{display:block}" +
+    "html.nr-game #nr-bar{display:none}" +
+    "html.nr-game.nr-open #nr-bar{display:flex}" +
+    "html.nr-game.nr-open #nr-fab{display:none}" +
+    "#nr-close{display:none;flex:none !important;background:transparent !important;font-size:22px !important;padding:8px 10px !important}" +
+    "html.nr-game #nr-close{display:block}" +
+    "html.nr-game:not(.nr-open) #nr-msg{bottom:auto;top:12px}";
+  document.documentElement.classList.add("nr-pad");
   document.head.appendChild(css);
 
   var bar = document.createElement("div");
   bar.id = "nr-bar";
-  bar.innerHTML = '<a id="nr-back" href="/"></a><button id="nr-turnin" type="button"></button>';
+  bar.innerHTML = '<a id="nr-back" href="/"></a><button id="nr-turnin" type="button"></button><button id="nr-close" type="button" aria-label="Close">✕</button>';
   document.body.appendChild(bar);
 
   var msg = document.createElement("div");
@@ -52,12 +64,116 @@
 
   function stars(n) { return n > 0 ? new Array(n + 1).join("★") : ""; }
 
+  var game = false;
+
   function label() {
     var rtl = document.documentElement.dir === "rtl" || /^(fa|ps)/.test(info && info.lang || "");
-    document.getElementById("nr-back").textContent = (rtl ? "→ " : "← ") + W("k_back");
+    var back = document.getElementById("nr-back");
+    back.textContent = (rtl ? "→ " : "← ") + W("k_back");
     if (info && info.done) btn.textContent = W("k_done");
     else btn.textContent = W("k_turnin") + (info && info.stars ? " " + stars(info.stars) : "");
+    fab.textContent = info && info.done ? "✓" : "★";
+    fab.setAttribute("aria-label", W("k_turnin"));
   }
+
+  // ---- Keep the bar from covering game buttons ----
+  var fab = document.createElement("button");
+  fab.id = "nr-fab";
+  fab.type = "button";
+  document.body.appendChild(fab);
+
+  function hits(a, b) { return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }
+  function isFixed(el) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      var p = getComputedStyle(el).position;
+      if (p === "fixed" || p === "sticky") return true;
+    }
+    return false;
+  }
+  function controls() {
+    var els = document.querySelectorAll("button,a[href],input,select,textarea,[onclick],[role=button]");
+    var out = [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (bar.contains(el) || msg.contains(el) || el === fab || !el.getClientRects().length) continue;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none" || cs.pointerEvents === "none") continue;
+      out.push(el);
+    }
+    return out;
+  }
+  // Is something the student can tap stuck under the bar (scrolling will not uncover it)?
+  function stuckUnderBar() {
+    var r = bar.getBoundingClientRect();
+    var atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    return controls().some(function (el) { return hits(el.getBoundingClientRect(), r) && (atBottom || isFixed(el)); });
+  }
+  function placeFab(x, y) {
+    x = Math.max(4, Math.min(window.innerWidth - 52, x));
+    y = Math.max(4, Math.min(window.innerHeight - 52, y));
+    fab.style.left = x + "px"; fab.style.top = y + "px";
+  }
+  // Look along all four edges for a spot with nothing to tap under it.
+  function bestSpot() {
+    var w = window.innerWidth, h = window.innerHeight, m = 6, step = 24, spots = [];
+    for (var y = h - 52 - m; y >= m; y -= step) spots.push([w - 48 - m, y]);
+    for (var y2 = h - 52 - m; y2 >= m; y2 -= step) spots.push([m, y2]);
+    for (var x = w - 48 - m; x >= m; x -= step) { spots.push([x, m]); spots.push([x, h - 48 - m]); }
+    var rects = controls().map(function (el) { return el.getBoundingClientRect(); });
+    var best = null;
+    for (var i = 0; i < spots.length; i++) {
+      var r = { left: spots[i][0] - 4, top: spots[i][1] - 4, right: spots[i][0] + 52, bottom: spots[i][1] + 52 };
+      var n = 0;
+      for (var j = 0; j < rects.length; j++) if (hits(rects[j], r)) n++;
+      if (!best || n < best.n) best = { n: n, x: spots[i][0], y: spots[i][1] };
+      if (n === 0) break;
+    }
+    return best;
+  }
+  function savedPos() {
+    try { return JSON.parse(localStorage.getItem("nr-kit-pos") || "null"); } catch (e) { return null; }
+  }
+  function goGame() {
+    game = true;
+    var root = document.documentElement;
+    root.classList.remove("nr-pad");
+    root.classList.add("nr-game");
+    var pos = savedPos();
+    if (pos) placeFab(pos.x * window.innerWidth, pos.y * window.innerHeight);
+    else { var b = bestSpot(); placeFab(b.x, b.y); }
+  }
+  function check() { if (!game && stuckUnderBar()) goGame(); }
+  setTimeout(check, 800);
+  var checker = setInterval(function () { if (game) clearInterval(checker); else check(); }, 1200);
+  window.addEventListener("resize", function () {
+    if (game) placeFab(parseFloat(fab.style.left) || 0, parseFloat(fab.style.top) || 0);
+  });
+
+  // Tap the ★ to open the bar. Drag it to move it. Its place is remembered on this phone.
+  var drag = null;
+  fab.addEventListener("pointerdown", function (e) {
+    drag = { sx: e.clientX, sy: e.clientY, x: fab.offsetLeft, y: fab.offsetTop, moved: false };
+    fab.setPointerCapture(e.pointerId);
+  });
+  fab.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    if (drag.moved) placeFab(drag.x + dx, drag.y + dy);
+  });
+  fab.addEventListener("pointerup", function () {
+    if (!drag) return;
+    var moved = drag.moved;
+    drag = null;
+    if (moved) {
+      try { localStorage.setItem("nr-kit-pos", JSON.stringify({ x: fab.offsetLeft / window.innerWidth, y: fab.offsetTop / window.innerHeight })); } catch (e) {}
+    } else {
+      document.documentElement.classList.add("nr-open");
+    }
+  });
+  document.getElementById("nr-close").addEventListener("click", function () {
+    document.documentElement.classList.remove("nr-open");
+  });
   label();
 
   fetch("/api/material/" + materialId, { credentials: "same-origin" })
@@ -141,6 +257,7 @@
         if (d.practice) { show(d.message); label(); return; }
         if (info) info.done = true;
         label();
+        if (game) setTimeout(function () { document.documentElement.classList.remove("nr-open"); }, 2500);
         if (d.again) show("<b>" + W("k_again") + "</b><br>" + W("k_saved_new") + " " + W("k_have", { n: d.total }));
         else if (d.earned) show("<b>" + W("k_great", { stars: stars(d.earned) }) + "</b><br>" + W("k_have", { n: d.total }), 8000);
         else show("<b>" + W("k_turned") + "</b><br>" + W("k_saved"));
