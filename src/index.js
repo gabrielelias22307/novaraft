@@ -300,7 +300,7 @@ async function codesPage(env, madeParam) {
 
   const cards = results.map((s) => `
     <div class="card">
-      <div class="card-top">NoVA RAFT · Star code</div>
+      <div class="card-top">Fresh Start Refugee · NoVA RAFT<br>Star code</div>
       <div class="card-name">${esc(s.first_name)}</div>
       <div class="card-code">${esc(s.code)}</div>
     </div>`).join("");
@@ -465,13 +465,15 @@ function page(title, body, who) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(title)} · NoVA RAFT</title>
+<title>${esc(title)} · Fresh Start Refugee · NoVA RAFT</title>
 <style>
   :root { --navy:#1d3a5c; --sky:#a8cfe0; --red:#c9472b; --green:#3a8a5a; --cream:#f7f3ea; --line:#d8cdb5; --ink:#1d3557; --muted:#5a6b7d; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--cream); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif; font-size:17px; line-height:1.5; }
   header { background:var(--navy); color:#fff; padding:10px 16px; font-weight:600; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
   .brand { display:flex; align-items:center; gap:10px; }
+  .brand-name { display:flex; flex-direction:column; line-height:1.15; }
+  .brand-name small { font-size:12px; font-weight:500; color:var(--sky); }
   .brand img { background:#fff; border-radius:6px; padding:2px 4px; height:32px; width:auto; }
   .logo { display:block; margin:0 auto 4px; width:min(320px, 85%); height:auto; border-radius:12px; }
   .stripes { display:flex; height:6px; } .stripes span { flex:1; }
@@ -524,7 +526,7 @@ function page(title, body, who) {
 </style>
 </head>
 <body>
-<header><a class="brand" href="/"><img src="/brand/mark.jpg" alt="" width="61" height="32"><span>NoVA RAFT</span></a>${who ? `<span class="who">${esc(who.name)}</span>` : ""}</header>
+<header><a class="brand" href="/"><img src="/brand/mark.jpg" alt="" width="61" height="32"><span class="brand-name"><small>Fresh Start Refugee</small>NoVA RAFT</span></a>${who ? `<span class="who">${esc(who.name)}</span>` : ""}</header>
 <div class="stripes"><span style="background:#111"></span><span style="background:var(--red)"></span><span style="background:var(--green)"></span></div>
 <main>${body}</main>
 </body>
