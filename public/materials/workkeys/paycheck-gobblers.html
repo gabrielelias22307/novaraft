@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Paycheck Gobblers</title>
+<meta name="theme-color" content="#05070d">
+<style>
+:root{--bg:#05070d;--panel:#0d1424;--grid:#7b3fe4;--cell:#0a1022;--text:#e8f0ff;--dim:#8fa0c0;--lime:#7dff6b;--gold:#ffd447;--red:#ff4d5e;--teal:#3fe0d0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font-family:inherit}
+.top{width:100%;max-width:980px;padding:10px 12px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top a{color:var(--dim);text-decoration:none;font-size:.85rem}
+.hud{display:flex;gap:16px;font-size:.95rem;flex-wrap:wrap}
+.hud b{color:var(--gold)}
+#lives span{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--lime);margin-left:3px;vertical-align:-2px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.rule{width:100%;max-width:980px;margin:4px 12px 8px;padding:10px 14px;border:3px solid var(--grid);border-radius:6px;background:var(--panel);text-align:center;font-size:1.15rem}
+.rule small{display:block;color:var(--dim);font-size:.75rem;letter-spacing:.15em}
+.rule b{color:var(--lime)}
+#board{position:relative;width:min(980px,calc(100vw - 16px));aspect-ratio:6/5;max-height:calc(100vh - 230px);border:4px solid var(--grid);border-radius:6px;background:var(--grid);
+  display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);gap:4px}
+@supports not (aspect-ratio:1){#board{height:70vh}}
+.cell{background:var(--cell);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 4px 4px;font-size:clamp(.62rem,1.75vw,1.02rem);line-height:1.2;
+  color:#dfe8ff;word-break:break-word;cursor:pointer;position:relative}
+.cell.eaten{color:transparent}
+.cell.flash{animation:fl .35s}
+@keyframes fl{0%{background:#7dff6b}100%{background:var(--cell)}}
+.sprite{position:absolute;pointer-events:none;transition:left .12s linear,top .12s linear;display:flex;align-items:center;justify-content:center;z-index:5}
+.sprite{align-items:flex-start;justify-content:flex-start;padding:3px}.sprite.enemy{justify-content:flex-end}
+.sprite svg{width:30%;max-width:46px;min-width:18px;height:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+.cell.here{outline:3px solid var(--lime);outline-offset:-3px;color:#fff;background:#10213f}
+#player.chomp svg .mouth{animation:ch .25s 2}
+@keyframes ch{50%{transform:scaleY(.15)}}
+.pad{display:none;margin:8px 0 14px;gap:8px;align-items:center}
+.pad .arrows{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
+.pad button{background:var(--panel);border:2px solid var(--grid);color:var(--text);border-radius:10px;font-size:1.3rem}
+.pad .chompbtn{width:110px;height:114px;font-size:1.05rem;font-weight:800;background:#123b14;border-color:var(--lime);color:var(--lime)}
+@media (hover:none),(max-width:820px){.pad{display:flex}}
+.help{color:var(--dim);font-size:.78rem;margin:6px 0 12px;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(3,5,10,.86);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.show{display:flex}
+.box{background:var(--panel);border:4px solid var(--grid);border-radius:10px;max-width:640px;width:100%;padding:22px;text-align:center;max-height:92vh;overflow:auto}
+.box h1{font-size:clamp(1.8rem,7vw,3rem);color:var(--lime);letter-spacing:.06em;text-shadow:3px 3px 0 #1b3a8f}
+.box h2{color:var(--gold);margin-bottom:8px}
+.box p{margin:8px 0;line-height:1.5}
+.box .big{font-size:1.3rem}
+.btn{display:inline-block;margin:6px;padding:12px 20px;border-radius:8px;border:3px solid var(--lime);background:#123b14;color:var(--lime);font-weight:800;font-size:1rem;cursor:pointer;min-height:46px}
+.btn.alt{border-color:var(--grid);background:transparent;color:var(--text)}
+.choice{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.choice button{padding:10px 14px;border-radius:8px;border:2px solid var(--grid);background:transparent;color:var(--text);cursor:pointer;min-height:44px;font-weight:700}
+.choice button.on{background:var(--grid);color:#fff}
+.oops{border-color:var(--red)}
+.oops h2{color:var(--red)}
+.item{display:inline-block;padding:4px 10px;border:2px solid var(--gold);border-radius:6px;color:var(--gold);font-weight:800;margin:4px 0}
+.misses{text-align:left;margin:10px 0;font-size:.9rem}
+.misses li{margin:6px 0 6px 18px}
+.keys{color:var(--dim);font-size:.85rem}
+#mute{position:fixed;right:10px;bottom:10px;z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid var(--grid);background:var(--panel);color:#fff;font-size:1.1rem;cursor:pointer}
+#dump{display:none;width:100%;min-height:140px;margin-top:8px;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="https://acps.instructure.com/courses/141352/modules" target="_top">← APA Econ</a>
+  <div class="hud"><span>SCORE <b id="score">0</b></span><span>LEVEL <b id="level">1</b></span><span>LEFT <b id="left">0</b></span><span id="lives">LIVES</span></div>
+  <button id="pauseBtn" class="btn alt" style="min-height:36px;padding:6px 12px;margin:0">II Pause</button>
+</div>
+<div class="rule" id="rule"><small>CHOMP EVERY…</small><b id="ruleText">—</b></div>
+<div id="board"></div>
+<div class="pad" id="pad">
+  <div class="arrows">
+    <span></span><button data-d="up" aria-label="Up">▲</button><span></span>
+    <button data-d="left" aria-label="Left">◀</button><button data-d="down" aria-label="Down">▼</button><button data-d="right" aria-label="Right">▶</button>
+  </div>
+  <button class="chompbtn" id="chompBtn">CHOMP</button>
+</div>
+<p class="help">Arrow keys or WASD to move · SPACE to chomp · P to pause · or tap a square next to you to move, tap your own square to chomp</p>
+
+<div class="overlay show" id="ov"><div class="box" id="ovBox"></div></div>
+<button id="mute" title="Sound on/off">🔊</button>
+
+<script>
+/* ===== Game settings and rule deck (the only parts that change per topic) ===== */
+const CONFIG = {"title": "Paycheck Gobblers", "subtitle": "APA Econ & Personal Finance · Unit 4: Income, Saving, and Taxes", "key": "apa-econ-u4", "enemyPlural": "Overdraft Fees", "enemyCaught": "An Overdraft Fee got you!", "enemyBlurb": "An overdraft fee is what the bank charges when you spend more than is in your account. Keep moving!", "modes": [{"key": "all", "label": "All of Unit 4"}, {"key": "1", "label": "Part 1: Your income"}, {"key": "2", "label": "Part 2: Your savings"}, {"key": "3", "label": "Part 3: Your taxes"}]};
+const RULES = [
+  // ---------- Part 1: Your Income ----------
+  { id: "u4-income", part: 1, title: "kinds of INCOME (money coming in)",
+    yes: [
+      ["wages", "pay for each hour you work"],
+      ["salary", "a set amount of pay for a year"],
+      ["tips", "extra money customers give you"],
+      ["commission", "pay for each sale you make"],
+      ["interest earned", "the bank pays you for saving"],
+      ["bonus from work", "extra pay from your job"],
+      ["overtime pay", "pay for extra hours worked"],
+      ["freelance pay", "money you earn working for yourself"],
+      ["hourly pay", "money you earn for each hour"],
+      ["paycheck", "money you earn from a job"]
+    ],
+    no: [
+      ["a loan from a bank", "you must pay it back, so you did not earn it"],
+      ["borrowed $20", "you must pay it back"],
+      ["credit card limit", "this is how much you can borrow, not earn"],
+      ["sales tax", "you pay this at the store"],
+      ["overdraft fee", "the bank takes this from you"],
+      ["rent you pay", "this is money going out"],
+      ["ATM fee", "the bank takes this from you"],
+      ["gas bill", "this is money going out"],
+      ["federal income tax", "this is taken out of your pay"]
+    ] },
+
+  { id: "u4-deduct", part: 1, title: "things taken OUT of gross pay",
+    yes: [
+      ["federal income tax", "the U.S. government takes this from pay"],
+      ["state income tax", "your state takes this from pay"],
+      ["Social Security tax", "this comes out of every paycheck"],
+      ["Medicare tax", "this comes out of every paycheck"],
+      ["taxes withheld", "withheld means taken out before you get paid"],
+      ["work health plan cost", "your share of health insurance comes out of pay"],
+      ["401(k) savings", "you chose to have this taken out to save"],
+      ["FICA taxes", "this means Social Security + Medicare"]
+    ],
+    no: [
+      ["tips", "tips are extra money you earn"],
+      ["overtime pay", "you earn this, so it adds to pay"],
+      ["bonus from work", "a bonus adds to your pay"],
+      ["net pay", "net pay is what is LEFT after deductions"],
+      ["sales tax", "you pay this at the store, not from pay"],
+      ["ATM fee", "the bank charges this, not your job"],
+      ["hourly wage", "this is how you earn, not a deduction"],
+      ["commission", "this is pay you earn for sales"],
+      ["overdraft fee", "the bank charges this, not your job"]
+    ] },
+
+  { id: "u4-takehome", part: 1, title: "words for TAKE-HOME pay",
+    yes: [
+      ["net pay", "net = what is left after deductions"],
+      ["take-home pay", "the money you actually get"],
+      ["net income", "net = after taxes come out"],
+      ["pay after taxes", "taxes are already taken out"],
+      ["pay after deductions", "deductions are already taken out"],
+      ["paycheck after taxes", "this is what you take home"],
+      ["what you take home", "that is take-home pay"],
+      ["money left after tax", "this is net pay"]
+    ],
+    no: [
+      ["gross pay", "gross is pay BEFORE taxes come out"],
+      ["gross income", "gross is BEFORE deductions"],
+      ["pay before taxes", "that is gross pay"],
+      ["pay before deductions", "that is gross pay"],
+      ["deductions", "these are taken OUT of your pay"],
+      ["taxes withheld", "these are taken OUT of your pay"],
+      ["total earned", "the total before taxes is gross pay"],
+      ["year-to-date gross", "a total of pay BEFORE taxes this year"],
+      ["hourly wage", "this is pay per hour before taxes"]
+    ] },
+
+  { id: "u4-netmath", part: 1, title: "correct NET PAY math (gross − taxes)",
+    yes: [
+      ["$500 − $80 = $420", "500 take away 80 is 420"],
+      ["$600 − $90 = $510", "600 take away 90 is 510"],
+      ["$1,000 − $150 = $850", "1,000 take away 150 is 850"],
+      ["$800 − $120 = $680", "800 take away 120 is 680"],
+      ["$450 − $50 = $400", "450 take away 50 is 400"],
+      ["$700 − $105 = $595", "700 take away 105 is 595"],
+      ["$900 − $200 = $700", "900 take away 200 is 700"],
+      ["$1,200 − $240 = $960", "1,200 take away 240 is 960"],
+      ["$300 − $45 = $255", "300 take away 45 is 255"],
+      ["$2,000 − $400 = $1,600", "2,000 take away 400 is 1,600"]
+    ],
+    no: [
+      ["$500 − $80 = $580", "you added; net pay is $420"],
+      ["$600 − $90 = $520", "check again; net pay is $510"],
+      ["$1,000 − $150 = $950", "check again; net pay is $850"],
+      ["$800 − $120 = $920", "you added; net pay is $680"],
+      ["$450 − $50 = $350", "check again; net pay is $400"],
+      ["$700 − $105 = $605", "check again; net pay is $595"],
+      ["$900 − $200 = $600", "check again; net pay is $700"],
+      ["$300 − $45 = $345", "you added; net pay is $255"],
+      ["$1,200 − $240 = $1,040", "check again; net pay is $960"]
+    ] },
+
+  { id: "u4-checkfee", part: 1, title: "CHECKING account fees",
+    yes: [
+      ["overdraft fee", "you spent more than you had"],
+      ["monthly fee", "some banks charge this each month"],
+      ["ATM fee", "a charge to use some cash machines"],
+      ["other-bank ATM fee", "using a different bank’s machine costs $"],
+      ["low balance fee", "charged when your money gets too low"],
+      ["bounced check fee", "the check was more than you had"],
+      ["card replacement fee", "a charge for a new debit card"],
+      ["paper statement fee", "some banks charge to mail you papers"]
+    ],
+    no: [
+      ["interest you earn", "the bank pays YOU this"],
+      ["direct deposit", "this puts money in for free"],
+      ["your paycheck", "this is money coming in"],
+      ["FDIC insurance", "this free protection keeps your money safe"],
+      ["sales tax", "you pay this at a store"],
+      ["late rent fee", "your landlord charges this"],
+      ["credit card interest", "this is for a credit card, not checking"],
+      ["income tax", "the government takes this, not the bank"]
+    ] },
+
+  { id: "u4-checkuse", part: 1, title: "things you DO with a CHECKING account",
+    yes: [
+      ["deposit a paycheck", "deposit = put money in"],
+      ["withdraw cash", "withdraw = take money out"],
+      ["pay bills", "checking is for paying bills"],
+      ["use a debit card", "the card takes $ from checking"],
+      ["write a check", "checks take $ from checking"],
+      ["set up direct deposit", "your pay goes right into checking"],
+      ["balance your account", "track what goes in and out"],
+      ["pay rent", "checking is for monthly bills"],
+      ["move $ to savings", "you can transfer from checking"]
+    ],
+    no: [
+      ["earn high interest", "checking pays little or no interest"],
+      ["build credit score", "a debit card does not build credit"],
+      ["file your tax return", "you send that to the IRS"],
+      ["buy shares of stock", "you need an investment account"],
+      ["get your W-2", "your employer gives you that"],
+      ["insure your car", "that is car insurance"],
+      ["lock $ away for years", "that is a CD, not checking"],
+      ["grow money fast", "checking pays little or no interest"]
+    ] },
+
+  // ---------- Part 2: Your Savings ----------
+  { id: "u4-whysave", part: 2, title: "reasons to use a SAVINGS account",
+    yes: [
+      ["keep money safe", "a bank is safer than cash at home"],
+      ["earn interest", "the bank pays you to save"],
+      ["save for a goal", "savings helps you reach a goal"],
+      ["build emergency fund", "money ready for surprises"],
+      ["FDIC protects it", "insured up to $250,000"],
+      ["harder to spend it", "it is apart from spending money"],
+      ["money grows over time", "interest adds up"],
+      ["safer than a shoebox", "cash at home can be lost or stolen"]
+    ],
+    no: [
+      ["pay daily bills", "checking is for daily bills"],
+      ["swipe at stores often", "checking is for spending"],
+      ["get rich fast", "interest grows slowly"],
+      ["write checks", "that is what checking is for"],
+      ["build credit score", "savings does not build credit"],
+      ["avoid paying taxes", "interest you earn is taxed"],
+      ["spend it right away", "savings is for later"],
+      ["buy stocks", "you need an investment account"]
+    ] },
+
+  { id: "u4-interest", part: 2, title: "TRUE facts about INTEREST on savings",
+    yes: [
+      ["it is money you earn", "the bank pays it to you"],
+      ["the bank pays it", "you get it for saving"],
+      ["a % of your balance", "interest is a percent"],
+      ["grows with more time", "more time = more interest"],
+      ["higher rate = more $", "a bigger % earns more"],
+      ["it is added to savings", "your balance goes up"],
+      ["cash at home earns $0", "no bank = no interest"],
+      ["more saved = more $", "a bigger balance earns more"]
+    ],
+    no: [
+      ["you pay it to save", "the bank pays YOU"],
+      ["same as a bank fee", "a fee takes money away"],
+      ["cash at home earns it", "cash at home earns nothing"],
+      ["it is a tax", "a tax is paid to the government"],
+      ["it lowers your balance", "interest makes it go up"],
+      ["only the rich get it", "anyone with savings earns it"],
+      ["the IRS pays it", "the bank pays it"],
+      ["lower rate = more $", "a lower % earns less"]
+    ] },
+
+  { id: "u4-compound", part: 2, title: "facts about COMPOUND (not simple) interest",
+    yes: [
+      ["interest on interest", "you earn on old interest too"],
+      ["grows faster each year", "the balance it pays on keeps growing"],
+      ["earns on old interest", "that is what compound means"],
+      ["like a snowball", "it gets bigger as it rolls"],
+      ["works best over time", "more years = much more growth"],
+      ["$100→$110→$121 at 10%", "year 2 pays 10% of $110 = $11"],
+      ["$200→$220→$242 at 10%", "year 2 pays 10% of $220 = $22"],
+      ["start early, earn more", "more years to grow"]
+    ],
+    no: [
+      ["only on first deposit", "that is simple interest"],
+      ["same $ every year", "that is simple interest"],
+      ["$100→$110→$120 at 10%", "that is simple; compound gives $121"],
+      ["$200→$220→$240 at 10%", "that is simple; compound gives $242"],
+      ["a fee the bank takes", "interest is paid TO you"],
+      ["grows slower each year", "compound grows faster"],
+      ["cash in a drawer", "cash earns no interest at all"],
+      ["start late, earn more", "starting late gives less time to grow"]
+    ] },
+
+  { id: "u4-emerg", part: 2, title: "real EMERGENCY FUND uses",
+    yes: [
+      ["car breaks down", "a surprise you must fix"],
+      ["you lose your job", "you still need to pay bills"],
+      ["emergency room bill", "a surprise cost"],
+      ["fridge stops working", "a surprise you must fix"],
+      ["surprise vet bill", "a pet got sick by surprise"],
+      ["rent after a job loss", "you still need a home"],
+      ["heater breaks in Jan", "you must fix it now"],
+      ["urgent car repair", "a surprise you must fix"]
+    ],
+    no: [
+      ["new sneakers", "a want, not an emergency"],
+      ["concert tickets", "a want, not an emergency"],
+      ["vacation trip", "you can plan and save for this"],
+      ["new video game", "a want, not an emergency"],
+      ["birthday party", "you know this is coming"],
+      ["phone upgrade", "a want, not an emergency"],
+      ["holiday gifts", "you know this is coming"],
+      ["eating out", "a want, not an emergency"],
+      ["prom outfit", "you know this is coming"]
+    ] },
+
+  { id: "u4-savvchk", part: 2, title: "things true of SAVINGS (not checking)",
+    yes: [
+      ["earns more interest", "savings usually pays more"],
+      ["for future goals", "savings is for later"],
+      ["for an emergency fund", "money kept for surprises"],
+      ["not for daily bills", "checking is for bills"],
+      ["money you leave alone", "you do not spend it each day"],
+      ["you use it less often", "it is for saving, not spending"],
+      ["keeps savings apart", "it is separate from spending money"],
+      ["saving for a car", "a goal for later"]
+    ],
+    no: [
+      ["for daily bills", "that is checking"],
+      ["for everyday spending", "that is checking"],
+      ["write checks", "that is checking"],
+      ["swipe at the store", "that is a debit card from checking"],
+      ["use debit card often", "that is checking"],
+      ["usually lower interest", "checking usually pays less"],
+      ["pay phone bill monthly", "that is checking"],
+      ["buy weekly groceries", "that is checking"]
+    ] },
+
+  { id: "u4-smart", part: 2, title: "SMART saving moves",
+    yes: [
+      ["save part of each pay", "a little every time adds up"],
+      ["start saving young", "more years for interest to grow"],
+      ["save before spending", "pay yourself first"],
+      ["build emergency fund", "be ready for surprises"],
+      ["set a savings goal", "a goal helps you save"],
+      ["auto-save each payday", "it happens without thinking"],
+      ["use a savings account", "it is safe and earns interest"],
+      ["save $5 every week", "small amounts add up"]
+    ],
+    no: [
+      ["keep cash under bed", "it can be lost or stolen"],
+      ["wait until age 40", "you lose years of interest"],
+      ["spend whole paycheck", "nothing is left to save"],
+      ["empty savings for fun", "savings is for goals and surprises"],
+      ["keep all $ in wallet", "it can be lost or stolen"],
+      ["borrow to buy wants", "now you owe money"],
+      ["save only when rich", "start small now"],
+      ["hide cash in a sock", "it earns no interest and can be lost"]
+    ] },
+
+  // ---------- Part 3: Your Taxes ----------
+  { id: "u4-w2jobs", part: 3, title: "jobs that get a W-2 (not a 1099)",
+    yes: [
+      ["grocery cashier", "you work for a store as an employee"],
+      ["fast food worker", "you are an employee"],
+      ["full-time teacher", "the school is your employer"],
+      ["bank teller", "the bank is your employer"],
+      ["city bus driver", "the city is your employer"],
+      ["hotel housekeeper", "the hotel is your employer"],
+      ["restaurant server", "the restaurant is your employer"],
+      ["store stock clerk", "the store is your employer"]
+    ],
+    no: [
+      ["freelance designer", "you work for yourself → 1099"],
+      ["DoorDash driver", "app drivers are not employees → 1099"],
+      ["Uber driver", "app drivers are not employees → 1099"],
+      ["freelance writer", "you work for yourself → 1099"],
+      ["self-employed plumber", "you work for yourself → 1099"],
+      ["Instacart shopper", "app shoppers are not employees → 1099"],
+      ["independent contractor", "not an employee → 1099"],
+      ["freelance tutor", "you work for yourself → 1099"]
+    ] },
+
+  { id: "u4-w4", part: 3, title: "TRUE facts about FORM W-4",
+    yes: [
+      ["fill out at a new job", "you do it when you are hired"],
+      ["you fill it out", "the worker fills it out"],
+      ["goes to your employer", "your job keeps it"],
+      ["sets tax withheld", "it tells your job how much tax to take"],
+      ["you can update it", "you can change it later"],
+      ["affects your paycheck", "it changes how much tax comes out"],
+      ["asks if single/married", "this changes your withholding"],
+      ["a form for employees", "employees fill it out"]
+    ],
+    no: [
+      ["boss sends it in Jan", "that is the W-2"],
+      ["shows a year’s wages", "that is the W-2"],
+      ["for freelance income", "that is a 1099"],
+      ["your tax return", "that is the 1040"],
+      ["IRS mails it to you", "you get it from your job"],
+      ["due April 15", "the 1040 is due then"],
+      ["shows tax withheld", "the W-2 shows that"],
+      ["a pay stub", "a pay stub shows one paycheck"]
+    ] },
+
+  { id: "u4-1040", part: 3, title: "TRUE facts about FORM 1040",
+    yes: [
+      ["your yearly tax return", "you file it once a year"],
+      ["you send it to the IRS", "the IRS collects taxes"],
+      ["due by April 15", "that is tax day"],
+      ["lists all your income", "it adds up what you earned"],
+      ["shows refund or $ due", "it shows if you get $ back or owe"],
+      ["can be filed online", "many people file online"],
+      ["paid too much → refund", "you get money back"],
+      ["paid too little → owe", "you pay the difference"],
+      ["late filing → penalty", "if you owe, filing late costs extra"]
+    ],
+    no: [
+      ["your boss sends it", "that is the W-2"],
+      ["fill out at a new job", "that is the W-4"],
+      ["for freelance pay only", "that is a 1099"],
+      ["due every month", "it is due once a year"],
+      ["only for businesses", "it is for individual people"],
+      ["a pay stub", "a pay stub shows one paycheck"],
+      ["paid too much → owe", "if you paid too much, you get a refund"],
+      ["filed every 5 years", "you file it every year"],
+      ["sent to your bank", "you send it to the IRS"]
+    ] },
+
+  { id: "u4-lower", part: 3, title: "things that LOWER your taxes",
+    yes: [
+      ["tax deductions", "they lower the income that is taxed"],
+      ["tax credits", "they cut the tax you owe"],
+      ["standard deduction", "most people take this to lower taxes"],
+      ["itemized deductions", "they lower the income that is taxed"],
+      ["child tax credit", "a credit for parents"],
+      ["earned income credit", "a credit for working people"],
+      ["college tax credit", "a credit for school costs"],
+      ["child care credit", "a credit for child care costs"]
+    ],
+    no: [
+      ["a raise at work", "more income = more tax"],
+      ["filing late", "this adds penalties"],
+      ["overtime pay", "more income = more tax"],
+      ["a bonus", "more income = more tax"],
+      ["not filing at all", "you get penalties, not lower taxes"],
+      ["a 1099 side job", "more income = more tax"],
+      ["a tax penalty", "this adds to what you owe"],
+      ["winning the lottery", "winnings are taxed"]
+    ] },
+
+  { id: "u4-payfor", part: 3, title: "things taxes PAY FOR",
+    yes: [
+      ["public schools", "taxes pay for schools"],
+      ["roads and bridges", "taxes build and fix roads"],
+      ["police officers", "taxes pay for police"],
+      ["fire department", "taxes pay for firefighters"],
+      ["public libraries", "taxes pay for libraries"],
+      ["Social Security checks", "Social Security tax pays retirees"],
+      ["Medicare", "Medicare tax pays health care for 65+"],
+      ["the military", "taxes pay for the armed forces"],
+      ["public parks", "taxes pay for parks"]
+    ],
+    no: [
+      ["your Netflix plan", "you pay for this yourself"],
+      ["your car payment", "you pay for this yourself"],
+      ["your video games", "you pay for this yourself"],
+      ["your vacation", "you pay for this yourself"],
+      ["your credit card bill", "you pay for this yourself"],
+      ["a company’s ads", "the company pays for this"],
+      ["your concert tickets", "you pay for this yourself"],
+      ["your gym membership", "you pay for this yourself"]
+    ] },
+
+  { id: "u4-ssmed", part: 3, title: "things SOCIAL SECURITY and MEDICARE taxes pay for",
+    yes: [
+      ["checks for retirees", "Social Security pays retired workers"],
+      ["retirement checks", "Social Security pays older adults"],
+      ["income in old age", "Social Security helps older adults"],
+      ["money for older adults", "that is Social Security"],
+      ["health care at 65+", "that is Medicare"],
+      ["doctor visits at 65+", "Medicare pays for people 65+"],
+      ["hospital care at 65+", "Medicare pays for people 65+"],
+      ["disabled workers’ pay", "Social Security also helps them"]
+    ],
+    no: [
+      ["public schools", "other taxes pay for schools"],
+      ["roads and bridges", "other taxes pay for roads"],
+      ["your 401(k)", "you and your job put money in that"],
+      ["police officers", "other taxes pay for police"],
+      ["kids’ doctor visits", "Medicare is for people 65+"],
+      ["college for teens", "that is not Social Security"],
+      ["the military", "income tax pays for that"],
+      ["your car insurance", "you pay for this yourself"]
+    ] }
+];
+
+/* ===== Sound (Web Audio) ===== */
+let ac = null, muted = false;
+try { muted = localStorage.getItem(CONFIG.key + "-muted") === "1"; } catch (e) {}
+function A(){ if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); return ac; }
+function beep(type, f1, f2, dur, vol, delay){
+  if (muted) return; const a = A(); if (!a) return;
+  const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const S = {
+  step(){ beep("square", 220, 0, .04, .03); },
+  chomp(){ beep("square", 520, 260, .09, .06); beep("square", 700, 350, .09, .05, .1); },
+  wrong(){ beep("sawtooth", 300, 90, .5, .07); },
+  hit(){ for (let i = 0; i < 4; i++) beep("square", 600 - i * 120, 0, .08, .06, i * .09); },
+  level(){ [523, 659, 784, 1047].forEach((f, i) => beep("square", f, 0, .12, .05, i * .12)); },
+  spawn(){ beep("triangle", 120, 400, .3, .05); },
+  over(){ [392, 330, 262, 196].forEach((f, i) => beep("triangle", f, 0, .25, .07, i * .25)); }
+};
+const muteBtn = document.getElementById("mute");
+muteBtn.textContent = muted ? "🔇" : "🔊";
+muteBtn.onclick = () => { muted = !muted; muteBtn.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem(CONFIG.key + "-muted", muted ? "1" : "0"); } catch (e) {} };
+
+/* ===== Sprites (original drawings) ===== */
+const CHOMPER = '<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="40" fill="#7dff6b" stroke="#1d5c17" stroke-width="5"/>' +
+  '<ellipse cx="50" cy="52" rx="46" ry="16" fill="none" stroke="#3fe0d0" stroke-width="3" transform="rotate(30 50 52)" opacity=".8"/>' +
+  '<circle cx="36" cy="40" r="8" fill="#fff"/><circle cx="64" cy="40" r="8" fill="#fff"/><circle cx="38" cy="41" r="4" fill="#111"/><circle cx="66" cy="41" r="4" fill="#111"/>' +
+  '<g class="mouth" style="transform-origin:50px 66px"><path d="M30,62 Q50,86 70,62 Z" fill="#7a1020"/><rect x="40" y="62" width="7" height="6" fill="#fff"/><rect x="53" y="62" width="7" height="6" fill="#fff"/></g></svg>';
+const RADICAL = '<svg viewBox="0 0 100 100"><path d="M14,92 L14,46 Q14,10 50,10 Q86,10 86,46 L86,92 L74,82 L62,92 L50,82 L38,92 L26,82 Z" fill="#ff4d5e" stroke="#7a0f1b" stroke-width="4"/><circle cx="38" cy="44" r="7" fill="#fff"/><circle cx="62" cy="44" r="7" fill="#fff"/><circle cx="39" cy="46" r="3.5" fill="#111"/><circle cx="61" cy="46" r="3.5" fill="#111"/><ellipse cx="50" cy="64" rx="8" ry="6" fill="#111"/><text x="50" y="30" font-size="16" font-weight="800" text-anchor="middle" fill="#ffd447">−$</text></svg>';
+
+/* ===== Game state ===== */
+const COLS = 6, ROWS = 5;
+const board = document.getElementById("board");
+let cells = [], grid = [], player = { c: 0, r: 0 }, enemies = [], deck = [], rule = null;
+let level = 1, score = 0, lives = 3, left = 0, state = "menu", mode = "all", practice = false;
+let misses = [], enemyTimer = null, spawnTimer = null, best = 0, correctTotal = 0, wrongTotal = 0;
+try { best = +localStorage.getItem(CONFIG.key + "-best") || 0; } catch (e) {}
+
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const d = document.createElement("div"); d.className = "cell"; d.dataset.c = c; d.dataset.r = r;
+  d.addEventListener("pointerdown", e => { e.preventDefault(); tapCell(c, r); });
+  board.appendChild(d); cells.push(d);
+}
+const pEl = document.createElement("div"); pEl.className = "sprite"; pEl.id = "player"; pEl.innerHTML = CHOMPER; board.appendChild(pEl);
+
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function cellAt(c, r){ return cells[r * COLS + c]; }
+function place(el, c, r){
+  const b = board.getBoundingClientRect(), w = (b.width - 8 - 5 * 4) / COLS, h = (b.height - 8 - 4 * 4) / ROWS;
+  el.style.width = w + "px"; el.style.height = h + "px"; el.style.left = (c * (w + 4)) + "px"; el.style.top = (r * (h + 4)) + "px";
+}
+window.addEventListener("resize", () => { place(pEl, player.c, player.r); enemies.forEach(e => place(e.el, e.c, e.r)); });
+
+function mark(){ cells.forEach((d, i) => d.classList.toggle("here", i === player.r * COLS + player.c)); }
+function hud(){
+  document.getElementById("score").textContent = score; document.getElementById("level").textContent = level;
+  document.getElementById("left").textContent = left;
+  document.getElementById("lives").innerHTML = "LIVES " + "<span></span>".repeat(Math.max(0, lives));
+}
+function modeName(k){ const m = CONFIG.modes.find(x => x.key === k); return m ? m.label : k; }
+function buildDeck(){
+  deck = shuffle(RULES.filter(r => mode === "all" || String(r.part) === mode).slice());
+}
+function newLevel(){
+  if (!deck.length) buildDeck();
+  rule = deck.shift();
+  document.getElementById("ruleText").textContent = rule.title;
+  const nYes = Math.min(14, 9 + Math.floor(level / 3)), total = COLS * ROWS;
+  const yes = [], no = [];
+  while (yes.length < nYes) yes.push(...shuffle(rule.yes.slice()));
+  while (no.length < total - nYes) no.push(...shuffle(rule.no.slice()));
+  grid = shuffle(yes.slice(0, nYes).map(x => ({ t: x[0], note: x[1], ok: true })).concat(no.slice(0, total - nYes).map(x => ({ t: x[0], note: x[1], ok: false }))));
+  grid.forEach((g, i) => { g.eaten = false; cells[i].textContent = g.t; cells[i].className = "cell"; });
+  left = nYes; player = { c: 0, r: 0 }; place(pEl, 0, 0); mark();
+  clearEnemies(); hud();
+}
+function clearEnemies(){ enemies.forEach(e => e.el.remove()); enemies = []; clearInterval(enemyTimer); clearTimeout(spawnTimer); }
+function startEnemies(){
+  clearInterval(enemyTimer); clearTimeout(spawnTimer);
+  if (practice) return;
+  const maxE = 1 + Math.floor((level - 1) / 3);
+  const spawnNext = () => { if (state !== "play") return; if (enemies.length < maxE) spawn(); spawnTimer = setTimeout(spawnNext, Math.max(3500, 9000 - level * 400)); };
+  spawnTimer = setTimeout(spawnNext, Math.max(3000, 7000 - level * 300));
+  enemyTimer = setInterval(moveEnemies, Math.max(450, 1150 - level * 55));
+}
+function spawn(){
+  const side = Math.floor(Math.random() * 4);
+  let c, r;
+  if (side === 0) { c = 0; r = Math.floor(Math.random() * ROWS); } else if (side === 1) { c = COLS - 1; r = Math.floor(Math.random() * ROWS); }
+  else if (side === 2) { r = 0; c = Math.floor(Math.random() * COLS); } else { r = ROWS - 1; c = Math.floor(Math.random() * COLS); }
+  if (Math.abs(c - player.c) + Math.abs(r - player.r) < 3) { c = COLS - 1 - player.c; r = ROWS - 1 - player.r; }
+  const el = document.createElement("div"); el.className = "sprite enemy"; el.innerHTML = RADICAL; board.appendChild(el);
+  enemies.push({ c, r, el }); place(el, c, r); S.spawn();
+}
+function moveEnemies(){
+  if (state !== "play") return;
+  enemies.forEach(e => {
+    let dc = 0, dr = 0;
+    if (Math.random() < .6) { const ddc = player.c - e.c, ddr = player.r - e.r; if (Math.abs(ddc) > Math.abs(ddr)) dc = Math.sign(ddc); else dr = Math.sign(ddr); }
+    else { [[1,0],[-1,0],[0,1],[0,-1]][Math.floor(Math.random() * 4)].forEach((v, i) => { if (i === 0) dc = v; else dr = v; }); }
+    e.c = Math.max(0, Math.min(COLS - 1, e.c + dc)); e.r = Math.max(0, Math.min(ROWS - 1, e.r + dr)); place(e.el, e.c, e.r);
+  });
+  checkHit();
+}
+function checkHit(){
+  if (state !== "play") return;
+  if (enemies.some(e => e.c === player.c && e.r === player.r)) {
+    S.hit(); lives--; hud(); clearEnemies();
+    if (lives <= 0) return gameOver();
+    showBox('<div class="box oops"><h2>' + CONFIG.enemyCaught + "</h2><p>" + CONFIG.enemyBlurb + '</p><p class="big">Lives left: ' + lives + "</p>" +
+      '<button class="btn" id="okBtn">Keep going</button></div>', () => { state = "play"; startEnemies(); });
+  }
+}
+function move(dir){
+  if (state !== "play") return;
+  const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+  const c = player.c + d[0], r = player.r + d[1];
+  if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return;
+  player.c = c; player.r = r; place(pEl, c, r); mark(); S.step(); checkHit();
+}
+function chomp(){
+  if (state !== "play") return;
+  const i = player.r * COLS + player.c, g = grid[i];
+  if (g.eaten) return;
+  pEl.classList.remove("chomp"); void pEl.offsetWidth; pEl.classList.add("chomp");
+  if (g.ok) {
+    g.eaten = true; cells[i].classList.add("eaten", "flash"); score += 5 * level; correctTotal++; left--; S.chomp(); hud();
+    if (left === 0) levelDone();
+  } else {
+    S.wrong(); lives--; wrongTotal++; hud(); clearEnemies();
+    misses.push({ rule: rule.title, item: g.t, why: g.note });
+    if (lives <= 0) {
+      state = "pause";
+      return showBox('<div class="box oops"><h2>Not a match</h2><p><span class="item">' + g.t + '</span></p><p class="big">' + g.note + '</p><p>Rule: chomp every ' + rule.title + '</p><button class="btn" id="okBtn">See my results</button></div>', gameOver);
+    }
+    showBox('<div class="box oops"><h2>Not a match</h2><p><span class="item">' + g.t + '</span></p><p class="big">' + g.note + "</p><p>Rule: chomp every " + rule.title + "</p><p>Lives left: " + lives + "</p>" +
+      '<button class="btn" id="okBtn">Got it</button></div>', () => { state = "play"; startEnemies(); });
+  }
+}
+function tapCell(c, r){
+  A();
+  if (state !== "play") return;
+  if (c === player.c && r === player.r) return chomp();
+  const dc = c - player.c, dr = r - player.r;
+  if (Math.abs(dc) + Math.abs(dr) === 1) move(dc === 1 ? "right" : dc === -1 ? "left" : dr === 1 ? "down" : "up");
+  else if (Math.abs(dc) >= Math.abs(dr)) move(dc > 0 ? "right" : "left"); else move(dr > 0 ? "down" : "up");
+}
+function levelDone(){
+  state = "pause"; clearEnemies(); S.level();
+  const bonus = 10 * level; score += bonus; hud();
+  showBox('<div class="box"><h2>Level ' + level + ' cleared!</h2><p>You found every ' + rule.title + ".</p><p class=\"big\">Bonus +" + bonus + "</p>" +
+    '<button class="btn" id="okBtn">Next level →</button></div>', () => { level++; if (level % 4 === 0 && lives < 5) { lives++; } newLevel(); preview(); });
+}
+function preview(){
+  state = "pause";
+  showBox('<div class="box"><h2>Level ' + level + "</h2><p>Chomp every</p><p class=\"big\" style=\"color:var(--lime)\">" + rule.title + "</p>" +
+    (practice ? "<p class=\"keys\">Practice mode: no " + CONFIG.enemyPlural + ".</p>" : "<p class=\"keys\">Watch out for " + CONFIG.enemyPlural + ". A wrong chomp costs a life.</p>") +
+    '<button class="btn" id="okBtn">Go!</button></div>', () => { state = "play"; startEnemies(); });
+}
+function gameOver(){
+  state = "over"; clearEnemies(); S.over();
+  if (score > best) { best = score; try { localStorage.setItem(CONFIG.key + "-best", best); } catch (e) {} }
+  const list = misses.length ? "<ul class=\"misses\">" + misses.map(m => "<li><b>" + m.item + "</b> — " + m.why + " <span class=\"keys\">(" + m.rule + ")</span></li>").join("") + "</ul>"
+    : "<p>No wrong chomps at all.</p>";
+  showBox('<div class="box"><h2>Game over</h2><p class="big">Score ' + score + " · reached level " + level + "</p><p>Best on this device: " + best + "</p>" +
+    "<p>Right chomps: " + correctTotal + " · wrong chomps: " + wrongTotal + "</p><h2 style=\"margin-top:12px\">Review your misses</h2>" + list +
+    '<button class="btn" id="againBtn">Play again</button><button class="btn alt" id="copyBtn">Copy my results</button><button class="btn alt" id="menuBtn">Menu</button><textarea id="dump" readonly></textarea></div>');
+  document.getElementById("againBtn").onclick = () => startGame();
+  document.getElementById("menuBtn").onclick = menu;
+  document.getElementById("copyBtn").onclick = function(){
+    const t = [CONFIG.title + " — " + new Date().toLocaleString(), "Mode: " + modeName(mode) + (practice ? " (practice)" : ""),
+      "Score " + score + ", reached level " + level, "Right chomps " + correctTotal + ", wrong chomps " + wrongTotal, "", "Misses:"].concat(misses.map(m => "- " + m.item + " (" + m.rule + "): " + m.why)).join("\n");
+    const b = this, box = document.getElementById("dump");
+    const manual = () => { box.style.display = "block"; box.value = t; box.select(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => { b.textContent = "Copied ✓"; }, manual); else manual();
+  };
+}
+function showBox(html, onOk){
+  const ov = document.getElementById("ov"); document.getElementById("ovBox").outerHTML = '<div id="ovBox">' + html + "</div>";
+  ov.classList.add("show");
+  const ok = document.getElementById("okBtn");
+  if (ok) { ok.focus(); ok.onclick = () => { ov.classList.remove("show"); if (onOk) onOk(); }; }
+}
+function startGame(){
+  A(); level = 1; score = 0; lives = 3; misses = []; correctTotal = 0; wrongTotal = 0; buildDeck(); newLevel(); preview();
+}
+function menu(){
+  state = "menu"; clearEnemies();
+  showBox('<div class="box"><h1>' + CONFIG.title.toUpperCase() + "</h1><p>" + CONFIG.subtitle + "</p>" +
+    '<p>Move your Chomper around the board and chomp every square that fits the rule. A wrong chomp costs a life. ' +
+    CONFIG.enemyPlural + " roam the board — don't let one land on you.</p>" +
+    '<p class="keys">Arrow keys or WASD to move · SPACE to chomp · P to pause<br>On a tablet or phone: use the buttons, or tap a square next to you.</p>' +
+    '<p style="margin-top:10px"><b>Which part of the unit?</b></p><div class="choice" id="modes">' +
+    CONFIG.modes.map(m => '<button data-m="' + m.key + '">' + m.label + "</button>").join("") + "</div>" +
+    '<div class="choice" id="pr"><button data-p="0">' + CONFIG.enemyPlural + ' on</button><button data-p="1">Practice (no ' + CONFIG.enemyPlural.toLowerCase() + ")</button></div>" +
+    "<p class=\"keys\">Best score on this device: " + best + "</p>" +
+    '<button class="btn" id="okBtn">Start</button></div>', startGame);
+  const setM = () => { document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+    document.querySelectorAll("#pr button").forEach(b => b.classList.toggle("on", (b.dataset.p === "1") === practice)); };
+  document.querySelectorAll("#modes button").forEach(b => b.onclick = () => { mode = b.dataset.m; setM(); });
+  document.querySelectorAll("#pr button").forEach(b => b.onclick = () => { practice = b.dataset.p === "1"; setM(); });
+  setM();
+}
+function togglePause(){
+  if (state === "play") { state = "pause"; clearInterval(enemyTimer); clearTimeout(spawnTimer);
+    showBox('<div class="box"><h2>Paused</h2><p>Chomp every <b style="color:var(--lime)">' + rule.title + "</b></p>" + '<button class="btn" id="okBtn">Resume</button></div>', () => {
+      state = "play"; if (!practice) { enemyTimer = setInterval(moveEnemies, Math.max(450, 1150 - level * 55)); const maxE = 1 + Math.floor((level - 1) / 3);
+        const spawnNext = () => { if (state !== "play") return; if (enemies.length < maxE) spawn(); spawnTimer = setTimeout(spawnNext, Math.max(3500, 9000 - level * 400)); };
+        spawnTimer = setTimeout(spawnNext, 4000); } });
+  }
+}
+document.getElementById("pauseBtn").onclick = togglePause;
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (document.getElementById("ov").classList.contains("show")) {
+    if ((k === "enter" || k === " ") && document.getElementById("okBtn")) { e.preventDefault(); document.getElementById("okBtn").click(); }
+    return;
+  }
+  const map = { arrowup: "up", w: "up", arrowdown: "down", s: "down", arrowleft: "left", a: "left", arrowright: "right", d: "right" };
+  if (map[k]) { e.preventDefault(); move(map[k]); }
+  else if (k === " " || k === "enter") { e.preventDefault(); chomp(); }
+  else if (k === "p" || k === "escape") togglePause();
+});
+document.querySelectorAll(".pad [data-d]").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); A(); move(b.dataset.d); }));
+document.getElementById("chompBtn").addEventListener("pointerdown", e => { e.preventDefault(); A(); chomp(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) togglePause(); });
+
+hud(); menu();
+</script>
+</body>
+</html>

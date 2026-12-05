@@ -1,0 +1,3358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#06120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bio Arcade">
+<title>🧬 Biology Arcade — VA SOL Cram</title>
+<style>
+/* ==========================================================================
+   BIOLOGY ARCADE — Virginia SOL Cram
+   Single-file HTML/CSS/JS. Mobile-first. Standalone (no PWA wiring yet).
+   Theme: Bioluminescent forest at midnight — deep greens, teal, magenta,
+   distinct from the AP HUG arcade (cyan/magenta) and Biology Quest (Duo green).
+   Engine: Leitner 5-box ported from cram-arcade.html, weighted sprint queue,
+           re-queue on miss, fragile detection from response time.
+   Question style: Biology Quest's stem + choices + whyRight + whyWrong.
+   ========================================================================== */
+
+/* ---------- THEME VARIABLES ---------- */
+:root {
+  --bg: #06120c;
+  --bg-soft: #0c1c14;
+  --bg-card: #142a1f;
+  --bg-card-soft: #1d3a2c;
+  --line: #234a37;
+  --line-soft: #1a3528;
+  --ink: #e8f5ec;
+  --ink-dim: #94b3a3;
+  --ink-faint: #5a7d6a;
+
+  --bio-lime: #6dff8b;       /* primary action / correct */
+  --bio-teal: #28e8c7;       /* category: Scientific */
+  --bio-cyan: #5cc8ff;       /* category: Molecular */
+  --bio-magenta: #ff5ed6;    /* category: Systems */
+  --bio-amber: #ffc861;      /* category: Interactions */
+  --bio-violet: #b385ff;     /* boss */
+  --bio-red: #ff5b78;        /* miss / warn */
+
+  --good: var(--bio-lime);
+  --bad: var(--bio-red);
+  --warn: var(--bio-amber);
+  --info: var(--bio-teal);
+
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --shadow-glow: 0 0 28px rgba(109, 255, 139, 0.18);
+  --shadow-card: 0 8px 24px rgba(0,0,0,0.35);
+  --tap: 44px;
+}
+
+body.theme-light {
+  --bg: #f4faf6;
+  --bg-soft: #e7f3ec;
+  --bg-card: #ffffff;
+  --bg-card-soft: #eef7f2;
+  --line: #c8e0d3;
+  --line-soft: #d8e8df;
+  --ink: #102218;
+  --ink-dim: #4d6a59;
+  --ink-faint: #82998c;
+  --shadow-glow: 0 0 22px rgba(40, 168, 113, 0.18);
+  --shadow-card: 0 6px 18px rgba(20, 60, 40, 0.10);
+  --bio-lime: #1fb05b;
+  --bio-teal: #0d9b87;
+  --bio-cyan: #1e88c4;
+  --bio-magenta: #c0399c;
+  --bio-amber: #b87814;
+  --bio-violet: #7847d4;
+  --bio-red: #d54565;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  max-width: 100vw;
+}
+body {
+  padding-top: calc(54px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background-image:
+    radial-gradient(ellipse at 18% 0%, rgba(40,232,199,0.07), transparent 55%),
+    radial-gradient(ellipse at 82% 100%, rgba(255,94,214,0.06), transparent 55%),
+    radial-gradient(ellipse at 50% 40%, rgba(109,255,139,0.04), transparent 60%);
+}
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+button { cursor: pointer; border: none; background: none; padding: 0; }
+input { font-size: 16px; } /* prevent iOS zoom */
+:focus-visible { outline: 3px solid var(--bio-lime); outline-offset: 2px; border-radius: 4px; }
+
+/* ==========================================================================
+   TOP BAR
+   ========================================================================== */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+  background: rgba(6,18,12,0.93);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 14px calc(8px + env(safe-area-inset-top, 0px));
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: calc(54px + env(safe-area-inset-top, 0px));
+}
+body.theme-light .topbar { background: rgba(244,250,246,0.93); }
+
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.tb-brand .logo {
+  width: 30px; height: 30px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(109,255,139,0.45));
+}
+.tb-brand .name { white-space: nowrap; }
+.tb-brand .name .accent { color: var(--bio-lime); }
+
+.tb-spacer { flex: 1; }
+
+.tb-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tb-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+.tb-stat.streak { color: var(--bio-amber); border-color: rgba(255,200,97,0.35); }
+.tb-stat.xp { color: var(--bio-lime); border-color: rgba(109,255,139,0.35); }
+
+.tb-icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.tb-icon-btn:hover { background: var(--bg-card); transform: translateY(-1px); }
+.tb-icon-btn:active { transform: translateY(0); }
+
+/* ==========================================================================
+   MAIN LAYOUT
+   ========================================================================== */
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px 100px;
+}
+main.sprint-mode { padding: 10px 14px 80px; }
+
+/* ==========================================================================
+   HERO / HUB
+   ========================================================================== */
+.hero {
+  position: relative;
+  padding: 22px 18px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(40,232,199,0.10), rgba(109,255,139,0.04) 60%, transparent 100%),
+    var(--bg-card);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -40%; left: -10%; right: -10%;
+  height: 80%;
+  background: radial-gradient(ellipse at center, rgba(109,255,139,0.10), transparent 70%);
+  pointer-events: none;
+}
+
+.hero-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+.hero-mascot {
+  width: 86px;
+  flex-shrink: 0;
+  margin-top: -4px;
+}
+.hero-mascot svg {
+  width: 100%; height: auto;
+  animation: bob 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-mascot svg { animation: none; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-7px) rotate(2deg); }
+}
+
+.hero-text { flex: 1; min-width: 0; }
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bio-lime);
+  margin-bottom: 4px;
+}
+.hero-title {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+.hero-title .accent { color: var(--bio-lime); }
+.hero-sub {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin: 0;
+  line-height: 1.4;
+}
+.hero-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255,200,97,0.10);
+  border: 1px solid rgba(255,200,97,0.40);
+  color: var(--bio-amber);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.hero-countdown.go-time {
+  background: rgba(109,255,139,0.10);
+  border-color: rgba(109,255,139,0.40);
+  color: var(--bio-lime);
+}
+
+/* ==========================================================================
+   SECTION HEADERS
+   ========================================================================== */
+.section-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 18px 0 10px;
+  gap: 8px;
+}
+.section-h h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--ink-dim);
+}
+.section-h .h-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+/* ==========================================================================
+   MODE BUTTONS
+   ========================================================================== */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 420px) {
+  .mode-grid { grid-template-columns: 1fr; }
+}
+.mode-btn {
+  position: relative;
+  display: block;
+  padding: 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+  min-height: 84px;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  overflow: hidden;
+}
+.mode-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--mode-accent, transparent) 0%, transparent 60%);
+  opacity: 0.10;
+}
+.mode-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--mode-accent, var(--bio-lime));
+  box-shadow: var(--shadow-card);
+}
+.mode-btn:active { transform: translateY(0); }
+.mode-btn .m-icon {
+  font-size: 22px;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+.mode-btn .m-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  margin-bottom: 2px;
+  color: var(--mode-accent, var(--ink));
+}
+.mode-btn .m-sub {
+  font-size: 11.5px;
+  color: var(--ink-dim);
+  line-height: 1.35;
+}
+.mode-btn[data-mode="boss"] {
+  --mode-accent: var(--bio-violet);
+  border-color: rgba(179,133,255,0.35);
+}
+.mode-btn[data-mode="boss"][disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mode-btn[data-mode="watch"] { --mode-accent: var(--bio-amber); }
+.mode-btn[data-mode="daily"] { --mode-accent: var(--bio-teal); }
+.mode-btn[data-mode="categories"] { --mode-accent: var(--bio-lime); }
+
+/* ==========================================================================
+   CATEGORY CARDS (Reporting Categories — replaces APHUG's 7 units)
+   ========================================================================== */
+.cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 420px) {
+  .cat-grid { grid-template-columns: 1fr; }
+}
+.cat-card {
+  position: relative;
+  display: block;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+  min-height: 110px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+  overflow: hidden;
+}
+.cat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cat-color, var(--bio-lime));
+}
+.cat-card:active { transform: translateY(0); }
+.cat-card.mastered {
+  background: linear-gradient(135deg, rgba(109,255,139,0.10), var(--bg-card) 60%);
+  border-color: rgba(109,255,139,0.45);
+}
+.cat-card.mastered::after {
+  content: "★";
+  position: absolute;
+  top: 8px; right: 10px;
+  color: var(--bio-amber);
+  font-size: 14px;
+  filter: drop-shadow(0 0 4px rgba(255,200,97,0.6));
+}
+.cat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--cat-color, var(--bio-lime));
+  color: #06120c;
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.cat-name {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 2px;
+  color: var(--ink);
+}
+.cat-meta {
+  font-size: 11px;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  margin-bottom: 6px;
+}
+.cat-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+}
+.cat-bar-fill {
+  height: 100%;
+  background: var(--cat-color, var(--bio-lime));
+  width: 0%;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 8px var(--cat-color, var(--bio-lime));
+}
+
+/* ==========================================================================
+   SPRINT SCREEN
+   ========================================================================== */
+.sprint-screen { display: none; }
+.sprint-screen.active { display: block; }
+
+.sprint-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sprint-back-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px 6px 8px;
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sprint-back-btn:hover { color: var(--ink); border-color: var(--bio-lime); }
+
+.sprint-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.sprint-cat-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cat-color, var(--bio-lime));
+  color: #06120c;
+  font-size: 14px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.sprint-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sprint-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.sprint-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.ss-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ss-label {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.ss-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.ss-block.timer .ss-value { color: var(--bio-teal); }
+.ss-block.combo .ss-value { color: var(--bio-amber); }
+.ss-block.acc .ss-value { color: var(--bio-lime); }
+
+.sprint-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  margin-bottom: 14px;
+}
+.sprint-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bio-teal), var(--bio-lime));
+  width: 0%;
+  transition: width 0.35s ease;
+  box-shadow: 0 0 10px var(--bio-lime);
+}
+
+/* ---- Combo pop ---- */
+.combo-pop {
+  position: fixed;
+  top: 110px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.6);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--bio-amber);
+  text-shadow: 0 0 10px rgba(255,200,97,0.7);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 200;
+}
+.combo-pop.show {
+  animation: comboPop 0.9s ease-out forwards;
+}
+@keyframes comboPop {
+  0%   { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  20%  { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  60%  { opacity: 1; transform: translateX(-50%) scale(1.0); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.0) translateY(-20px); }
+}
+
+/* ==========================================================================
+   QUESTION CARD
+   ========================================================================== */
+.q-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  padding: 18px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.q-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--cat-color, var(--bio-lime));
+  opacity: 0.7;
+  box-shadow: 0 0 10px var(--cat-color, var(--bio-lime));
+}
+.q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+}
+.q-format-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--ink-dim);
+  font-size: 10px;
+}
+.q-format-tag.mc { color: var(--bio-cyan); border-color: rgba(92,200,255,0.35); }
+.q-format-tag.fill { color: var(--bio-amber); border-color: rgba(255,200,97,0.35); }
+.q-format-tag.short { color: var(--bio-magenta); border-color: rgba(255,94,214,0.35); }
+.q-format-tag.self { color: var(--bio-violet); border-color: rgba(179,133,255,0.35); }
+
+.q-standard {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.q-stem {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+/* MCQ choices */
+.q-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.q-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card-soft);
+  color: var(--ink);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+  width: 100%;
+  min-height: 48px;
+  transition: transform 0.10s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.q-choice:hover { border-color: var(--bio-lime); transform: translateY(-1px); }
+.q-choice:active { transform: translateY(0); }
+.q-choice .letter {
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-top: 1px;
+}
+.q-choice.correct {
+  border-color: var(--bio-lime);
+  background: rgba(109,255,139,0.10);
+  color: var(--ink);
+}
+.q-choice.correct .letter { background: var(--bio-lime); color: #06120c; border-color: var(--bio-lime); }
+.q-choice.miss {
+  border-color: var(--bio-red);
+  background: rgba(255,91,120,0.10);
+  color: var(--ink);
+}
+.q-choice.miss .letter { background: var(--bio-red); color: #fff; border-color: var(--bio-red); }
+.q-choice[disabled] { cursor: not-allowed; opacity: 0.6; }
+.q-choice[disabled]:hover { transform: none; }
+.q-choice.dim { opacity: 0.5; }
+
+/* Fill input */
+.q-fill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.q-fill-input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-card-soft);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  letter-spacing: 0.3px;
+  transition: border-color 0.12s ease;
+}
+.q-fill-input:focus {
+  outline: none;
+  border-color: var(--bio-lime);
+  box-shadow: 0 0 0 3px rgba(109,255,139,0.15);
+}
+.q-fill-input.correct {
+  border-color: var(--bio-lime);
+  background: rgba(109,255,139,0.08);
+}
+.q-fill-input.miss {
+  border-color: var(--bio-red);
+  background: rgba(255,91,120,0.08);
+}
+
+/* Short answer textarea + self-grade */
+.q-short-area {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-card-soft);
+  color: var(--ink);
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+.q-short-area:focus {
+  outline: none;
+  border-color: var(--bio-magenta);
+  box-shadow: 0 0 0 3px rgba(255,94,214,0.15);
+}
+.q-short-help {
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Self-grade buttons (used for short / model-answer reveal) */
+.q-self-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.q-self-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-card-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  transition: all 0.12s ease;
+  min-height: 44px;
+}
+.q-self-btn.knew { border-color: rgba(109,255,139,0.45); color: var(--bio-lime); }
+.q-self-btn.knew:hover { background: rgba(109,255,139,0.12); }
+.q-self-btn.guessed { border-color: rgba(255,200,97,0.45); color: var(--bio-amber); }
+.q-self-btn.guessed:hover { background: rgba(255,200,97,0.12); }
+.q-self-btn.miss { border-color: rgba(255,91,120,0.45); color: var(--bio-red); }
+.q-self-btn.miss:hover { background: rgba(255,91,120,0.12); }
+
+/* ---- Submit / Next button ---- */
+.q-submit-row {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.q-submit-btn {
+  flex: 1;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--bio-lime);
+  color: #06120c;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: transform 0.10s ease, filter 0.10s ease;
+  box-shadow: 0 4px 14px rgba(109,255,139,0.30);
+  min-height: 50px;
+}
+.q-submit-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.q-submit-btn:active { transform: translateY(0); }
+.q-submit-btn[disabled] {
+  background: var(--bg-card-soft);
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.q-submit-btn.skip {
+  background: var(--bg-card-soft);
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  flex: 0 0 auto;
+  padding: 14px 14px;
+}
+.q-submit-btn.skip:hover { color: var(--ink); }
+
+/* ---- Try-again hint (Answer-Until-Correct mode) ---- */
+.q-retry-hint {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px dashed rgba(255, 200, 97, 0.45);
+  background: rgba(255, 200, 97, 0.06);
+  color: var(--bio-amber);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  animation: retryShake 0.42s ease-out;
+}
+@keyframes retryShake {
+  0%, 100% { transform: translateX(0); }
+  18%      { transform: translateX(-4px); }
+  36%      { transform: translateX(4px); }
+  54%      { transform: translateX(-3px); }
+  72%      { transform: translateX(3px); }
+  90%      { transform: translateX(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-retry-hint { animation: none; }
+}
+
+/* ---- Feedback panel ---- */
+.q-feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+.q-feedback.correct {
+  border-color: rgba(109,255,139,0.35);
+  background: rgba(109,255,139,0.06);
+}
+.q-feedback.miss {
+  border-color: rgba(255,91,120,0.35);
+  background: rgba(255,91,120,0.06);
+}
+.q-feedback .fb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.q-feedback.correct .fb-head { color: var(--bio-lime); }
+.q-feedback.miss .fb-head { color: var(--bio-red); }
+.q-feedback .fb-body { color: var(--ink); }
+.q-feedback .fb-extra {
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.q-feedback .fb-extra strong { color: var(--ink); }
+
+/* ==========================================================================
+   END SCREEN
+   ========================================================================== */
+.end-screen {
+  text-align: center;
+  padding: 30px 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+.end-screen.cleared {
+  background:
+    linear-gradient(180deg, rgba(109,255,139,0.10), var(--bg-card) 60%),
+    var(--bg-card);
+  border-color: rgba(109,255,139,0.45);
+}
+.end-banner {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 6px;
+}
+.end-banner.win { color: var(--bio-lime); }
+.end-banner.win::before { content: "▲ "; }
+.end-banner.miss { color: var(--bio-amber); }
+
+.end-title {
+  font-size: 26px;
+  font-weight: 900;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+.end-sub {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin: 0 0 18px;
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+@media (max-width: 380px) {
+  .end-stats { grid-template-columns: repeat(2, 1fr); }
+}
+.end-stat {
+  padding: 10px 8px;
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+.end-stat .label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 2px;
+}
+.end-stat .value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.end-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.end-btn {
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  background: var(--bg-card-soft);
+  color: var(--ink);
+  transition: transform 0.10s ease, border-color 0.12s ease;
+}
+.end-btn:hover { transform: translateY(-1px); border-color: var(--bio-lime); }
+.end-btn.primary {
+  background: var(--bio-lime);
+  color: #06120c;
+  border-color: var(--bio-lime);
+  box-shadow: 0 4px 14px rgba(109,255,139,0.30);
+}
+.end-btn.primary:hover { filter: brightness(1.08); }
+
+/* Personal best banner */
+.pb-banner {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bio-amber), #ffb73d);
+  color: #06120c;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  animation: pbPulse 1.4s ease-in-out infinite;
+}
+@keyframes pbPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,200,97,0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(255,200,97,0); }
+}
+
+/* ==========================================================================
+   MISC HELPERS
+   ========================================================================== */
+.toast {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 300;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hidden { display: none !important; }
+
+/* Safe-area sanity for very small screens */
+@media (max-width: 360px) {
+  .hero { padding: 18px 14px 14px; }
+  .hero-title { font-size: 19px; }
+  .q-stem { font-size: 16px; }
+  .mode-btn { padding: 12px 12px; min-height: 76px; }
+}
+
+/* Print-friendly fallback */
+@media print {
+  body { background: white; color: black; padding: 0; }
+  .topbar, .mode-grid, .sprint-screen, .end-screen { display: none !important; }
+}
+
+</style>
+</head>
+<body class="theme-dark">
+
+<!-- ==========================================================================
+     TOP BAR
+     ========================================================================== -->
+<header class="topbar" role="banner">
+  <a class="tb-brand" href="#" id="brandLink" aria-label="Biology Arcade home">
+    <svg class="logo" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="dnaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#28e8c7"/>
+          <stop offset="100%" stop-color="#6dff8b"/>
+        </linearGradient>
+      </defs>
+      <!-- DNA double helix simplified -->
+      <path d="M12 4 Q20 12 28 4 Q20 20 12 36 Q20 28 28 36" fill="none" stroke="url(#dnaGrad)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M12 36 Q20 28 28 36 Q20 20 12 4 Q20 12 28 4" fill="none" stroke="#ff5ed6" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+      <line x1="14" y1="10" x2="26" y2="10" stroke="#94b3a3" stroke-width="1" opacity="0.6"/>
+      <line x1="14" y1="20" x2="26" y2="20" stroke="#94b3a3" stroke-width="1" opacity="0.6"/>
+      <line x1="14" y1="30" x2="26" y2="30" stroke="#94b3a3" stroke-width="1" opacity="0.6"/>
+    </svg>
+    <span class="name">Bio <span class="accent">Arcade</span></span>
+  </a>
+  <div class="tb-spacer"></div>
+  <div class="tb-stats">
+    <span class="tb-stat streak" id="tbStreak" title="Day streak">🔥 <span id="streakNum">0</span></span>
+    <span class="tb-stat xp" id="tbXp" title="Total XP">XP <span id="xpNum">0</span></span>
+  </div>
+  <button class="tb-icon-btn" id="audioToggle" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+  <button class="tb-icon-btn" id="themeToggle" aria-label="Toggle light/dark" title="Toggle theme">🌙</button>
+</header>
+
+<main id="mainEl">
+  <!-- ====================================================================
+       HUB SCREEN
+       ==================================================================== -->
+  <section id="hubScreen" class="hub-screen">
+    <div class="hero">
+      <div class="hero-row">
+        <div class="hero-mascot" aria-hidden="true">
+          <!-- Mendel the Mole -->
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="moleBody" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#5a7d6a"/>
+                <stop offset="100%" stop-color="#2a4438"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="50" cy="92" rx="22" ry="3" fill="rgba(0,0,0,0.35)"/>
+            <!-- Body -->
+            <ellipse cx="50" cy="62" rx="28" ry="26" fill="url(#moleBody)"/>
+            <!-- Head -->
+            <ellipse cx="50" cy="42" rx="22" ry="20" fill="url(#moleBody)"/>
+            <!-- Snout -->
+            <ellipse cx="50" cy="52" rx="11" ry="7" fill="#d6a48a"/>
+            <ellipse cx="50" cy="50" rx="3" ry="2.5" fill="#3c2418"/>
+            <!-- Eyes (closed/squinty for mole) -->
+            <path d="M38 38 q4 -3 8 0" fill="none" stroke="#06120c" stroke-width="2" stroke-linecap="round"/>
+            <path d="M54 38 q4 -3 8 0" fill="none" stroke="#06120c" stroke-width="2" stroke-linecap="round"/>
+            <!-- Tiny circular spectacles -->
+            <circle cx="42" cy="38" r="6" fill="none" stroke="#28e8c7" stroke-width="1.5"/>
+            <circle cx="58" cy="38" r="6" fill="none" stroke="#28e8c7" stroke-width="1.5"/>
+            <line x1="48" y1="38" x2="52" y2="38" stroke="#28e8c7" stroke-width="1.5"/>
+            <!-- Pea pod in paw (Mendel's peas) -->
+            <ellipse cx="74" cy="68" rx="8" ry="3.5" fill="#6dff8b" stroke="#3a8a4d" stroke-width="0.8"/>
+            <circle cx="71" cy="68" r="1.5" fill="#3a8a4d"/>
+            <circle cx="75" cy="68" r="1.5" fill="#3a8a4d"/>
+            <circle cx="78" cy="68" r="1.5" fill="#3a8a4d"/>
+            <!-- Paws -->
+            <ellipse cx="34" cy="74" rx="5" ry="6" fill="#1d3528"/>
+            <ellipse cx="66" cy="74" rx="5" ry="6" fill="#1d3528"/>
+          </svg>
+        </div>
+        <div class="hero-text">
+          <div class="hero-eyebrow">▣ MENDEL THE MOLE · BIOLOGY SOL CRAM</div>
+          <h1 class="hero-title">Bio <span class="accent">Arcade</span></h1>
+          <p class="hero-sub" id="heroSub">Race the clock. Re-queue your misses. Master the four reporting categories before exam day.</p>
+          <span class="hero-countdown" id="heroCountdown">⏳ EXAM IN — DAYS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode buttons -->
+    <div class="section-h">
+      <h2>Modes</h2>
+      <span class="h-meta" id="modesMeta">4 modes</span>
+    </div>
+    <div class="mode-grid" id="modeGrid">
+      <button class="mode-btn" data-mode="categories" id="modeCats">
+        <span class="m-icon">🌿</span>
+        <div class="m-title">Category Sprint</div>
+        <div class="m-sub">Pick a reporting category and race to 90% accuracy.</div>
+      </button>
+      <button class="mode-btn" data-mode="daily" id="modeDaily">
+        <span class="m-icon">🧪</span>
+        <div class="m-title">Daily Mix</div>
+        <div class="m-sub">25 cards across all four categories. Keep your streak alive.</div>
+      </button>
+      <button class="mode-btn" data-mode="watch" id="modeWatch">
+        <span class="m-icon">🎯</span>
+        <div class="m-title">Watch Outs</div>
+        <div class="m-sub">Untimed drill of your weakest items. No clock pressure.</div>
+      </button>
+      <button class="mode-btn" data-mode="boss" id="modeBoss" disabled>
+        <span class="m-icon">🧬</span>
+        <div class="m-title">SOL Boss · 45 Q</div>
+        <div class="m-sub" id="bossSub">Unlocks after 2 categories cleared at 90%+.</div>
+      </button>
+    </div>
+
+    <!-- Category map -->
+    <div class="section-h">
+      <h2>Reporting Categories</h2>
+      <span class="h-meta" id="catsMeta">4 categories</span>
+    </div>
+    <div class="cat-grid" id="catGrid">
+      <!-- categories injected by JS -->
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       SPRINT SCREEN
+       ==================================================================== -->
+  <section id="sprintScreen" class="sprint-screen">
+    <div class="sprint-header">
+      <button class="sprint-back-btn" id="sprintBack">← Quit</button>
+      <div class="sprint-title-row">
+        <span class="sprint-cat-icon" id="sprintCatIcon" aria-hidden="true">🌿</span>
+        <div style="display:flex; flex-direction:column; min-width:0;">
+          <span class="sprint-title" id="sprintTitle">Category Sprint</span>
+          <span class="sprint-sub" id="sprintSub">15 cards · 90% to clear</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sprint-status" id="sprintStatus">
+      <div class="ss-block timer">
+        <span class="ss-label">Timer</span>
+        <span class="ss-value" id="ssTimer">0:00</span>
+      </div>
+      <div class="ss-block">
+        <span class="ss-label">Card</span>
+        <span class="ss-value" id="ssCard">0/0</span>
+      </div>
+      <div class="ss-block combo">
+        <span class="ss-label">Combo</span>
+        <span class="ss-value" id="ssCombo">×0</span>
+      </div>
+      <div class="ss-block acc">
+        <span class="ss-label">Hit %</span>
+        <span class="ss-value" id="ssAcc">—</span>
+      </div>
+    </div>
+
+    <div class="sprint-progress"><div class="sprint-progress-fill" id="sprintProgress"></div></div>
+
+    <div id="cardHost">
+      <!-- question card injected here -->
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       END SCREEN
+       ==================================================================== -->
+  <section id="endScreen" class="hidden">
+    <div class="end-screen" id="endScreenInner">
+      <div class="pb-banner hidden" id="pbBanner">★ NEW PERSONAL BEST</div>
+      <div class="end-banner" id="endBanner">RUN COMPLETE</div>
+      <h2 class="end-title" id="endTitle">Sprint Cleared</h2>
+      <p class="end-sub" id="endSub">Solid run.</p>
+      <div class="end-stats">
+        <div class="end-stat"><div class="label">Time</div><div class="value" id="endTime">0:00</div></div>
+        <div class="end-stat"><div class="label">Accuracy</div><div class="value" id="endAcc">—</div></div>
+        <div class="end-stat"><div class="label">XP</div><div class="value" id="endXp">+0</div></div>
+        <div class="end-stat"><div class="label">Combo</div><div class="value" id="endCombo">×0</div></div>
+        <div class="end-stat"><div class="label">Cards</div><div class="value" id="endCards">0</div></div>
+        <div class="end-stat"><div class="label">Misses</div><div class="value" id="endMisses">0</div></div>
+      </div>
+      <div class="end-actions">
+        <button class="end-btn primary" id="endRetry">Run It Again</button>
+        <button class="end-btn" id="endHome">Back to Hub</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- floating combo popup -->
+<div class="combo-pop" id="comboPop"></div>
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   ====================  BIOLOGY ARCADE — APP STATE  ========================
+   ==========================================================================
+   Versioned localStorage. Mirrors APHUG cram-arcade's per-item Leitner state
+   plus a unitMastery → categoryMastery rename. examDate is a configurable
+   target so the countdown widget always reads accurately.
+   ========================================================================== */
+
+const STORAGE_KEY = "bio_arcade_v1";
+const SETTINGS_KEY = "bio_arcade_settings_v1";
+
+/* Configurable exam date — adjust if test moves. Default: 14 days from
+   first launch (2-week cram window) — re-anchored on first run. */
+const DEFAULT_EXAM_OFFSET_DAYS = 14;
+
+const DEFAULT_STATE = {
+  version: 1,
+  examDate: null,       // ISO string — set on first launch
+  xp: 0,
+  streak: 0,
+  lastActiveDate: null, // YYYY-MM-DD
+  sessionsDone: 0,
+  catMastery: {},       // { catId: 'locked' | 'progress' | 'cleared' | 'gold' }
+  catBests: {},         // { catId: { time, acc, dateISO } }
+  bossBest: null,       // { tier, acc, time, dateISO }
+  items: {}             // { itemId: { box, seen, correct, misses, fragile, lastResultMs, lastSeenISO } }
+};
+
+const DEFAULT_SETTINGS = {
+  audio: true,
+  theme: "dark"
+};
+
+let STATE = loadState();
+let SETTINGS = loadSettings();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const parsed = JSON.parse(raw);
+    // Merge defensively
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+  } catch (e) {
+    console.warn("Failed to load state, using default", e);
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }
+  catch (e) { console.warn("Failed to save state", e); }
+}
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return Object.assign({}, DEFAULT_SETTINGS);
+    return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+  } catch (e) { return Object.assign({}, DEFAULT_SETTINGS); }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); }
+  catch (e) {}
+}
+
+/* ==========================================================================
+   CATEGORIES — Match the 2010 SOL Test Blueprint reporting categories.
+   Item counts mirror the actual test:
+     Scientific Investigation .... 11 / 50
+     Molecular & Cellular ........ 16 / 50
+     Systems & Organisms ......... 12 / 50
+     Interaction of Life Forms ... 11 / 50
+   Boss round mirrors the 50-item operational test.
+   ========================================================================== */
+
+/* CATEGORIES — 2018 SOL blueprint (effective spring 2023):
+   three reporting categories with Scientific & Engineering Practices
+   (BIO.1) embedded as items across all three. Test composition:
+   17 + 11 + 17 = 45 operational items + 10 field-test = 55 total. */
+const CATEGORIES = [
+  {
+    id: "mol",
+    name: "Molecular & Cellular",
+    short: "Mol. & Cellular",
+    icon: "🧬",
+    color: "var(--bio-cyan)",
+    blueprint: "BIO.2, 3, 5a-b",
+    weight: 17,
+    blurb: "Water, macromolecules, enzymes, cells, DNA structure, transport, photosynthesis, respiration."
+  },
+  {
+    id: "sys",
+    name: "Systems & Organisms",
+    short: "Systems & Org.",
+    icon: "🌿",
+    color: "var(--bio-magenta)",
+    blueprint: "BIO.4, 6",
+    weight: 11,
+    blurb: "Bacteria, viruses, germ theory, vaccines, classification, domains, kingdoms."
+  },
+  {
+    id: "int",
+    name: "Interactions & Ecosystems",
+    short: "Interactions",
+    icon: "🌎",
+    color: "var(--bio-amber)",
+    blueprint: "BIO.5c-e, 7, 8",
+    weight: 17,
+    blurb: "Genetics, Punnett squares, synthetic biology, evolution, ecosystems, succession, VA flora."
+  }
+];
+const CAT_BY_ID = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+/* ==========================================================================
+   QUESTION BANK — 80+ items
+   Style adapted from Biology-Quest.html: each item carries `stem`,
+   `whyRight`, and per-distractor `whyWrong` so a missed MCQ explains why
+   the chosen distractor was tempting. Standard tags map to the 2010 SOL.
+   Types:
+     mc    — multiple choice (auto-graded)
+     fill  — typed recall (fuzzy auto-graded)
+     short — 1–2 sentence response (self-graded against rubric)
+   ========================================================================== */
+
+const QUESTIONS = [
+  /* ============================================================
+     LIFE AT THE MOLECULAR AND CELLULAR LEVEL
+     BIO.2 a-e · BIO.3 a-e · BIO.5 a,b · BIO.1 (embedded)
+     ============================================================ */
+
+  /* -- BIO.1 practices embedded -- */
+  {
+    id: "mol-mc-hypothesis", cat: "mol", standard: "BIO.1 (embedded)", type: "mc",
+    stem: "Which best describes a scientific hypothesis?",
+    choices: [
+      "A testable proposed explanation or prediction",
+      "A well-supported explanatory framework built from many studies",
+      "A scientific law that holds in every situation",
+      "An opinion no scientist would test in a lab"
+    ],
+    correctIndex: 0,
+    whyRight: "A hypothesis is a testable proposed explanation. It is NOT a 'young theory' — theories and hypotheses are different kinds of statements. Theories are built from many lines of evidence.",
+    whyWrong: {
+      1: "That's a theory — and theories don't 'graduate' from hypotheses; they're a different kind of statement.",
+      2: "Laws describe what happens; theories explain why; hypotheses propose testable ideas. All are different.",
+      3: "Hypotheses are intentionally testable — that's the whole point."
+    }
+  },
+  {
+    id: "mol-fill-theory", cat: "mol", standard: "BIO.1 (embedded)", type: "fill",
+    stem: "Type the word for a well-supported scientific framework backed by many lines of evidence (e.g., the cell theory).",
+    answers: ["theory", "scientific theory"],
+    modelAnswer: "theory",
+    whyRight: "In science, a theory is a thoroughly tested explanatory framework. Theories and laws have equal scientific validity — neither outranks the other."
+  },
+
+  /* -- Water (BIO.2a) -- */
+  {
+    id: "mol-mc-water-polarity", cat: "mol", standard: "BIO.2a", type: "mc",
+    stem: "Which property of water helps it dissolve many substances cells need?",
+    choices: ["Polarity", "Radioactivity", "Containing DNA", "Low heat capacity"],
+    correctIndex: 0,
+    whyRight: "Water is polar — it has a slight positive end and slight negative end — which lets it surround and dissolve many ionic and polar substances.",
+    whyWrong: {
+      1: "Water isn't radioactive in any normal biology context.",
+      2: "DNA is a separate molecule that's dissolved IN water.",
+      3: "Water actually has HIGH heat capacity — that helps with temperature regulation."
+    }
+  },
+
+  /* -- Macromolecules (BIO.2b) -- */
+  {
+    id: "mol-fill-amino", cat: "mol", standard: "BIO.2b", type: "fill",
+    stem: "Type the building blocks (monomers) that link together to form proteins.",
+    answers: ["amino acid", "amino acids"],
+    modelAnswer: "amino acids",
+    whyRight: "Proteins are polymers built from amino acid monomers joined by peptide bonds."
+  },
+  {
+    id: "mol-mc-lipid", cat: "mol", standard: "BIO.2b", type: "mc",
+    stem: "Which macromolecule is best known for long-term energy storage AND making cell membranes?",
+    choices: ["Lipid", "Protein", "Nucleic acid", "Carbohydrate"],
+    correctIndex: 0,
+    whyRight: "Lipids store long-term energy and form the phospholipid bilayer of cell membranes.",
+    whyWrong: {
+      1: "Proteins do many jobs but aren't the main long-term energy store.",
+      2: "Nucleic acids store genetic information.",
+      3: "Carbohydrates are quick energy, not long-term storage."
+    }
+  },
+  {
+    id: "mol-fill-carb", cat: "mol", standard: "BIO.2b", type: "fill",
+    stem: "Type the macromolecule group that gives cells QUICK energy.",
+    answers: ["carbohydrate", "carbohydrates"],
+    modelAnswer: "carbohydrates",
+    whyRight: "Carbohydrates (sugars and starches) are the fastest-access energy source for cells."
+  },
+
+  /* -- Enzymes (BIO.2c) -- */
+  {
+    id: "mol-mc-enzyme-temp", cat: "mol", standard: "BIO.2c", type: "mc",
+    stem: "Cooling an enzyme-driven reaction usually slows it because:",
+    choices: [
+      "Lower temperature means fewer enzyme–substrate collisions",
+      "The enzyme turns into a lipid",
+      "ATP gets duplicated automatically",
+      "The enzyme loses all specificity"
+    ],
+    correctIndex: 0,
+    whyRight: "Lower kinetic energy → fewer collisions per second between enzyme and substrate, so the reaction slows.",
+    whyWrong: {
+      1: "Enzymes are proteins; temperature changes their shape, not their molecule type.",
+      2: "ATP doesn't duplicate from temperature change.",
+      3: "Specificity comes from active-site shape, not just temperature."
+    }
+  },
+
+  /* -- Protein synthesis (BIO.2d) -- */
+  {
+    id: "mol-mc-protein-synth", cat: "mol", standard: "BIO.2d", type: "mc",
+    stem: "Which sequence describes protein synthesis?",
+    choices: [
+      "DNA → mRNA (transcription) → protein (translation)",
+      "Protein → mRNA → DNA",
+      "DNA → protein (no RNA needed)",
+      "RNA → DNA → protein"
+    ],
+    correctIndex: 0,
+    whyRight: "Transcription copies DNA into mRNA; translation reads mRNA codons to assemble amino acids into a protein.",
+    whyWrong: {
+      1: "Proteins don't make mRNA.",
+      2: "Protein synthesis requires an mRNA intermediate.",
+      3: "RNA doesn't become DNA in normal protein synthesis."
+    }
+  },
+  {
+    id: "mol-fill-codon", cat: "mol", standard: "BIO.2d", type: "fill",
+    stem: "Type the name for a three-base sequence in mRNA that codes for one amino acid.",
+    answers: ["codon", "codons"],
+    modelAnswer: "codon",
+    whyRight: "A codon is a three-nucleotide section of mRNA that specifies one amino acid during translation."
+  },
+
+  /* -- Photosynthesis & respiration (BIO.2e) -- */
+  {
+    id: "mol-mc-photo-inputs", cat: "mol", standard: "BIO.2e", type: "mc",
+    stem: "Which set lists the main INPUTS of photosynthesis?",
+    choices: [
+      "Carbon dioxide, water, and light energy",
+      "Glucose, oxygen, and light",
+      "Carbon dioxide, ATP, and protein",
+      "Water, starch, and nitrogen"
+    ],
+    correctIndex: 0,
+    whyRight: "Photosynthesis uses CO₂, H₂O, and light to build glucose and release oxygen.",
+    whyWrong: {
+      1: "Glucose and oxygen are the PRODUCTS, not inputs.",
+      2: "Protein isn't a photosynthesis input.",
+      3: "Starch is a storage product; nitrogen isn't a main input."
+    }
+  },
+  {
+    id: "mol-mc-chloroplast", cat: "mol", standard: "BIO.2e", type: "mc",
+    stem: "Photosynthesis takes place mainly in which organelle?",
+    choices: ["Chloroplast", "Mitochondrion", "Nucleus", "Golgi apparatus"],
+    correctIndex: 0,
+    whyRight: "Chloroplasts contain chlorophyll, the pigment that captures light energy for photosynthesis.",
+    whyWrong: {
+      1: "Mitochondria run cellular respiration, not photosynthesis.",
+      2: "The nucleus stores DNA — it doesn't capture light.",
+      3: "The Golgi packages and ships proteins; no light capture."
+    }
+  },
+  {
+    id: "mol-mc-aerobic", cat: "mol", standard: "BIO.2e", type: "mc",
+    stem: "Compared with anaerobic processes (fermentation), AEROBIC respiration:",
+    choices: [
+      "Captures much more energy because oxygen is available",
+      "Happens only in chloroplasts",
+      "Does not require glucose",
+      "Stops matter from being rearranged in the cell"
+    ],
+    correctIndex: 0,
+    whyRight: "Oxygen lets cellular respiration capture far more usable energy than fermentation does.",
+    whyWrong: {
+      1: "Respiration happens in mitochondria, not chloroplasts.",
+      2: "Glucose is the main fuel for both aerobic respiration and fermentation.",
+      3: "Respiration absolutely rearranges matter — that's the whole point."
+    }
+  },
+  {
+    id: "mol-mc-atp", cat: "mol", standard: "BIO.2e", type: "mc",
+    stem: "ATP is best described as:",
+    choices: [
+      "An energy-carrying molecule used by cells",
+      "A DNA-copying enzyme",
+      "A storage sugar in cell walls",
+      "A virus-only nucleotide"
+    ],
+    correctIndex: 0,
+    whyRight: "ATP carries chemical energy in its phosphate bonds — cells break the third phosphate off to power work.",
+    whyWrong: {
+      1: "ATP isn't an enzyme; it's a fuel molecule.",
+      2: "ATP isn't a storage sugar.",
+      3: "All living cells use ATP, not just viruses."
+    }
+  },
+
+  /* -- Cell theory & types (BIO.3a, b) -- */
+  {
+    id: "mol-mc-cell-theory", cat: "mol", standard: "BIO.3a", type: "mc",
+    stem: "Which statement is part of the modern cell theory?",
+    choices: [
+      "All living things are made of one or more cells",
+      "All cells have a cell wall",
+      "Only animals are made of cells",
+      "Cells appear spontaneously from nonliving matter"
+    ],
+    correctIndex: 0,
+    whyRight: "Cell theory: (1) all living things are made of cells, (2) cells are life's basic unit, (3) cells come from preexisting cells.",
+    whyWrong: {
+      1: "Animal cells lack walls — only plants, fungi, bacteria have them.",
+      2: "Plants, fungi, bacteria are also made of cells.",
+      3: "Spontaneous generation was disproven by Pasteur."
+    }
+  },
+  {
+    id: "mol-mc-prok-euk", cat: "mol", standard: "BIO.3b", type: "mc",
+    stem: "What's the BIGGEST structural difference between prokaryotic and eukaryotic cells?",
+    choices: [
+      "Eukaryotes have a membrane-bound nucleus; prokaryotes don't",
+      "Eukaryotes have DNA; prokaryotes don't",
+      "Prokaryotes have ribosomes; eukaryotes don't",
+      "Prokaryotes are larger than eukaryotes"
+    ],
+    correctIndex: 0,
+    whyRight: "Eukaryotes package DNA inside a membrane-bound nucleus. Prokaryotes have DNA, but it floats free in the cytoplasm.",
+    whyWrong: {
+      1: "Both have DNA — that's universal.",
+      2: "Both have ribosomes; prokaryotes have smaller ones (70S vs. 80S).",
+      3: "Prokaryotes are typically much smaller than eukaryotes."
+    }
+  },
+
+  /* -- Cell cycle (BIO.3c) -- */
+  {
+    id: "mol-fill-mitosis", cat: "mol", standard: "BIO.3c", type: "fill",
+    stem: "Type the process of nuclear division that produces two GENETICALLY IDENTICAL cells.",
+    answers: ["mitosis"],
+    modelAnswer: "mitosis",
+    whyRight: "Mitosis divides the nucleus into two identical daughter nuclei. Meiosis, by contrast, makes four genetically DIFFERENT gametes."
+  },
+
+  /* -- Cell membrane & transport (BIO.3d) -- */
+  {
+    id: "mol-mc-membrane", cat: "mol", standard: "BIO.3d", type: "mc",
+    stem: "Which cell structure DIRECTLY controls what enters and leaves the cell?",
+    choices: ["Cell membrane", "Nucleus", "Ribosome", "Mitochondrion"],
+    correctIndex: 0,
+    whyRight: "The cell membrane is selectively permeable — its phospholipid bilayer + transport proteins regulate what crosses.",
+    whyWrong: {
+      1: "The nucleus stores DNA but doesn't gate the cell's outer boundary.",
+      2: "Ribosomes build proteins; they don't regulate transport.",
+      3: "Mitochondria make ATP but aren't the cell boundary."
+    }
+  },
+  {
+    id: "mol-fill-osmosis", cat: "mol", standard: "BIO.3d", type: "fill",
+    stem: "Type the term for the diffusion of WATER across a selectively permeable membrane.",
+    answers: ["osmosis"],
+    modelAnswer: "osmosis",
+    whyRight: "Osmosis is specifically water moving from higher water concentration to lower water concentration across a membrane."
+  },
+  {
+    id: "mol-mc-diffusion", cat: "mol", standard: "BIO.3d", type: "mc",
+    stem: "Diffusion moves particles:",
+    choices: [
+      "From high concentration to low concentration WITHOUT cell energy",
+      "From low to high concentration without cell energy",
+      "Only through the nucleus",
+      "Only when ATP is broken down"
+    ],
+    correctIndex: 0,
+    whyRight: "Diffusion is PASSIVE transport — particles move down their gradient using only their own kinetic energy.",
+    whyWrong: {
+      1: "Going against the gradient (low → high) requires energy = active transport.",
+      2: "Diffusion happens at any membrane, not just the nucleus.",
+      3: "Diffusion doesn't require ATP."
+    }
+  },
+  {
+    id: "mol-mc-active-transport", cat: "mol", standard: "BIO.3d", type: "mc",
+    stem: "Which example MOST LIKELY requires active transport?",
+    choices: [
+      "Sodium ions pumped where their concentration is already high",
+      "Oxygen diffusing into a cell down its gradient",
+      "Water crossing a membrane by osmosis",
+      "CO₂ diffusing out down its gradient"
+    ],
+    correctIndex: 0,
+    whyRight: "Moving substances AGAINST their concentration gradient requires energy (ATP) — that's active transport.",
+    whyWrong: {
+      1: "Down the gradient = passive.",
+      2: "Osmosis is passive.",
+      3: "Down the gradient = passive."
+    }
+  },
+  {
+    id: "mol-mc-facilitated", cat: "mol", standard: "BIO.3d", type: "mc",
+    stem: "Glucose crosses the cell membrane through specific transport proteins, moving DOWN its concentration gradient. This is:",
+    choices: [
+      "Facilitated diffusion",
+      "Active transport",
+      "Endocytosis",
+      "Exocytosis"
+    ],
+    correctIndex: 0,
+    whyRight: "Facilitated diffusion uses membrane proteins to move substances DOWN their gradient — no ATP needed but a protein channel/carrier IS needed.",
+    whyWrong: {
+      1: "Active transport pumps AGAINST the gradient and uses ATP.",
+      2: "Endocytosis is engulfing material in a membrane vesicle.",
+      3: "Exocytosis expels material out of the cell."
+    }
+  },
+  {
+    id: "mol-mc-hypertonic", cat: "mol", standard: "BIO.3d", type: "mc",
+    stem: "A red blood cell placed in a HYPERTONIC solution will:",
+    choices: [
+      "Shrivel as water leaves the cell by osmosis",
+      "Swell and burst",
+      "Stay the same size",
+      "Reproduce by mitosis"
+    ],
+    correctIndex: 0,
+    whyRight: "Hypertonic = MORE solute outside the cell. Water flows out, the cell shrinks (crenation in animal cells).",
+    whyWrong: {
+      1: "Cells swell in HYPOtonic, not HYPERtonic, solutions.",
+      2: "Equal solute (isotonic) keeps the cell stable; hypertonic doesn't.",
+      3: "Tonicity doesn't trigger cell division."
+    }
+  },
+
+  /* -- Cell specialization & SA:V (BIO.3e) -- */
+
+  /* -- DNA structure (BIO.5a, b) -- */
+  {
+    id: "mol-mc-dna-structure", cat: "mol", standard: "BIO.5a", type: "mc",
+    stem: "DNA's structure is best described as:",
+    choices: [
+      "A double helix of two complementary strands",
+      "A single straight chain of sugars",
+      "A protein folded into sheets",
+      "A lipid bilayer"
+    ],
+    correctIndex: 0,
+    whyRight: "Watson, Crick, Franklin, and Wilkins worked out DNA's structure: two strands wound into a double helix, held by complementary base pairing.",
+    whyWrong: {
+      1: "DNA isn't a single chain of sugars.",
+      2: "Proteins fold; DNA's a different molecule.",
+      3: "Lipid bilayers are membranes, not DNA."
+    }
+  },
+  {
+    id: "mol-fill-thymine", cat: "mol", standard: "BIO.5a", type: "fill",
+    stem: "Type the DNA base that pairs with adenine.",
+    answers: ["thymine", "t"],
+    modelAnswer: "thymine",
+    whyRight: "In DNA, adenine pairs with thymine (A–T). In RNA, adenine pairs with uracil instead."
+  },
+
+  /* ============================================================
+     LIFE AT THE SYSTEMS AND ORGANISMS LEVEL
+     BIO.4 a-e · BIO.6 a-f · BIO.1 (embedded)
+     ============================================================ */
+
+  /* -- BIO.1 practices embedded -- */
+  {
+    id: "sys-mc-safety", cat: "sys", standard: "BIO.1 (embedded)", type: "mc",
+    stem: "Before working with a bacterial culture in lab, the FIRST safety step is to:",
+    choices: [
+      "Put on goggles and gloves; check for proper ventilation",
+      "Smell the culture to identify it",
+      "Touch the agar to test the texture",
+      "Open the dish to share with neighbors"
+    ],
+    correctIndex: 0,
+    whyRight: "Eye and skin protection plus ventilation come first when handling potential pathogens.",
+    whyWrong: {
+      1: "Smelling cultures is dangerous and not a valid ID method.",
+      2: "Touching cultures risks contamination AND infection.",
+      3: "Open passing of bacterial dishes spreads contamination."
+    }
+  },
+
+  /* -- Bacteria & viruses (BIO.4) -- */
+  {
+    id: "sys-mc-virus-living", cat: "sys", standard: "BIO.4a", type: "mc",
+    stem: "Why are viruses NOT considered fully living?",
+    choices: [
+      "They need a host cell to reproduce and metabolize",
+      "They're too small for any microscope",
+      "They're made entirely of carbohydrates",
+      "They always contain both DNA and RNA"
+    ],
+    correctIndex: 0,
+    whyRight: "Viruses can't carry out metabolism or reproduce on their own — they hijack host cell machinery to do it.",
+    whyWrong: {
+      1: "Viruses are visible with electron microscopes.",
+      2: "Viruses are nucleic acid + protein coat, not carbs.",
+      3: "A given virus has either DNA or RNA, never both."
+    }
+  },
+  {
+    id: "sys-fill-binary-fission", cat: "sys", standard: "BIO.4b", type: "fill",
+    stem: "Type the asexual reproduction process bacteria use to split into two cells.",
+    answers: ["binary fission"],
+    modelAnswer: "binary fission",
+    whyRight: "Bacteria copy their DNA and split — binary fission. It resembles mitosis but happens without a nucleus."
+  },
+  {
+    id: "sys-fill-lytic", cat: "sys", standard: "BIO.4b", type: "fill",
+    stem: "Type the viral cycle in which a virus rapidly replicates inside a host and then bursts the cell.",
+    answers: ["lytic cycle", "lytic"],
+    modelAnswer: "lytic cycle",
+    whyRight: "In the lytic cycle, the virus makes many copies and lyses (bursts) the host cell to release them."
+  },
+  {
+    id: "sys-fill-lysogenic", cat: "sys", standard: "BIO.4b", type: "fill",
+    stem: "Type the viral cycle in which the virus's DNA integrates into the host genome and stays dormant for generations.",
+    answers: ["lysogenic cycle", "lysogenic"],
+    modelAnswer: "lysogenic cycle",
+    whyRight: "In the lysogenic cycle, viral DNA integrates with the host's DNA and replicates with it before later switching to lytic."
+  },
+  {
+    id: "sys-mc-capsid", cat: "sys", standard: "BIO.4c", type: "mc",
+    stem: "What is the capsid of a virus?",
+    choices: [
+      "The protein coat that surrounds and protects the viral nucleic acid",
+      "The host's cell membrane",
+      "An enzyme that copies viral DNA",
+      "A type of bacteria"
+    ],
+    correctIndex: 0,
+    whyRight: "A virus particle has a nucleic acid core (DNA or RNA) wrapped in a protective protein capsid (some also have a lipid envelope).",
+    whyWrong: {
+      1: "The host's membrane is part of the host, not the virus.",
+      2: "Viral DNA polymerase copies viral DNA; the capsid is structural.",
+      3: "Bacteria are cellular organisms; capsids are viral structures."
+    }
+  },
+  {
+    id: "sys-mc-vaccine", cat: "sys", standard: "BIO.4d", type: "mc",
+    stem: "How does a vaccine help a person avoid getting sick?",
+    choices: [
+      "It primes the immune system to recognize the pathogen before infection",
+      "It directly kills any bacteria already inside the body",
+      "It changes the person's DNA to remove the disease",
+      "It always gives the person a mild form of the disease"
+    ],
+    correctIndex: 0,
+    whyRight: "Vaccines train the immune system using weakened, killed, or mRNA forms of a pathogen so it can respond fast on real exposure.",
+    whyWrong: {
+      1: "Vaccines work BEFORE infection; antibiotics or antivirals fight active infection.",
+      2: "Vaccines don't alter the person's permanent DNA.",
+      3: "Modern vaccines (mRNA, killed, subunit) usually don't cause the disease."
+    }
+  },
+  {
+    id: "sys-mc-antibiotic", cat: "sys", standard: "BIO.4d", type: "mc",
+    stem: "Why don't antibiotics cure the flu?",
+    choices: [
+      "Flu is caused by a virus; antibiotics kill bacteria, not viruses",
+      "Flu is caused by fungi, not microbes",
+      "Antibiotics only work in plants",
+      "Viruses have too many cell walls"
+    ],
+    correctIndex: 0,
+    whyRight: "Antibiotics target bacterial structures (cell walls, ribosomes) that viruses don't have.",
+    whyWrong: {
+      1: "The flu is viral, not fungal.",
+      2: "Antibiotics absolutely work in animals, not just plants.",
+      3: "Viruses have NO cell walls — they aren't cells."
+    }
+  },
+  {
+    id: "sys-mc-germ-theory", cat: "sys", standard: "BIO.4e", type: "mc",
+    stem: "Which observation BEST supports the germ theory of disease?",
+    choices: [
+      "Sterilizing surgical tools sharply lowers post-op infections",
+      "Plants grow taller with more sunlight",
+      "Children look like their parents",
+      "Water freezes at 0°C"
+    ],
+    correctIndex: 0,
+    whyRight: "If killing microbes prevents infection, then microbes must be CAUSING the infection — that's germ theory.",
+    whyWrong: {
+      1: "Plant growth and sunlight is photosynthesis, unrelated to germs.",
+      2: "Inheritance, not infection.",
+      3: "Physics, not biology."
+    }
+  },
+
+  /* -- Classification (BIO.6) -- */
+  {
+    id: "sys-mc-biochem-classify", cat: "sys", standard: "BIO.6a", type: "mc",
+    stem: "Why do scientists compare DNA and protein sequences across organisms?",
+    choices: [
+      "Similar sequences suggest shared ancestry and help classify species",
+      "Sequences prove all species are unrelated",
+      "DNA is identical in every species",
+      "Proteins can't be compared between species"
+    ],
+    correctIndex: 0,
+    whyRight: "Sequence similarity is strong evidence for common ancestry — closer matches usually mean more recent shared ancestors.",
+    whyWrong: {
+      1: "Sequence comparison REVEALS relatedness.",
+      2: "DNA varies widely between species — that's what makes comparison useful.",
+      3: "Protein sequences ARE compared — it's a major tool in modern taxonomy."
+    }
+  },
+  {
+    id: "sys-fill-binomial", cat: "sys", standard: "BIO.6a", type: "fill",
+    stem: "Type the two-word naming system used to identify a species (e.g., Homo sapiens).",
+    answers: ["binomial nomenclature"],
+    modelAnswer: "binomial nomenclature",
+    whyRight: "Binomial nomenclature gives each species a unique two-word Latin name: genus + specific epithet."
+  },
+  {
+    id: "sys-mc-cladogram", cat: "sys", standard: "BIO.6b, c", type: "mc",
+    stem: "On a cladogram, two organisms branching from the same RECENT point are:",
+    choices: [
+      "More closely related than organisms branching earlier",
+      "Always identical species",
+      "Never able to share traits",
+      "Definitely competing for resources"
+    ],
+    correctIndex: 0,
+    whyRight: "Recent branches share a more recent common ancestor → more closely related.",
+    whyWrong: {
+      1: "Closely related ≠ identical species.",
+      2: "Closely related organisms share many traits.",
+      3: "Relatedness doesn't determine competition — that depends on niche overlap."
+    }
+  },
+  {
+    id: "sys-mc-domain-eukarya", cat: "sys", standard: "BIO.6d", type: "mc",
+    stem: "Which domain contains organisms with nuclei and membrane-bound organelles?",
+    choices: ["Eukarya", "Bacteria", "Archaea", "Viruses"],
+    correctIndex: 0,
+    whyRight: "Eukarya = eukaryotes — cells with a true nucleus and membrane-bound organelles.",
+    whyWrong: {
+      1: "Bacteria are prokaryotes, no nucleus.",
+      2: "Archaea are prokaryotes, no nucleus.",
+      3: "Viruses aren't placed in a domain of cellular life."
+    }
+  },
+  {
+    id: "sys-mc-eukarya-kingdom", cat: "sys", standard: "BIO.6e", type: "mc",
+    stem: "Which kingdom contains organisms that are eukaryotic, multicellular, autotrophic, and have cell walls?",
+    choices: ["Plantae", "Fungi", "Animalia", "Protista"],
+    correctIndex: 0,
+    whyRight: "Plants are eukaryotic, multicellular, autotrophic (photosynthesize), and have cellulose cell walls.",
+    whyWrong: {
+      1: "Fungi are heterotrophs — they absorb nutrients, not photosynthesize.",
+      2: "Animals are heterotrophs and lack cell walls.",
+      3: "Protists are mostly unicellular."
+    }
+  },
+
+  /* ============================================================
+     INTERACTIONS OF LIFE FORMS AND ECOSYSTEM DYNAMICS
+     BIO.5 c-e · BIO.7 a-d · BIO.8 a-d · BIO.1 (embedded)
+     ============================================================ */
+
+  /* -- BIO.1 practices embedded -- */
+  {
+    id: "int-mc-validity", cat: "int", standard: "BIO.1 (embedded)", type: "mc",
+    stem: "Which step BEST improves the validity of a population growth experiment?",
+    choices: [
+      "Repeating trials and increasing sample size",
+      "Picking the most exciting results to report",
+      "Removing data points that don't match the hypothesis",
+      "Using only one trial to save time"
+    ],
+    correctIndex: 0,
+    whyRight: "Repeated trials and larger samples reduce the impact of random error and strengthen claims.",
+    whyWrong: {
+      1: "Cherry-picking data is bias, not validity.",
+      2: "Discarding inconvenient data destroys validity.",
+      3: "A single trial can't separate signal from noise."
+    }
+  },
+
+  /* -- Inheritance & gene expression (BIO.5c) -- */
+  {
+    id: "int-mc-phenotype", cat: "int", standard: "BIO.5c", type: "mc",
+    stem: "The visible expression of a trait (purple flowers, brown eyes) is the:",
+    choices: ["Phenotype", "Genotype", "Chromosome", "Mutation rate"],
+    correctIndex: 0,
+    whyRight: "Phenotype = observable traits. Genotype = the actual allele combination underneath.",
+    whyWrong: {
+      1: "Genotype is the allele code; phenotype is what it LOOKS like.",
+      2: "Chromosomes carry many genes — they aren't a specific trait.",
+      3: "Mutation rate measures change frequency, not a trait outcome."
+    }
+  },
+  {
+    id: "int-fill-genotype", cat: "int", standard: "BIO.5c", type: "fill",
+    stem: "Type the term for the actual allele combination an organism carries (e.g., Bb).",
+    answers: ["genotype"],
+    modelAnswer: "genotype",
+    whyRight: "Genotype is the genetic makeup — the alleles. Phenotype is what those alleles produce."
+  },
+  {
+    id: "int-mc-dominant-recessive", cat: "int", standard: "BIO.5c", type: "mc",
+    stem: "An organism with genotype Bb shows the dominant phenotype because:",
+    choices: [
+      "The dominant allele B masks the recessive allele b in the heterozygote",
+      "The recessive allele b destroys the dominant allele",
+      "The two alleles blend together",
+      "Both alleles produce the recessive phenotype"
+    ],
+    correctIndex: 0,
+    whyRight: "In simple dominance, one copy of the dominant allele is enough to produce the dominant phenotype.",
+    whyWrong: {
+      1: "Recessive alleles don't destroy dominant ones — they just don't express when paired with one.",
+      2: "Blending is incomplete dominance, a different pattern.",
+      3: "Bb shows the dominant phenotype, not recessive."
+    }
+  },
+  {
+    id: "int-mc-monohybrid", cat: "int", standard: "BIO.5c", type: "mc",
+    stem: "Two heterozygous parents (Bb × Bb) cross. What's the chance of a homozygous-recessive (bb) offspring?",
+    choices: ["25%", "50%", "75%", "100%"],
+    correctIndex: 0,
+    whyRight: "Bb × Bb gives BB, Bb, Bb, bb — only 1 out of 4 (25%) is bb.",
+    whyWrong: {
+      1: "Two of four are heterozygous (Bb), but only ONE is bb.",
+      2: "Three out of four show the dominant phenotype, but only one is bb genotype.",
+      3: "Only one of four outcomes is bb — not all of them."
+    }
+  },
+
+  /* -- Meiosis & variation (BIO.5d) -- */
+
+  /* -- Synthetic biology (BIO.5e) -- */
+  {
+    id: "int-mc-crispr", cat: "int", standard: "BIO.5e", type: "mc",
+    stem: "Which best describes CRISPR?",
+    choices: [
+      "A gene-editing tool that can alter DNA sequences",
+      "A membrane transport process",
+      "A fossil-dating method",
+      "A stage of mitosis"
+    ],
+    correctIndex: 0,
+    whyRight: "CRISPR (Cas9) is a precise gene-editing system that cuts DNA at a target site so it can be modified.",
+    whyWrong: {
+      1: "CRISPR isn't a transport process.",
+      2: "It's not used for fossil dating.",
+      3: "It's a tool, not a cell-cycle stage."
+    }
+  },
+  {
+    id: "int-mc-synth-bio-ethics", cat: "int", standard: "BIO.5e", type: "mc",
+    stem: "Which is an ETHICAL concern raised by synthetic biology and gene editing?",
+    choices: [
+      "Whether to edit human embryos for non-medical traits",
+      "Whether DNA is truly a double helix",
+      "Whether bacteria should reproduce by binary fission",
+      "Whether fossils are older than living species"
+    ],
+    correctIndex: 0,
+    whyRight: "Editing human embryos (especially for non-medical traits) raises consent, equity, and safety questions that society is actively debating.",
+    whyWrong: {
+      1: "DNA structure isn't an ethical question — it's settled science.",
+      2: "Bacterial reproduction isn't an ethical issue.",
+      3: "Fossil age is geology, not ethics."
+    }
+  },
+
+  /* -- Evolution evidence (BIO.7a, d) -- */
+  {
+    id: "int-mc-fossil-evidence", cat: "int", standard: "BIO.7a", type: "mc",
+    stem: "Two fossils are found in undisturbed rock layers. Which is generally older?",
+    choices: [
+      "The fossil in the deeper layer",
+      "The fossil in the top layer",
+      "They must be the same age",
+      "The brighter-colored fossil"
+    ],
+    correctIndex: 0,
+    whyRight: "In undisturbed sedimentary rock, deeper layers are older — sediment piles up over time (law of superposition).",
+    whyWrong: {
+      1: "Top layers are usually YOUNGER, not older.",
+      2: "Layers from different times almost always differ in age.",
+      3: "Color doesn't indicate age."
+    }
+  },
+  {
+    id: "int-mc-homologous", cat: "int", standard: "BIO.7d", type: "mc",
+    stem: "A human arm, a whale's flipper, and a bat's wing have similar bone structures. This suggests:",
+    choices: [
+      "They share a common ancestor (homologous structures)",
+      "They evolved independently from completely separate origins",
+      "They are all the same species",
+      "Their similar function caused identical bones"
+    ],
+    correctIndex: 0,
+    whyRight: "Homologous structures = similar underlying anatomy from a shared ancestor, even if function now differs. Strong evidence for evolution.",
+    whyWrong: {
+      1: "That would be analogous structures (different ancestry, same function) — not the case here.",
+      2: "Same bones doesn't mean same species.",
+      3: "Bird wings and insect wings have similar function but DIFFERENT bones — function alone doesn't make bones match."
+    }
+  },
+
+  /* -- Genetic variation, reproductive strategies (BIO.7b) -- */
+  {
+    id: "int-mc-mutation-source", cat: "int", standard: "BIO.7b", type: "mc",
+    stem: "What is the ULTIMATE source of new genetic variation?",
+    choices: [
+      "Mutations in DNA",
+      "Sweating in hot weather",
+      "Eating different foods",
+      "Drinking more water"
+    ],
+    correctIndex: 0,
+    whyRight: "Mutations are random changes in DNA — the only way truly NEW alleles enter a gene pool.",
+    whyWrong: {
+      1: "Sweating regulates temperature; doesn't change DNA.",
+      2: "Diet doesn't directly add new alleles.",
+      3: "Water intake doesn't create new genes."
+    }
+  },
+  {
+    id: "int-mc-gene-flow", cat: "int", standard: "BIO.7b", type: "mc",
+    stem: "Which is an example of gene flow?",
+    choices: [
+      "Birds migrating from one population to another and breeding there",
+      "A single mutation in one cell",
+      "A drought killing half a population",
+      "Two unrelated species evolving similar features"
+    ],
+    correctIndex: 0,
+    whyRight: "Gene flow = movement of alleles between populations. Migrating breeders carry their alleles into a new gene pool.",
+    whyWrong: {
+      1: "Mutation creates new alleles; doesn't move existing ones.",
+      2: "That's selection (or drift), not gene flow.",
+      3: "That's convergent evolution — different mechanism."
+    }
+  },
+
+  /* -- Natural selection & adaptation (BIO.7c) -- */
+  {
+    id: "int-fill-natural-selection", cat: "int", standard: "BIO.7c", type: "fill",
+    stem: "Type the process by which heritable traits that improve survival become more common over generations.",
+    answers: ["natural selection"],
+    modelAnswer: "natural selection",
+    whyRight: "Natural selection: variation + selective pressure → traits that boost survival/reproduction become more common."
+  },
+  {
+    id: "int-mc-antibiotic-resistance", cat: "int", standard: "BIO.7c", type: "mc",
+    stem: "After heavy antibiotic use, why do antibiotic-resistant bacteria become more common?",
+    choices: [
+      "Resistant bacteria survive and pass on resistance",
+      "Antibiotics force every bacterium to mutate the same way",
+      "Bacteria choose new traits when life gets hard",
+      "Antibiotics make bacteria physically larger"
+    ],
+    correctIndex: 0,
+    whyRight: "This is natural selection in real time — antibiotics kill susceptible bacteria, leaving resistant ones to reproduce.",
+    whyWrong: {
+      1: "Mutations are random — antibiotics don't direct them.",
+      2: "Organisms can't consciously choose to evolve.",
+      3: "Cell size has nothing to do with resistance."
+    }
+  },
+  {
+    id: "int-short-speciation", cat: "int", standard: "BIO.7c", type: "short",
+    stem: "How can ONE population split into TWO species over time?",
+    rubric: [
+      { id: "isolation", terms: ["isolated", "separated", "barrier", "geographic", "reproductive isolation"] },
+      { id: "differences", terms: ["differences", "mutations", "genetic", "variation accumulates", "adapt"] },
+      { id: "interbreed", terms: ["cannot interbreed", "no longer interbreed", "separate species", "infertile"] }
+    ],
+    modelAnswer: "If a population is geographically isolated, genetic differences can build up over generations. Eventually the two groups can no longer interbreed and produce fertile offspring — they've become separate species."
+  },
+
+  /* -- Biological evolution evidence (BIO.7d) -- */
+
+  /* -- Population dynamics (BIO.8a) -- */
+  {
+    id: "int-mc-limiting-factor", cat: "int", standard: "BIO.8a", type: "mc",
+    stem: "Which is an example of a DENSITY-DEPENDENT limiting factor?",
+    choices: [
+      "Disease spreading more easily in a crowded population",
+      "A wildfire burning a forest",
+      "A drought drying up a stream",
+      "A volcanic eruption"
+    ],
+    correctIndex: 0,
+    whyRight: "Density-dependent factors hit harder when populations are dense — disease spreads more in crowds.",
+    whyWrong: {
+      1: "Wildfire affects a population regardless of density.",
+      2: "Drought is density-independent.",
+      3: "Volcanic eruptions are density-independent disasters."
+    }
+  },
+
+  /* -- Energy flow & nutrient cycling (BIO.8b) -- */
+  {
+    id: "int-mc-food-web-arrows", cat: "int", standard: "BIO.8b", type: "mc",
+    stem: "In a food web, arrows point in the direction of:",
+    choices: ["Energy transfer (eaten → eater)", "Predator movement", "Population size", "Water flow"],
+    correctIndex: 0,
+    whyRight: "Arrows show energy flow. The arrow points FROM the food TO the consumer (grass → rabbit → fox).",
+    whyWrong: {
+      1: "Predators move, but arrows track ENERGY, not motion.",
+      2: "Population size isn't represented by arrows.",
+      3: "Water cycle is a separate diagram."
+    }
+  },
+  {
+    id: "int-mc-nitrogen", cat: "int", standard: "BIO.8b", type: "mc",
+    stem: "Why are bacteria essential to the nitrogen cycle?",
+    choices: [
+      "They convert atmospheric N₂ into forms plants can use (nitrogen fixation)",
+      "They produce all atmospheric oxygen",
+      "They block decomposition",
+      "They remove all CO₂ from the air"
+    ],
+    correctIndex: 0,
+    whyRight: "Nitrogen-fixing bacteria convert N₂ gas (which most life can't use) into ammonia/nitrates plants CAN use.",
+    whyWrong: {
+      1: "Photosynthetic organisms produce most atmospheric oxygen.",
+      2: "Bacteria DRIVE decomposition, they don't block it.",
+      3: "Bacteria don't remove all CO₂."
+    }
+  },
+
+  /* -- Succession (BIO.8c) -- */
+  {
+    id: "int-mc-primary-succession", cat: "int", standard: "BIO.8c", type: "mc",
+    stem: "Primary succession typically begins on:",
+    choices: [
+      "Bare rock with little or no soil",
+      "Land with mature trees and deep soil",
+      "A recently flooded farm field",
+      "An ecosystem dominated by decomposers"
+    ],
+    correctIndex: 0,
+    whyRight: "Primary succession starts where there's NO soil — bare rock after a glacier, lava flow, etc. Pioneer species (lichens) build soil first.",
+    whyWrong: {
+      1: "Mature forest is the LATE stage (climax community).",
+      2: "Disturbance with existing soil = SECONDARY succession.",
+      3: "Decomposers come and go; they don't define succession stages."
+    }
+  },
+  {
+    id: "int-mc-va-piedmont", cat: "int", standard: "BIO.8c, d", type: "mc",
+    stem: "The climax community across most of Virginia is a(n):",
+    choices: [
+      "Deciduous oak-hickory hardwood forest",
+      "Tropical rainforest",
+      "Boreal coniferous forest",
+      "Desert scrubland"
+    ],
+    correctIndex: 0,
+    whyRight: "Virginia's typical climax community is deciduous oak-hickory hardwood forest — that's what undisturbed VA land becomes after succession.",
+    whyWrong: {
+      1: "VA isn't tropical — too far north.",
+      2: "Boreal forests are far north (Canada, Russia).",
+      3: "Virginia gets too much rainfall to be desert."
+    }
+  },
+
+  /* -- Human impact on ecosystems (BIO.8d) -- */
+  {
+    id: "int-mc-eutrophication", cat: "int", standard: "BIO.8d", type: "mc",
+    stem: "Excess fertilizer runoff into a lake often causes:",
+    choices: [
+      "Algal blooms followed by oxygen crashes (eutrophication)",
+      "A climax forest growing across the lake",
+      "The water cycle stopping in that ecosystem",
+      "A permanent rise in biodiversity"
+    ],
+    correctIndex: 0,
+    whyRight: "Nutrients fuel rapid algal growth. When algae die and decompose, decomposers consume oxygen — fish suffocate. That's eutrophication.",
+    whyWrong: {
+      1: "Lakes don't turn into forests directly from runoff.",
+      2: "The water cycle keeps running.",
+      3: "Eutrophication usually KILLS biodiversity."
+    }
+  },
+  {
+    id: "int-mc-invasive-species", cat: "int", standard: "BIO.8d", type: "mc",
+    stem: "Why are invasive species often a serious threat to native ecosystems?",
+    choices: [
+      "They lack natural predators in the new ecosystem and outcompete natives",
+      "They always die quickly in unfamiliar environments",
+      "They are too small to affect populations",
+      "They mate with all native species and replace them genetically"
+    ],
+    correctIndex: 0,
+    whyRight: "Without natural predators or pathogens, an invasive species often dominates resources, displacing native species.",
+    whyWrong: {
+      1: "Invasives often THRIVE in new environments — that's the problem.",
+      2: "Invasive species can be tiny (microbes) or huge (kudzu, Asian carp).",
+      3: "Most invasives can't interbreed with natives."
+    }
+  },
+  {
+    id: "int-mc-climate-change", cat: "int", standard: "BIO.8d", type: "mc",
+    stem: "Which human activity is the BIGGEST contributor to current climate change?",
+    choices: [
+      "Burning fossil fuels, releasing CO₂ into the atmosphere",
+      "Recycling glass and metal",
+      "Photosynthesis by crops",
+      "Drinking bottled water"
+    ],
+    correctIndex: 0,
+    whyRight: "Fossil-fuel combustion releases vast amounts of CO₂, intensifying the greenhouse effect and driving global warming.",
+    whyWrong: {
+      1: "Recycling REDUCES emissions; doesn't drive warming.",
+      2: "Photosynthesis REMOVES CO₂ from the atmosphere.",
+      3: "Bottled water has impacts (plastic, transport) but isn't the leading driver."
+    }
+  },
+];
+
+/* Build category index */
+const QUESTIONS_BY_CAT = {};
+for (const cat of CATEGORIES) QUESTIONS_BY_CAT[cat.id] = [];
+for (const q of QUESTIONS) {
+  if (QUESTIONS_BY_CAT[q.cat]) QUESTIONS_BY_CAT[q.cat].push(q);
+}
+const QUESTIONS_BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+
+/* ==========================================================================
+   ITEM STATE — Leitner box per question
+   Boxes: 1 (new/struggling) → 5 (mastered)
+   - Correct → next box (capped at 5)
+   - Miss → drop to box 1
+   - Fragile flag for slow correct answers
+   ========================================================================== */
+function getItemState(id) {
+  if (!STATE.items[id]) {
+    STATE.items[id] = {
+      box: 1,
+      seen: 0,
+      correct: 0,
+      misses: 0,
+      fragile: false,
+      lastResultMs: null,
+      lastSeenISO: null
+    };
+  }
+  return STATE.items[id];
+}
+
+function applyResult(id, correct, durationMs) {
+  const it = getItemState(id);
+  it.seen += 1;
+  it.lastSeenISO = new Date().toISOString();
+  it.lastResultMs = durationMs;
+  if (correct) {
+    it.correct += 1;
+    it.box = Math.min(5, it.box + 1);
+    // Slow correct → fragile (flag for re-surfacing soon)
+    const q = QUESTIONS_BY_ID[id];
+    const threshold = q && q.type === "mc" ? 8000 : 12000;
+    it.fragile = durationMs > threshold;
+  } else {
+    it.misses += 1;
+    it.box = 1;
+    it.fragile = true;
+  }
+}
+
+/* ==========================================================================
+   WEIGHTED SAMPLE — bias picks toward Box 1/2 and fragile items
+   ========================================================================== */
+function weightForItem(item) {
+  const it = getItemState(item.id);
+  // Lower box → higher weight
+  const boxW = (6 - it.box) * 2;
+  const fragileW = it.fragile ? 3 : 0;
+  const unseenW = it.seen === 0 ? 4 : 0;
+  return boxW + fragileW + unseenW + 1;
+}
+
+function weightedSample(pool, n) {
+  const target = Math.min(n, pool.length);
+  const out = [];
+  const remaining = pool.slice();
+  for (let i = 0; i < target; i++) {
+    const totalW = remaining.reduce((s, it) => s + weightForItem(it), 0);
+    let r = Math.random() * totalW;
+    let pickIdx = 0;
+    for (let j = 0; j < remaining.length; j++) {
+      r -= weightForItem(remaining[j]);
+      if (r <= 0) { pickIdx = j; break; }
+    }
+    out.push(remaining[pickIdx]);
+    remaining.splice(pickIdx, 1);
+  }
+  return out;
+}
+
+function buildCategoryQueue(catId, size) {
+  const pool = QUESTIONS_BY_CAT[catId] || [];
+  return weightedSample(pool, Math.min(size, pool.length));
+}
+function buildDailyMixQueue(size) {
+  return weightedSample(QUESTIONS, Math.min(size, QUESTIONS.length));
+}
+function buildWatchOutsQueue() {
+  const candidates = QUESTIONS.filter(q => {
+    const it = getItemState(q.id);
+    return it.box <= 2 || it.fragile;
+  });
+  if (candidates.length === 0) return [];
+  return weightedSample(candidates, Math.min(20, candidates.length));
+}
+function buildBossQueue() {
+  // Mirror the 2018 SOL test composition: 17 mol + 11 sys + 17 int = 45
+  // operational items. (Field-test items aren't simulated here.)
+  const counts = { mol: 17, sys: 11, int: 17 };
+  let out = [];
+  for (const cat of CATEGORIES) {
+    const pool = QUESTIONS_BY_CAT[cat.id] || [];
+    out = out.concat(weightedSample(pool, Math.min(counts[cat.id], pool.length)));
+  }
+  // Shuffle for interleaving
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/* ==========================================================================
+   FUZZY MATCH — for fill-in answers
+   ========================================================================== */
+function normalize(s) {
+  return (s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  const dp = Array.from({length: a.length + 1}, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + cost);
+    }
+  }
+  return dp[a.length][b.length];
+}
+function fuzzyMatch(input, accepted) {
+  const a = normalize(input);
+  if (!a) return false;
+  for (const term of accepted) {
+    const b = normalize(term);
+    if (a === b) return true;
+    if (a.length >= 3 && b.includes(a) && a.length >= b.length - 2) return true;
+    const tol = Math.ceil(b.length / 7) + 1;
+    if (levenshtein(a, b) <= tol) return true;
+  }
+  return false;
+}
+function rubricMatch(input, rubric) {
+  const a = normalize(input);
+  if (!a) return { hits: 0, total: rubric.length, hitIds: [] };
+  const hitIds = [];
+  for (const slot of rubric) {
+    if (slot.terms.some(t => a.includes(normalize(t)))) hitIds.push(slot.id);
+  }
+  return { hits: hitIds.length, total: rubric.length, hitIds };
+}
+
+/* ==========================================================================
+   SESSION ENGINE — Sprint runner
+   ========================================================================== */
+let SESSION = null;
+
+function startSession(opts) {
+  // opts: { mode, catId?, queue, sizeLabel, timed, clearTarget, label, requireCorrect }
+  // requireCorrect (Answer-Until-Correct, AUC): student must select/type the
+  // correct answer before advancing. First-attempt result still drives the
+  // Leitner box and accuracy stats; subsequent attempts only update visual
+  // state. Research-backed (Pashler 2007; Butler & Roediger 2008) — the
+  // successful retrieval at the end of a try-again chain is what cements
+  // memory.
+  SESSION = {
+    mode: opts.mode,
+    catId: opts.catId || null,
+    label: opts.label || "Sprint",
+    sizeLabel: opts.sizeLabel || (opts.queue.length + " cards"),
+    timed: opts.timed !== false,
+    clearTarget: opts.clearTarget != null ? opts.clearTarget : 0.9,
+    requireCorrect: opts.requireCorrect === true,
+    initialQueue: opts.queue.slice(),
+    queue: opts.queue.slice(),
+    seen: 0,                  // total card attempts
+    attempted: new Set(),     // item ids that have had a first attempt this run
+    firstTryCorrect: 0,       // first-try correct
+    firstTryMissed: new Set(),
+    cleared: new Set(),       // ids cleared in this run
+    misses: [],               // [{id, q}]
+    combo: 0,
+    bestCombo: 0,
+    startMs: Date.now(),
+    elapsedMs: 0,
+    cardStartMs: 0,
+    finished: false,
+    lastFormat: null,
+    formatOverride: null      // override question.type if needed
+  };
+  document.getElementById("hubScreen").classList.add("hidden");
+  document.getElementById("sprintScreen").classList.add("active");
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("mainEl").classList.add("sprint-mode");
+
+  // Header
+  document.getElementById("sprintTitle").textContent = SESSION.label;
+  // AUC is the universal mode — no per-sprint badge needed; the retry hint
+  // explains itself when a wrong pick happens.
+  let subText = SESSION.sizeLabel + (SESSION.timed ? " · 90% to clear" : " · No clock");
+  document.getElementById("sprintSub").textContent = subText;
+  if (SESSION.catId) {
+    const cat = CAT_BY_ID[SESSION.catId];
+    document.getElementById("sprintCatIcon").textContent = cat.icon;
+    document.getElementById("sprintCatIcon").style.background = cat.color;
+  } else {
+    document.getElementById("sprintCatIcon").textContent = SESSION.mode === "boss" ? "🧬" : (SESSION.mode === "daily" ? "🧪" : "🎯");
+    document.getElementById("sprintCatIcon").style.background = SESSION.mode === "boss" ? "var(--bio-violet)" : (SESSION.mode === "daily" ? "var(--bio-teal)" : "var(--bio-amber)");
+  }
+
+  startTimer();
+  nextCard();
+}
+
+function endSession() {
+  if (!SESSION || SESSION.finished) return;
+  SESSION.finished = true;
+  stopTimer();
+  showEndScreen();
+}
+
+function quitSession() {
+  if (!SESSION) return;
+  SESSION.finished = true;
+  stopTimer();
+  SESSION = null;
+  showHub();
+}
+
+/* ---- Timer ---- */
+let TIMER_RAF = null;
+function startTimer() {
+  SESSION.startMs = Date.now() - SESSION.elapsedMs;
+  cancelAnimationFrame(TIMER_RAF);
+  function tick() {
+    if (!SESSION || SESSION.finished) return;
+    SESSION.elapsedMs = Date.now() - SESSION.startMs;
+    document.getElementById("ssTimer").textContent = formatMs(SESSION.elapsedMs);
+    TIMER_RAF = requestAnimationFrame(tick);
+  }
+  tick();
+}
+function stopTimer() {
+  cancelAnimationFrame(TIMER_RAF);
+  if (SESSION) SESSION.elapsedMs = Date.now() - SESSION.startMs;
+}
+function formatMs(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+/* ---- Card cycle ---- */
+function nextCard() {
+  if (!SESSION) return;
+  if (SESSION.queue.length === 0) {
+    endSession();
+    return;
+  }
+  const item = SESSION.queue.shift();
+  SESSION.cardStartMs = Date.now();
+  // Pick format — usually item's native type, but cycle MC items occasionally
+  let fmt = item.type;
+  if (item.type === "mc" && SESSION.lastFormat === "mc" && Math.random() < 0.20 && item.answers) {
+    fmt = "fill"; // shouldn't happen; safety
+  }
+  SESSION.lastFormat = fmt;
+  renderCard(item, fmt);
+  updateStatusBar();
+}
+
+function updateStatusBar() {
+  const totalAttempts = SESSION.initialQueue.length;
+  const remaining = SESSION.queue.length;
+  const done = totalAttempts - remaining;
+  document.getElementById("ssCard").textContent = (done) + "/" + totalAttempts;
+  document.getElementById("ssCombo").textContent = "×" + SESSION.combo;
+  const totalSeen = SESSION.firstTryCorrect + SESSION.firstTryMissed.size;
+  const acc = totalSeen > 0 ? Math.round(SESSION.firstTryCorrect / totalSeen * 100) : null;
+  document.getElementById("ssAcc").textContent = acc != null ? acc + "%" : "—";
+  document.getElementById("sprintProgress").style.width = (totalAttempts > 0 ? (done / totalAttempts * 100) : 0) + "%";
+}
+
+/* ==========================================================================
+   CARD RENDERING
+   ========================================================================== */
+const FMT_LABEL = { mc: "Pick one", fill: "Type it", short: "Explain it" };
+
+function renderCard(item, fmt) {
+  const host = document.getElementById("cardHost");
+  const cat = CAT_BY_ID[item.cat];
+  host.innerHTML = "";
+
+  const card = document.createElement("div");
+  card.className = "q-card";
+  card.style.setProperty("--cat-color", cat ? cat.color : "var(--bio-lime)");
+
+  // Meta row
+  const meta = document.createElement("div");
+  meta.className = "q-meta";
+  meta.innerHTML = `
+    <span class="q-format-tag ${fmt}">${FMT_LABEL[fmt] || fmt.toUpperCase()}</span>
+    <span class="q-standard">${item.standard}</span>
+  `;
+  card.appendChild(meta);
+
+  // Stem
+  const stem = document.createElement("p");
+  stem.className = "q-stem";
+  stem.textContent = item.stem;
+  card.appendChild(stem);
+
+  // Body — varies by format
+  const body = document.createElement("div");
+  body.className = "q-body";
+
+  if (fmt === "mc") {
+    body.appendChild(buildMCQ(item));
+  } else if (fmt === "fill") {
+    body.appendChild(buildFill(item));
+  } else if (fmt === "short") {
+    body.appendChild(buildShort(item));
+  }
+  card.appendChild(body);
+
+  host.appendChild(card);
+
+  // Autofocus inputs (no iOS zoom because input font is 16px)
+  setTimeout(() => {
+    const focusEl = card.querySelector("input, textarea");
+    if (focusEl) try { focusEl.focus(); } catch(e) {}
+  }, 60);
+}
+
+/* ---- MCQ ---- */
+function buildMCQ(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "q-mcq-wrap";
+
+  const choices = document.createElement("div");
+  choices.className = "q-choices";
+
+  // Shuffle choices but track correct answer
+  const order = item.choices.map((c, i) => ({ text: c, origIdx: i }));
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+
+  let locked = false; // true once the card terminates (correct picked, or default-mode wrong)
+  order.forEach((opt, displayIdx) => {
+    const btn = document.createElement("button");
+    btn.className = "q-choice";
+    btn.type = "button";
+    btn.innerHTML = `<span class="letter">${String.fromCharCode(65 + displayIdx)}</span><span class="text">${escapeHtml(opt.text)}</span>`;
+    btn.addEventListener("click", () => {
+      if (locked || btn.disabled) return;
+      const correct = opt.origIdx === item.correctIndex;
+
+      if (correct) {
+        // Terminal state — lock all, reveal correct, dim untouched options.
+        locked = true;
+        Array.from(choices.children).forEach((c, ci) => {
+          const o = order[ci];
+          c.disabled = true;
+          if (o.origIdx === item.correctIndex) c.classList.add("correct");
+          else if (!c.classList.contains("miss")) c.classList.add("dim");
+        });
+        clearRetryHint();
+        handleAnswer(item, true, opt.origIdx);
+      } else {
+        // Wrong pick. Mark it red and disable just this button.
+        btn.classList.add("miss");
+        btn.disabled = true;
+        if (SESSION.requireCorrect) {
+          // AUC: leave remaining options enabled, show retry hint.
+          showRetryHint();
+          handleAnswer(item, false, opt.origIdx);
+        } else {
+          // Default: lock all, reveal correct, show feedback.
+          locked = true;
+          Array.from(choices.children).forEach((c, ci) => {
+            const o = order[ci];
+            c.disabled = true;
+            if (o.origIdx === item.correctIndex) c.classList.add("correct");
+            else if (c !== btn) c.classList.add("dim");
+          });
+          handleAnswer(item, false, opt.origIdx);
+        }
+      }
+    });
+    choices.appendChild(btn);
+  });
+  wrap.appendChild(choices);
+  return wrap;
+}
+
+/* ---- Fill ---- */
+function buildFill(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "q-fill-wrap";
+
+  const row = document.createElement("div");
+  row.className = "q-fill-row";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "q-fill-input";
+  input.placeholder = "Type your answer…";
+  input.autocomplete = "off";
+  input.autocapitalize = "none";
+  input.spellcheck = false;
+  row.appendChild(input);
+
+  const submitRow = document.createElement("div");
+  submitRow.className = "q-submit-row";
+  const submit = document.createElement("button");
+  submit.className = "q-submit-btn";
+  submit.type = "button";
+  submit.textContent = "Submit";
+  submit.disabled = true;
+  submitRow.appendChild(submit);
+  row.appendChild(submitRow);
+
+  // Fill-in is intentionally one-shot: typed-recall has no finite choice
+  // set to reason against, so blind retry is punishing rather than useful.
+  // Wrong submit reveals the correct answer; handleAnswer re-queues the
+  // item at the back so the student sees it again later in the run.
+  let answered = false;
+  input.addEventListener("input", () => {
+    submit.disabled = answered || !input.value.trim();
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !submit.disabled) submit.click();
+  });
+  submit.addEventListener("click", () => {
+    if (answered) return;
+    answered = true;
+    submit.disabled = true;
+    input.disabled = true;
+    const ok = fuzzyMatch(input.value, item.answers);
+    input.classList.add(ok ? "correct" : "miss");
+    handleAnswer(item, ok, input.value);
+  });
+  wrap.appendChild(row);
+  return wrap;
+}
+
+/* ---- Short ---- */
+function buildShort(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "q-short-wrap";
+
+  const ta = document.createElement("textarea");
+  ta.className = "q-short-area";
+  ta.placeholder = "Write 1–2 sentences…";
+  wrap.appendChild(ta);
+
+  const help = document.createElement("div");
+  help.className = "q-short-help";
+  help.textContent = "💡 You'll grade your own answer next.";
+  wrap.appendChild(help);
+
+  const submitRow = document.createElement("div");
+  submitRow.className = "q-submit-row";
+  const submit = document.createElement("button");
+  submit.className = "q-submit-btn";
+  submit.type = "button";
+  submit.textContent = "Show Model Answer";
+  submit.disabled = true;
+  submitRow.appendChild(submit);
+  wrap.appendChild(submitRow);
+
+  let answered = false;
+  ta.addEventListener("input", () => {
+    submit.disabled = !ta.value.trim();
+  });
+  submit.addEventListener("click", () => {
+    if (answered) return;
+    answered = true;
+    ta.disabled = true;
+    submit.style.display = "none";
+    // Auto-evaluate against rubric — show model answer + suggested grade,
+    // then offer self-grade buttons.
+    const result = rubricMatch(ta.value, item.rubric || []);
+    const suggestedCorrect = result.total > 0 && result.hits >= Math.ceil(result.total * 0.6);
+    showShortFeedback(item, ta.value, result, suggestedCorrect);
+  });
+  return wrap;
+}
+
+function showShortFeedback(item, userText, result, suggested) {
+  const host = document.getElementById("cardHost");
+  const card = host.firstElementChild;
+  // Append model answer + self-grade buttons inline
+  const fb = document.createElement("div");
+  fb.className = "q-feedback";
+  fb.classList.add(suggested ? "correct" : "miss");
+  fb.innerHTML = `
+    <div class="fb-head">${suggested ? "▲ Looks Solid" : "▶ Compare to Model"}</div>
+    <div class="fb-body"><strong>Model:</strong> ${escapeHtml(item.modelAnswer || "")}</div>
+    ${result.total > 0 ? `<div class="fb-extra">Hit ${result.hits} of ${result.total} key ideas. Did you cover them?</div>` : ""}
+  `;
+  card.appendChild(fb);
+
+  const sg = document.createElement("div");
+  sg.className = "q-self-row";
+  sg.innerHTML = `
+    <button class="q-self-btn knew" data-grade="knew">I got it</button>
+    <button class="q-self-btn guessed" data-grade="guessed">Mostly</button>
+    <button class="q-self-btn miss" data-grade="miss">I missed it</button>
+  `;
+  card.appendChild(sg);
+
+  let graded = false;
+  sg.addEventListener("click", e => {
+    const btn = e.target.closest(".q-self-btn");
+    if (!btn || graded) return;
+    graded = true;
+    Array.from(sg.querySelectorAll("button")).forEach(b => b.disabled = true);
+    const grade = btn.dataset.grade;
+    const correct = grade === "knew" || (grade === "guessed" && suggested);
+    handleAnswer(item, correct, userText, /* skipFeedback */ true);
+  });
+}
+
+/* ==========================================================================
+   ANSWER HANDLING
+   ========================================================================== */
+function handleAnswer(item, correct, userResponse, skipFeedback) {
+  const dur = Date.now() - SESSION.cardStartMs;
+  const firstAttempt = !SESSION.attempted.has(item.id);
+
+  // Answer-Until-Correct applies only to MCQ. Fill-in items have no finite
+  // choice set to reason against, so blind retry is frustration, not
+  // retrieval — fill-in always uses the classical one-shot reveal pattern
+  // (show the correct answer + Next + re-queue at back). Short-answer is
+  // self-graded and uses skipFeedback, so this gate doesn't reach it.
+  const aucApplies = SESSION.requireCorrect && item.type === "mc";
+
+  if (firstAttempt) {
+    // ---- FIRST ATTEMPT ON THIS CARD ----
+    SESSION.attempted.add(item.id);
+    applyResult(item.id, correct, dur);
+
+    if (correct) {
+      SESSION.firstTryCorrect++;
+      SESSION.cleared.add(item.id);
+      SESSION.combo++;
+      SESSION.bestCombo = Math.max(SESSION.bestCombo, SESSION.combo);
+      if (SESSION.combo > 0 && SESSION.combo % 5 === 0) flashCombo("×" + SESSION.combo + " COMBO!");
+      playBeep(880, 0.06);
+    } else {
+      SESSION.firstTryMissed.add(item.id);
+      SESSION.misses.push({ id: item.id, q: item });
+      if (SESSION.combo >= 3) flashCombo("COMBO BROKEN");
+      SESSION.combo = 0;
+      playBeep(220, 0.10);
+      // Re-queue when AUC isn't carrying the load. In AUC-MCQ they'll
+      // retry right now; for fill-in misses we re-queue so they see the
+      // term again later in the run.
+      if (!aucApplies) SESSION.queue.push(item);
+    }
+  } else {
+    // ---- SUBSEQUENT ATTEMPT (only reachable in AUC-MCQ flow) ----
+    if (correct) {
+      SESSION.cleared.add(item.id);
+      playBeep(660, 0.06); // softer "you got it eventually" tone
+    } else {
+      playBeep(180, 0.05); // tiny "still not it" cue
+    }
+  }
+
+  // Feedback gating
+  if (skipFeedback) { proceedToNext(); return; }
+  // In AUC-MCQ on a wrong pick: suppress feedback so the student retries.
+  // Everything else (correct picks, fill-in either way, short-answer) shows
+  // the feedback panel immediately.
+  if (aucApplies && !correct) return;
+  showFeedback(item, correct, userResponse);
+}
+
+function showFeedback(item, correct, userResponse) {
+  const host = document.getElementById("cardHost");
+  const card = host.firstElementChild;
+  const fb = document.createElement("div");
+  fb.className = "q-feedback " + (correct ? "correct" : "miss");
+
+  let head = correct ? "▲ Correct" : "▶ Not quite";
+  let body = item.whyRight || "";
+  let extra = "";
+
+  if (!correct) {
+    if (item.type === "mc") {
+      // Find user's incorrect choice index
+      const userIdx = item.choices.findIndex(c => c === userResponse);
+      const userIdxByOrigIdx = item.choices.indexOf(userResponse);
+      // Better: handleAnswer for MCQ passes origIdx number; but here userResponse may be the index.
+      let why = null;
+      if (typeof userResponse === "number" && item.whyWrong && item.whyWrong[userResponse] != null) {
+        why = item.whyWrong[userResponse];
+      }
+      const correctText = item.choices[item.correctIndex];
+      body = `<strong>Correct answer:</strong> ${escapeHtml(correctText)}. ${item.whyRight || ""}`;
+      if (why) extra = `<strong>Why your pick was tempting:</strong> ${why}`;
+    } else if (item.type === "fill") {
+      body = `<strong>Correct answer:</strong> ${escapeHtml(item.modelAnswer || (item.answers && item.answers[0]) || "")}. ${item.whyRight || ""}`;
+    }
+  }
+
+  fb.innerHTML = `
+    <div class="fb-head">${head}</div>
+    <div class="fb-body">${body}</div>
+    ${extra ? `<div class="fb-extra">${extra}</div>` : ""}
+  `;
+  card.appendChild(fb);
+
+  // "Next" button
+  const nextRow = document.createElement("div");
+  nextRow.className = "q-submit-row";
+  const next = document.createElement("button");
+  next.className = "q-submit-btn";
+  next.type = "button";
+  next.textContent = "Next →";
+  next.addEventListener("click", proceedToNext);
+  nextRow.appendChild(next);
+  card.appendChild(nextRow);
+  setTimeout(() => { try { next.focus(); } catch(e) {} }, 80);
+}
+
+function proceedToNext() {
+  if (!SESSION) return;
+  updateStatusBar();
+  // Check end conditions: queue empty (all attempts done) OR cleared 90% of unique items
+  const totalUnique = new Set(SESSION.initialQueue.map(q => q.id)).size;
+  const clearedFraction = totalUnique > 0 ? SESSION.cleared.size / totalUnique : 0;
+  if (SESSION.queue.length === 0 || (SESSION.timed && clearedFraction >= SESSION.clearTarget && SESSION.queue.length === 0)) {
+    endSession();
+    return;
+  }
+  nextCard();
+}
+
+/* ==========================================================================
+   END SCREEN
+   ========================================================================== */
+function showEndScreen() {
+  document.getElementById("sprintScreen").classList.remove("active");
+  document.getElementById("endScreen").classList.remove("hidden");
+  const inner = document.getElementById("endScreenInner");
+
+  const totalUnique = new Set(SESSION.initialQueue.map(q => q.id)).size;
+  const clearedCount = SESSION.cleared.size;
+  const clearedFraction = totalUnique > 0 ? clearedCount / totalUnique : 0;
+  const cleared = clearedFraction >= SESSION.clearTarget;
+  const accuracy = SESSION.firstTryCorrect + SESSION.firstTryMissed.size > 0
+    ? Math.round(SESSION.firstTryCorrect / (SESSION.firstTryCorrect + SESSION.firstTryMissed.size) * 100)
+    : 0;
+
+  // XP calc
+  let xp = SESSION.firstTryCorrect * 10;
+  if (cleared) xp += 50;
+  if (accuracy === 100) xp += 30;
+  xp += SESSION.bestCombo * 2;
+  STATE.xp += xp;
+
+  // Personal best?
+  let isPB = false;
+  if (SESSION.catId && cleared) {
+    const prev = STATE.catBests[SESSION.catId];
+    if (!prev || SESSION.elapsedMs < prev.time || (SESSION.elapsedMs === prev.time && accuracy > prev.acc)) {
+      STATE.catBests[SESSION.catId] = { time: SESSION.elapsedMs, acc: accuracy, dateISO: new Date().toISOString() };
+      isPB = true;
+    }
+    // Update mastery
+    const prevMastery = STATE.catMastery[SESSION.catId] || "locked";
+    if (accuracy === 100 && cleared) STATE.catMastery[SESSION.catId] = "gold";
+    else if (cleared && prevMastery !== "gold") STATE.catMastery[SESSION.catId] = "cleared";
+    else if (prevMastery === "locked") STATE.catMastery[SESSION.catId] = "progress";
+  } else if (SESSION.mode === "boss" && cleared) {
+    if (!STATE.bossBest || accuracy > STATE.bossBest.acc) {
+      STATE.bossBest = { acc: accuracy, time: SESSION.elapsedMs, dateISO: new Date().toISOString() };
+      isPB = true;
+    }
+  }
+
+  // Streak
+  const today = isoDate(new Date());
+  if (STATE.lastActiveDate !== today) {
+    const yesterday = isoDate(new Date(Date.now() - 86400000));
+    if (STATE.lastActiveDate === yesterday) STATE.streak += 1;
+    else STATE.streak = 1;
+    STATE.lastActiveDate = today;
+  }
+  STATE.sessionsDone += 1;
+  saveState();
+
+  // UI
+  inner.classList.toggle("cleared", cleared);
+  document.getElementById("pbBanner").classList.toggle("hidden", !isPB);
+  const banner = document.getElementById("endBanner");
+  banner.className = "end-banner " + (cleared ? "win" : "miss");
+  banner.textContent = cleared ? "RUN CLEARED" : "RUN COMPLETE";
+  document.getElementById("endTitle").textContent = cleared
+    ? (SESSION.mode === "boss" ? "Boss Defeated" : (SESSION.catId ? CAT_BY_ID[SESSION.catId].name + " Cleared" : "Sprint Cleared"))
+    : "Run Complete";
+  document.getElementById("endSub").textContent = cleared
+    ? "Solid run. Misses re-queued for next time."
+    : "Below 90%. Try Watch Outs to drill the misses.";
+  document.getElementById("endTime").textContent = formatMs(SESSION.elapsedMs);
+  document.getElementById("endAcc").textContent = accuracy + "%";
+  document.getElementById("endXp").textContent = "+" + xp;
+  document.getElementById("endCombo").textContent = "×" + SESSION.bestCombo;
+  document.getElementById("endCards").textContent = totalUnique;
+  document.getElementById("endMisses").textContent = SESSION.firstTryMissed.size;
+
+  updateTopbar();
+
+  if (cleared && isPB) playFanfare();
+  else if (cleared) playBeep(660, 0.10), playBeep(880, 0.10, 100);
+}
+
+function isoDate(d) {
+  return d.toISOString().slice(0,10);
+}
+
+/* ==========================================================================
+   HUB RENDERING
+   ========================================================================== */
+function showHub() {
+  document.getElementById("hubScreen").classList.remove("hidden");
+  document.getElementById("sprintScreen").classList.remove("active");
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("mainEl").classList.remove("sprint-mode");
+  renderHub();
+  updateTopbar();
+}
+
+function renderHub() {
+  // Countdown
+  ensureExamDate();
+  const days = daysToExam();
+  const cd = document.getElementById("heroCountdown");
+  if (days > 0) {
+    cd.textContent = "⏳ EXAM IN " + days + " DAY" + (days === 1 ? "" : "S");
+    cd.classList.remove("go-time");
+  } else if (days === 0) {
+    cd.textContent = "▲ EXAM TODAY · GO TIME";
+    cd.classList.add("go-time");
+  } else {
+    cd.textContent = "EXAM PASSED " + Math.abs(days) + "D AGO";
+    cd.classList.remove("go-time");
+  }
+
+  // Mode meta
+  document.getElementById("modesMeta").textContent = STATE.sessionsDone + " sessions";
+
+  // Boss unlock
+  const cleared = CATEGORIES.filter(c => ["cleared", "gold"].includes(STATE.catMastery[c.id])).length;
+  const bossBtn = document.getElementById("modeBoss");
+  if (cleared >= 2) {
+    bossBtn.disabled = false;
+    document.getElementById("bossSub").textContent = "45-card SOL gauntlet · 17 mol · 11 sys · 17 int.";
+  } else {
+    bossBtn.disabled = true;
+    const need = 2 - cleared;
+    document.getElementById("bossSub").textContent = "Unlocks after " + need + " more categor" + (need === 1 ? "y is" : "ies are") + " cleared.";
+  }
+
+  // Categories
+  const grid = document.getElementById("catGrid");
+  grid.innerHTML = "";
+  document.getElementById("catsMeta").textContent = CATEGORIES.length + " categories";
+  for (const cat of CATEGORIES) {
+    const mastery = STATE.catMastery[cat.id] || "locked";
+    const items = QUESTIONS_BY_CAT[cat.id] || [];
+    const masteredItems = items.filter(q => {
+      const it = getItemState(q.id);
+      return it.box >= 4 && !it.fragile;
+    }).length;
+    const pct = items.length > 0 ? Math.round(masteredItems / items.length * 100) : 0;
+
+    const card = document.createElement("button");
+    card.className = "cat-card" + (mastery === "gold" || mastery === "cleared" ? " mastered" : "");
+    card.style.setProperty("--cat-color", cat.color);
+    card.dataset.cat = cat.id;
+
+    const best = STATE.catBests[cat.id];
+    const bestStr = best ? ("PB " + formatMs(best.time) + " · " + best.acc + "%") : (cat.weight + " items on SOL");
+
+    card.innerHTML = `
+      <div class="cat-icon" aria-hidden="true">${cat.icon}</div>
+      <div class="cat-name">${escapeHtml(cat.name)}</div>
+      <div class="cat-meta">${cat.blueprint} · ${bestStr}</div>
+      <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+    `;
+    card.addEventListener("click", () => startCategorySprint(cat.id));
+    grid.appendChild(card);
+  }
+}
+
+/* ==========================================================================
+   MODE LAUNCHERS
+   ========================================================================== */
+function startCategorySprint(catId) {
+  const cat = CAT_BY_ID[catId];
+  if (!cat) return;
+  const queue = buildCategoryQueue(catId, 15);
+  if (queue.length === 0) {
+    toast("No questions available for this category yet.");
+    return;
+  }
+  startSession({
+    mode: "category",
+    catId,
+    queue,
+    sizeLabel: queue.length + " cards",
+    label: cat.name + " Sprint",
+    timed: true,
+    clearTarget: 0.9,
+    // Answer-Until-Correct is the universal default: research-backed retrieval
+    // practice (Pashler 2007; Butler & Roediger 2008) — successful retrieval
+    // at the end of a try-again chain is what cements memory.
+    requireCorrect: true
+  });
+}
+function startDailyMix() {
+  const queue = buildDailyMixQueue(25);
+  if (queue.length === 0) return;
+  startSession({
+    mode: "daily",
+    queue,
+    sizeLabel: "25 mixed cards",
+    label: "Daily Mix",
+    timed: true,
+    clearTarget: 0.85,
+    requireCorrect: true
+  });
+}
+function startWatchOuts() {
+  const queue = buildWatchOutsQueue();
+  if (queue.length === 0) {
+    toast("No weak spots yet. Run a Category Sprint first.");
+    return;
+  }
+  startSession({
+    mode: "watch",
+    queue,
+    sizeLabel: queue.length + " weak spots",
+    label: "Watch Outs",
+    timed: false,
+    clearTarget: 1.0,
+    requireCorrect: true
+  });
+}
+function startBoss() {
+  const queue = buildBossQueue();
+  if (queue.length === 0) return;
+  startSession({
+    mode: "boss",
+    queue,
+    sizeLabel: queue.length + " cards · all 3 categories",
+    label: "SOL Boss",
+    timed: true,
+    clearTarget: 0.85,
+    requireCorrect: true
+  });
+}
+
+/* ==========================================================================
+   TOPBAR / HELPERS
+   ========================================================================== */
+function updateTopbar() {
+  document.getElementById("streakNum").textContent = STATE.streak;
+  document.getElementById("xpNum").textContent = STATE.xp;
+}
+
+function ensureExamDate() {
+  if (!STATE.examDate) {
+    const d = new Date();
+    d.setDate(d.getDate() + DEFAULT_EXAM_OFFSET_DAYS);
+    STATE.examDate = d.toISOString();
+    saveState();
+  }
+}
+function daysToExam() {
+  const exam = new Date(STATE.examDate);
+  const now = new Date();
+  const diffMs = exam.setHours(0,0,0,0) - now.setHours(0,0,0,0);
+  return Math.round(diffMs / 86400000);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+/* Try-again hint shown in AUC mode when a wrong choice is picked.
+   Lives inside the current question card so it disappears with the card. */
+const RETRY_MSGS = [
+  "Not quite — pick another.",
+  "Keep going. Try a different one.",
+  "Almost — give it another swing.",
+  "Close, but not the one. Try again.",
+  "Take another look — pick again."
+];
+function showRetryHint() {
+  const card = document.querySelector("#cardHost .q-card");
+  if (!card) return;
+  let hint = card.querySelector(".q-retry-hint");
+  const msg = "↺ " + RETRY_MSGS[Math.floor(Math.random() * RETRY_MSGS.length)];
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.className = "q-retry-hint";
+    hint.textContent = msg;
+    card.appendChild(hint);
+  } else {
+    hint.textContent = msg;
+    // Re-trigger shake animation
+    hint.style.animation = "none";
+    void hint.offsetWidth;
+    hint.style.animation = "";
+  }
+}
+function clearRetryHint() {
+  const hint = document.querySelector("#cardHost .q-retry-hint");
+  if (hint) hint.remove();
+}
+
+function flashCombo(text) {
+  const el = document.getElementById("comboPop");
+  el.textContent = text;
+  el.classList.remove("show");
+  // Force reflow
+  void el.offsetWidth;
+  el.classList.add("show");
+}
+
+let TOAST_T = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(TOAST_T);
+  TOAST_T = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* ==========================================================================
+   AUDIO — minimal Web Audio synth
+   ========================================================================== */
+let AUDIO_CTX = null;
+function ensureAudio() {
+  if (!SETTINGS.audio) return null;
+  if (!AUDIO_CTX) {
+    try { AUDIO_CTX = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { return null; }
+  }
+  if (AUDIO_CTX.state === "suspended") AUDIO_CTX.resume().catch(()=>{});
+  return AUDIO_CTX;
+}
+function playBeep(freq, dur, delay) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  setTimeout(() => {
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }, delay || 0);
+}
+function playFanfare() {
+  playBeep(523, 0.10, 0);
+  playBeep(659, 0.10, 110);
+  playBeep(784, 0.10, 220);
+  playBeep(1047, 0.18, 330);
+}
+
+/* ==========================================================================
+   THEME / AUDIO TOGGLES
+   ========================================================================== */
+function applyTheme() {
+  document.body.classList.toggle("theme-light", SETTINGS.theme === "light");
+  document.body.classList.toggle("theme-dark", SETTINGS.theme !== "light");
+  document.getElementById("themeToggle").textContent = SETTINGS.theme === "light" ? "☀️" : "🌙";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",
+    SETTINGS.theme === "light" ? "#f4faf6" : "#06120c");
+}
+function applyAudio() {
+  document.getElementById("audioToggle").textContent = SETTINGS.audio ? "🔊" : "🔇";
+}
+
+/* ==========================================================================
+   EVENT WIRING
+   ========================================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  // Mode buttons
+  document.getElementById("modeCats").addEventListener("click", () => {
+    // Scroll to category grid
+    document.getElementById("catGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+    toast("Pick a reporting category below ↓");
+  });
+  document.getElementById("modeDaily").addEventListener("click", startDailyMix);
+  document.getElementById("modeWatch").addEventListener("click", startWatchOuts);
+  document.getElementById("modeBoss").addEventListener("click", () => {
+    if (document.getElementById("modeBoss").disabled) return;
+    if (confirm("Start the SOL Boss? 45 cards across all 3 categories. Aim for 85%.")) startBoss();
+  });
+
+  // Sprint controls
+  document.getElementById("sprintBack").addEventListener("click", () => {
+    if (confirm("Quit this run? Progress on this card won't count.")) quitSession();
+  });
+
+  // End screen
+  document.getElementById("endRetry").addEventListener("click", () => {
+    if (!SESSION) return showHub();
+    const lastMode = SESSION.mode;
+    const lastCat = SESSION.catId;
+    if (lastMode === "category" && lastCat) startCategorySprint(lastCat);
+    else if (lastMode === "daily") startDailyMix();
+    else if (lastMode === "watch") startWatchOuts();
+    else if (lastMode === "boss") startBoss();
+    else showHub();
+  });
+  document.getElementById("endHome").addEventListener("click", showHub);
+
+  // Brand link
+  document.getElementById("brandLink").addEventListener("click", e => {
+    e.preventDefault();
+    if (SESSION && !SESSION.finished) {
+      if (confirm("Quit current run and go home?")) { quitSession(); }
+      else return;
+    } else {
+      showHub();
+    }
+  });
+
+  // Theme toggle
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    SETTINGS.theme = SETTINGS.theme === "light" ? "dark" : "light";
+    saveSettings(); applyTheme();
+  });
+  document.getElementById("audioToggle").addEventListener("click", () => {
+    SETTINGS.audio = !SETTINGS.audio;
+    saveSettings(); applyAudio();
+    if (SETTINGS.audio) { ensureAudio(); playBeep(880, 0.06); }
+  });
+
+  // First-time greeting
+  if (STATE.sessionsDone === 0) {
+    document.getElementById("heroSub").textContent = "First run? Tap Category Sprint and pick a topic. Misses re-queue. 90% to clear.";
+  }
+
+  applyTheme();
+  applyAudio();
+  showHub();
+
+  // Refresh countdown every minute
+  setInterval(() => {
+    if (!document.getElementById("hubScreen").classList.contains("hidden")) renderHub();
+  }, 60000);
+});
+
+</script>
+</body>
+</html>

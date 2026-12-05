@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b3a8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Geo Quest">
+<meta name="description" content="Earth Science SOL study arcade — bilingual (English / Español) for ELL students.">
+<title>🌍 Geo Quest — Earth Science SOL</title>
+<style>
+:root{
+  --bg:#eaf2ff; --bg2:#f4f9ff;
+  --card:#ffffff; --card2:#f2f6ff;
+  --ink:#132043; --ink-dim:#5b6a8f; --ink-faint:#8a97b8;
+  --line:#d9e3f7;
+  --space:#2f6bff; --rocks:#ef7a24; --cosmos:#8b5cf6; --resources:#12b76a;
+  --star:#f5b81a; --flame:#ff6a2b; --good:#12b76a; --bad:#ef4757;
+  --accent:#2f6bff;
+  --radius:18px; --radius-sm:12px; --tap:52px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body.dark{
+  --bg:#0a1330; --bg2:#0e1a3d; --card:#152449; --card2:#1c2f5c;
+  --ink:#eaf1ff; --ink-dim:#9fb0d8; --ink-faint:#6b7ba6; --line:#26386b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;}
+body{background-image:radial-gradient(ellipse at 15% -5%,rgba(47,107,255,.14),transparent 55%),
+  radial-gradient(ellipse at 90% 5%,rgba(139,92,246,.12),transparent 50%),
+  radial-gradient(ellipse at 50% 110%,rgba(18,183,106,.10),transparent 55%);
+  padding-top:calc(60px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;}
+input{font-size:16px;font-family:inherit;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px;}
+
+/* TOP BAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:90;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;
+  padding:8px max(14px,env(safe-area-inset-left)) 8px max(14px,env(safe-area-inset-right));
+  padding-top:calc(8px + env(safe-area-inset-top,0px));min-height:56px;}
+body.dark .topbar{background:rgba(10,19,48,.86);}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.2px;display:flex;align-items:center;gap:7px;margin-right:auto;}
+.brand .logo{font-size:22px;}
+.tb-btn{width:44px;height:44px;border-radius:12px;background:var(--card2);display:flex;align-items:center;
+  justify-content:center;font-size:20px;border:1px solid var(--line);}
+.tb-btn:active{transform:scale(.94);}
+.lang-toggle{display:inline-flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;font-weight:800;font-size:14px;}
+.lang-toggle button{padding:7px 13px;color:var(--accent);min-width:44px;}
+.lang-toggle button.on{background:var(--accent);color:#fff;}
+
+/* SHELL */
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;}
+.screen{display:none;} .screen.on{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* STATS ROW */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 8px;text-align:center;box-shadow:0 4px 14px rgba(20,40,90,.05);}
+.stat .n{font-size:24px;font-weight:800;line-height:1.1;}
+.stat .l{font-size:12px;color:var(--ink-dim);font-weight:600;margin-top:2px;}
+.stat.exam .n{color:var(--space);} .stat.tap{cursor:pointer;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#2f6bff,#8b5cf6);color:#fff;border-radius:var(--radius);
+  padding:18px 18px;margin-bottom:18px;box-shadow:0 10px 26px rgba(47,107,255,.30);}
+.hero h1{margin:0 0 4px;font-size:22px;font-weight:800;}
+.hero p{margin:0;opacity:.92;font-size:15px;}
+.hero .lvl{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.bar{flex:1;height:12px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;}
+.bar > i{display:block;height:100%;background:var(--star);border-radius:99px;transition:width .5s;}
+
+.section-title{font-size:14px;font-weight:800;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.6px;margin:22px 2px 12px;}
+
+/* CATEGORY CARDS */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 14px;text-align:left;
+  box-shadow:0 6px 18px rgba(20,40,90,.06);position:relative;overflow:hidden;min-height:118px;display:flex;flex-direction:column;}
+.cat:active{transform:scale(.97);}
+.cat .ic{font-size:30px;}
+.cat .nm{font-weight:800;font-size:15px;margin-top:6px;line-height:1.2;}
+.cat .es{font-size:13px;color:var(--ink-dim);font-weight:600;}
+.cat .pg{margin-top:auto;padding-top:10px;font-size:12px;color:var(--ink-faint);font-weight:700;}
+.cat .pgbar{height:7px;background:var(--card2);border-radius:99px;margin-top:4px;overflow:hidden;}
+.cat .pgbar > i{display:block;height:100%;border-radius:99px;transition:width .5s;}
+.cat[data-c=space]{border-top:5px solid var(--space);} .cat[data-c=space] .pgbar>i{background:var(--space);}
+.cat[data-c=rocks]{border-top:5px solid var(--rocks);} .cat[data-c=rocks] .pgbar>i{background:var(--rocks);}
+.cat[data-c=cosmos]{border-top:5px solid var(--cosmos);} .cat[data-c=cosmos] .pgbar>i{background:var(--cosmos);}
+.cat[data-c=resources]{border-top:5px solid var(--resources);} .cat[data-c=resources] .pgbar>i{background:var(--resources);}
+
+/* BIG BUTTONS */
+.bigbtns{display:flex;gap:12px;margin:18px 0 6px;}
+.pbtn{flex:1;border-radius:var(--radius);padding:16px 10px;font-weight:800;font-size:17px;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);}
+.pbtn.play{background:linear-gradient(135deg,#12b76a,#0e9d5b);color:#fff;box-shadow:0 8px 20px rgba(18,183,106,.30);}
+.pbtn.vocab{background:var(--card);border:2px solid var(--accent);color:var(--accent);}
+.pbtn:active{transform:scale(.97);}
+
+/* QUIZ */
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
+.qcat{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;}
+.qcount{font-size:14px;font-weight:700;color:var(--ink-dim);}
+.qprog{height:9px;background:var(--card2);border-radius:99px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);}
+.qprog > i{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#8b5cf6);border-radius:99px;transition:width .4s;}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;box-shadow:0 8px 24px rgba(20,40,90,.08);}
+.stem-row{display:flex;align-items:flex-start;gap:10px;}
+.stem{flex:1;font-size:20px;font-weight:800;line-height:1.4;}
+.stem-es{font-size:16px;color:var(--ink-dim);font-weight:600;font-style:italic;margin-top:2px;}
+.spk{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:var(--card2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:21px;}
+.spk:active{transform:scale(.9);background:var(--accent);}
+.spk.sm{width:36px;height:36px;font-size:17px;}
+.esline{display:flex;align-items:center;gap:8px;margin-top:6px;}
+mark.vocab{background:linear-gradient(180deg,transparent 55%,rgba(245,184,26,.55) 55%);color:inherit;
+  font-weight:800;padding:0 1px;border-radius:3px;}
+
+.choices{display:flex;flex-direction:column;gap:11px;margin-top:18px;}
+.choice{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius-sm);
+  padding:14px 14px;font-size:16px;font-weight:600;display:flex;align-items:flex-start;gap:11px;min-height:var(--tap);line-height:1.35;}
+.choice:active{transform:scale(.99);}
+.choice .letter{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--card2);color:var(--ink-dim);
+  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.choice .ctext{flex:1;} .choice .ces{display:block;font-size:14px;color:var(--ink-dim);font-weight:600;font-style:italic;margin-top:2px;}
+.choice.correct{border-color:var(--good);background:rgba(18,183,106,.10);}
+.choice.correct .letter{background:var(--good);color:#fff;}
+.choice.wrong{border-color:var(--bad);background:rgba(239,71,87,.09);}
+.choice.wrong .letter{background:var(--bad);color:#fff;}
+.choice:disabled{opacity:1;cursor:default;}
+.choice.dim{opacity:.5;}
+
+/* fill input */
+.fillbox{margin-top:16px;display:flex;gap:9px;}
+.fillbox input{flex:1;padding:14px;border:2px solid var(--line);border-radius:var(--radius-sm);background:var(--card2);font-weight:700;}
+.fillbox input:focus{border-color:var(--accent);outline:none;}
+
+.feedback{margin-top:16px;border-radius:var(--radius-sm);padding:14px;font-size:15px;line-height:1.5;display:none;}
+.feedback.show{display:block;animation:fade .2s;}
+.feedback.ok{background:rgba(18,183,106,.12);border:1px solid var(--good);}
+.feedback.no{background:rgba(239,71,87,.10);border:1px solid var(--bad);}
+.feedback .ftag{font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.feedback .fes{color:var(--ink-dim);font-style:italic;margin-top:5px;display:block;}
+.nextbtn{width:100%;margin-top:16px;background:linear-gradient(135deg,#2f6bff,#1e50d6);color:#fff;font-weight:800;
+  font-size:17px;padding:15px;border-radius:var(--radius);min-height:var(--tap);}
+.nextbtn:active{transform:scale(.98);}
+.submitbtn{width:100%;margin-top:16px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;padding:14px;border-radius:var(--radius);min-height:var(--tap);}
+
+/* VOCAB CARD */
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 18px;text-align:center;
+  box-shadow:0 8px 24px rgba(20,40,90,.08);min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.vcard .vic{font-size:64px;}
+.vcard .vterm{font-size:28px;font-weight:800;margin-top:10px;}
+.vcard .vterm-es{font-size:19px;color:var(--accent);font-weight:700;}
+.vcard .vdef{margin-top:16px;font-size:16px;line-height:1.55;text-align:left;background:var(--card2);border-radius:var(--radius-sm);padding:14px;}
+.vcard .vdef .ves{color:var(--ink-dim);font-style:italic;display:block;margin-top:8px;}
+.vnav{display:flex;gap:12px;margin-top:16px;align-items:center;}
+.vnav button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:14px;font-weight:800;font-size:16px;min-height:var(--tap);}
+.vnav button.prim{background:var(--accent);color:#fff;border-color:var(--accent);}
+.vnav button:active{transform:scale(.97);}
+.vmeta{font-size:13px;color:var(--ink-faint);font-weight:700;text-align:center;margin-top:12px;}
+
+/* RESULTS */
+.results{text-align:center;padding:10px 0;}
+.results .big{font-size:60px;}
+.results h2{font-size:26px;font-weight:800;margin:8px 0 2px;}
+.results .score{font-size:44px;font-weight:800;margin:14px 0 2px;}
+.results .sub{color:var(--ink-dim);font-size:15px;}
+.rrow{display:flex;gap:12px;margin-top:22px;}
+.rrow button{flex:1;border-radius:var(--radius);padding:15px;font-weight:800;font-size:16px;min-height:var(--tap);}
+.rrow .again{background:linear-gradient(135deg,#12b76a,#0e9d5b);color:#fff;}
+.rrow .home{background:var(--card);border:2px solid var(--line);}
+
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink-dim);font-size:15px;margin-bottom:14px;padding:8px 4px;}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(10,20,50,.55);z-index:120;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal.on{display:flex;animation:fade .2s;}
+.msheet{background:var(--card);border-radius:var(--radius);padding:22px 18px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);}
+.msheet h3{margin:0 0 4px;font-size:20px;font-weight:800;}
+.msheet p{margin:0 0 14px;color:var(--ink-dim);font-size:14px;}
+.msheet label{font-size:13px;font-weight:700;color:var(--ink-dim);display:block;margin:12px 0 5px;}
+.msheet input,.msheet select{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card2);font-weight:700;}
+.msheet .mbtns{display:flex;gap:10px;margin-top:18px;}
+.msheet .mbtns button{flex:1;padding:13px;border-radius:12px;font-weight:800;font-size:15px;}
+.msheet .save{background:var(--accent);color:#fff;} .msheet .cancel{background:var(--card2);border:1px solid var(--line);}
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);}
+.setrow:last-of-type{border-bottom:none;}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:800;font-size:15px;z-index:130;
+  opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="logo">🌍</span><span>Geo Quest</span></div>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="langEn" onclick="setLang('en')">EN</button>
+    <button id="langEs" onclick="setLang('es')">ES</button>
+  </div>
+  <button class="tb-btn" id="soundBtn" onclick="toggleSound()" aria-label="Sound">🔊</button>
+  <button class="tb-btn" onclick="openSettings()" aria-label="Settings">⚙️</button>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="screen on" id="scHome">
+    <div class="hero">
+      <h1 id="heroTitle">Earth Science SOL</h1>
+      <p id="heroSub">Practice for your test. ¡Practica para tu examen!</p>
+      <div class="lvl">
+        <span style="font-weight:800" id="lvlLabel">Lv 1</span>
+        <div class="bar"><i id="lvlBar" style="width:0%"></i></div>
+        <span style="font-weight:800" id="lvlStars">0★</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stStreak">🔥 0</div><div class="l" data-t="streak">Streak</div></div>
+      <div class="stat"><div class="n" id="stStars">⭐ 0</div><div class="l" data-t="stars">Stars</div></div>
+      <div class="stat exam tap" onclick="openExam()"><div class="n" id="stExam">—</div><div class="l" data-t="examin">Test in</div></div>
+    </div>
+
+    <div class="bigbtns">
+      <button class="pbtn play" onclick="startQuiz('all')"><span>▶️</span><span data-t="play">Play mixed</span></button>
+      <button class="pbtn vocab" onclick="startVocab('all')"><span>🃏</span><span data-t="vocab">Vocab</span></button>
+    </div>
+
+    <div class="section-title" data-t="topics">Topics · Temas</div>
+    <div class="cats" id="catGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="scQuiz">
+    <button class="back" onclick="confirmHome()">‹ <span data-t="back">Back</span></button>
+    <div class="qhead">
+      <div class="qcat" id="qCat"></div>
+      <div class="qcount" id="qCount"></div>
+    </div>
+    <div class="qprog"><i id="qProg" style="width:0%"></i></div>
+    <div class="qcard" id="qCard"></div>
+  </div>
+
+  <!-- VOCAB -->
+  <div class="screen" id="scVocab">
+    <button class="back" onclick="showHome()">‹ <span data-t="back">Back</span></button>
+    <div class="qhead"><div class="qcat" id="vCatName"></div><div class="qcount" id="vCount"></div></div>
+    <div class="vcard" id="vCard"></div>
+    <div class="vnav">
+      <button onclick="vocabPrev()">‹ <span data-t="prev">Back</span></button>
+      <button class="prim" onclick="vocabNext()"><span data-t="next">Next</span> ›</button>
+    </div>
+    <div class="vmeta" id="vMeta"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="scResults">
+    <div class="results" id="resBody"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="setModal">
+  <div class="msheet">
+    <h3 data-t="settings">Settings</h3>
+    <div class="setrow"><span data-t="darkmode">Dark mode 🌙</span><button class="tb-btn" onclick="toggleDark()" id="darkBtn">☀️</button></div>
+    <div class="setrow"><span data-t="sound2">Read-aloud sound 🔊</span><button class="tb-btn" onclick="toggleSound()" id="soundBtn2">🔊</button></div>
+    <label data-t="examdate">Test date (SOL)</label>
+    <input type="date" id="examInput">
+    <label data-t="voicespeed">Read-aloud speed</label>
+    <select id="rateInput">
+      <option value="0.7">🐢 Slow</option>
+      <option value="0.85" selected>Normal</option>
+      <option value="1">🐇 Fast</option>
+    </select>
+    <div class="mbtns">
+      <button class="cancel" onclick="closeSettings()" data-t="close">Close</button>
+      <button class="save" onclick="saveSettings2()" data-t="save">Save</button>
+    </div>
+    <button style="width:100%;margin-top:14px;color:var(--bad);font-weight:700;font-size:14px" onclick="resetProgress()" data-t="reset">Reset all progress</button>
+  </div>
+</div>
+
+<!-- EXAM MODAL -->
+<div class="modal" id="examModal">
+  <div class="msheet">
+    <h3 data-t="examdate">Test date (SOL)</h3>
+    <p data-t="examhint">Set your Earth Science SOL test date to see the countdown.</p>
+    <input type="date" id="examInput2">
+    <div class="mbtns">
+      <button class="cancel" onclick="closeExam()" data-t="close">Close</button>
+      <button class="save" onclick="saveExam()" data-t="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====================== DATA (injected) ====================== */
+const VOCAB = [{"cat": "space", "icon": "🔄", "en": "Rotation", "es": "Rotación", "defEn": "Earth spinning on its axis. One spin takes 24 hours and makes day and night.", "defEs": "La Tierra girando sobre su eje. Un giro dura 24 horas y crea el día y la noche."}, {"cat": "space", "icon": "🌍", "en": "Revolution", "es": "Traslación", "defEn": "Earth moving in its orbit around the Sun. One trip takes one year.", "defEs": "La Tierra moviéndose en su órbita alrededor del Sol. Un viaje dura un año."}, {"cat": "space", "icon": "🍂", "en": "Seasons", "es": "Estaciones", "defEn": "Spring, summer, fall, winter. They happen because Earth's axis is tilted.", "defEs": "Primavera, verano, otoño, invierno. Ocurren porque el eje de la Tierra está inclinado."}, {"cat": "space", "icon": "📐", "en": "Axis tilt", "es": "Inclinación del eje", "defEn": "Earth is tilted about 23.5 degrees. This tilt is the reason we have seasons.", "defEs": "La Tierra está inclinada unos 23.5 grados. Esta inclinación es la razón de las estaciones."}, {"cat": "space", "icon": "🌊", "en": "Tides", "es": "Mareas", "defEn": "The daily rise and fall of the ocean. Caused mostly by the Moon's gravity pulling on the water.", "defEs": "La subida y bajada diaria del océano. Causada casi siempre por la gravedad de la Luna que jala el agua."}, {"cat": "space", "icon": "🌑", "en": "Eclipse", "es": "Eclipse", "defEn": "When one space body blocks the light to another. A solar eclipse is when the Moon blocks the Sun.", "defEs": "Cuando un cuerpo del espacio bloquea la luz de otro. Un eclipse solar es cuando la Luna bloquea al Sol."}, {"cat": "space", "icon": "🌕", "en": "Phases of the Moon", "es": "Fases de la Luna", "defEn": "The changing shapes of the Moon we see, from new moon to full moon.", "defEs": "Las formas cambiantes de la Luna que vemos, desde la luna nueva hasta la luna llena."}, {"cat": "space", "icon": "☀️", "en": "Solar energy", "es": "Energía solar", "defEn": "Energy from the Sun. It powers Earth's weather, winds, and ocean currents.", "defEs": "Energía del Sol. Impulsa el clima, los vientos y las corrientes del océano de la Tierra."}, {"cat": "space", "icon": "🌡️", "en": "Weather", "es": "Tiempo (clima diario)", "defEn": "The state of the air right now: temperature, rain, wind. It changes day to day.", "defEs": "El estado del aire ahora mismo: temperatura, lluvia, viento. Cambia de un día a otro."}, {"cat": "space", "icon": "🗺️", "en": "Climate", "es": "Clima", "defEn": "The average weather of a place over many years. Climate is long-term, weather is short-term.", "defEs": "El promedio del tiempo de un lugar durante muchos años. El clima es a largo plazo; el tiempo, a corto plazo."}, {"cat": "space", "icon": "🌀", "en": "Air pressure", "es": "Presión del aire", "defEn": "The weight of the air pushing down. Low pressure often brings storms; high pressure brings clear skies.", "defEs": "El peso del aire empujando hacia abajo. La baja presión trae tormentas; la alta presión, cielos despejados."}, {"cat": "space", "icon": "💨", "en": "Front", "es": "Frente", "defEn": "A boundary where two air masses meet. Fronts often cause changes in weather.", "defEs": "Un límite donde chocan dos masas de aire. Los frentes suelen causar cambios en el tiempo."}, {"cat": "space", "icon": "🧭", "en": "Ocean current", "es": "Corriente oceánica", "defEn": "A stream of moving ocean water. Currents move heat around Earth and shape climate.", "defEs": "Un flujo de agua del océano en movimiento. Las corrientes mueven el calor por la Tierra y moldean el clima."}, {"cat": "rocks", "icon": "💎", "en": "Mineral", "es": "Mineral", "defEn": "A natural solid with a fixed chemical makeup and crystal shape. Rocks are made of minerals.", "defEs": "Un sólido natural con una composición química fija y forma de cristal. Las rocas están hechas de minerales."}, {"cat": "rocks", "icon": "🪨", "en": "Rock", "es": "Roca", "defEn": "A solid made of one or more minerals. The three types are igneous, sedimentary, and metamorphic.", "defEs": "Un sólido hecho de uno o más minerales. Los tres tipos son ígnea, sedimentaria y metamórfica."}, {"cat": "rocks", "icon": "🌋", "en": "Igneous rock", "es": "Roca ígnea", "defEn": "Rock formed when melted rock (magma or lava) cools and hardens. Example: granite, basalt.", "defEs": "Roca formada cuando la roca derretida (magma o lava) se enfría y endurece. Ejemplo: granito, basalto."}, {"cat": "rocks", "icon": "🏖️", "en": "Sedimentary rock", "es": "Roca sedimentaria", "defEn": "Rock formed when layers of sediment are pressed and cemented together. Often has layers and fossils.", "defEs": "Roca formada cuando capas de sedimento se comprimen y se pegan. Suele tener capas y fósiles."}, {"cat": "rocks", "icon": "🔥", "en": "Metamorphic rock", "es": "Roca metamórfica", "defEn": "Rock changed by heat and pressure deep in Earth. Example: marble from limestone.", "defEs": "Roca cambiada por el calor y la presión en lo profundo de la Tierra. Ejemplo: mármol a partir de la caliza."}, {"cat": "rocks", "icon": "♻️", "en": "Rock cycle", "es": "Ciclo de las rocas", "defEn": "The slow process where rocks change from one type to another over time.", "defEs": "El proceso lento en el que las rocas cambian de un tipo a otro con el tiempo."}, {"cat": "rocks", "icon": "🫙", "en": "Magma", "es": "Magma", "defEn": "Hot, melted rock below Earth's surface. When it reaches the surface it is called lava.", "defEs": "Roca caliente y derretida debajo de la superficie de la Tierra. Al salir a la superficie se llama lava."}, {"cat": "rocks", "icon": "🧱", "en": "Sediment", "es": "Sedimento", "defEn": "Small pieces of rock, sand, and mud carried by water, wind, or ice.", "defEs": "Pequeños trozos de roca, arena y lodo transportados por el agua, el viento o el hielo."}, {"cat": "rocks", "icon": "🌬️", "en": "Weathering", "es": "Meteorización", "defEn": "The breaking down of rock into smaller pieces by water, wind, ice, or living things.", "defEs": "El desgaste de la roca en pedazos más pequeños por el agua, el viento, el hielo o los seres vivos."}, {"cat": "rocks", "icon": "🏞️", "en": "Erosion", "es": "Erosión", "defEn": "The moving of weathered rock and soil to a new place by water, wind, or ice.", "defEs": "El traslado de la roca y el suelo desgastados a un nuevo lugar por el agua, el viento o el hielo."}, {"cat": "rocks", "icon": "🪵", "en": "Deposition", "es": "Sedimentación (depósito)", "defEn": "When wind or water drops the sediment it was carrying in a new place.", "defEs": "Cuando el viento o el agua sueltan el sedimento que llevaban en un nuevo lugar."}, {"cat": "rocks", "icon": "🌱", "en": "Soil", "es": "Suelo", "defEn": "The top layer of Earth made of tiny rock pieces, water, air, and dead plants and animals.", "defEs": "La capa superior de la Tierra hecha de pedacitos de roca, agua, aire y plantas y animales muertos."}, {"cat": "rocks", "icon": "🧩", "en": "Plate tectonics", "es": "Tectónica de placas", "defEn": "The theory that Earth's outer shell is broken into big plates that slowly move.", "defEs": "La teoría de que la capa externa de la Tierra está dividida en placas grandes que se mueven lentamente."}, {"cat": "rocks", "icon": "🔀", "en": "Plate boundary", "es": "Límite de placas", "defEn": "The edge where two tectonic plates meet. Earthquakes and volcanoes often happen here.", "defEs": "El borde donde se encuentran dos placas tectónicas. Aquí suelen ocurrir terremotos y volcanes."}, {"cat": "rocks", "icon": "♨️", "en": "Convection current", "es": "Corriente de convección", "defEn": "The circular flow of hot material rising and cool material sinking. It moves Earth's plates.", "defEs": "El flujo circular de material caliente que sube y material frío que baja. Mueve las placas de la Tierra."}, {"cat": "rocks", "icon": "⛰️", "en": "Earthquake", "es": "Terremoto", "defEn": "A sudden shaking of the ground when rock breaks and moves along a fault.", "defEs": "Un temblor repentino del suelo cuando la roca se rompe y se mueve a lo largo de una falla."}, {"cat": "rocks", "icon": "🕳️", "en": "Fault", "es": "Falla", "defEn": "A crack in Earth's crust where blocks of rock move past each other.", "defEs": "Una grieta en la corteza de la Tierra donde bloques de roca se mueven uno junto al otro."}, {"cat": "cosmos", "icon": "💥", "en": "Big bang theory", "es": "Teoría del Big Bang", "defEn": "The leading scientific explanation that the universe began from a tiny, hot point and has been expanding.", "defEs": "La explicación científica principal de que el universo comenzó en un punto diminuto y caliente y se ha expandido."}, {"cat": "cosmos", "icon": "🌌", "en": "Galaxy", "es": "Galaxia", "defEn": "A huge group of stars, gas, and dust held together by gravity. We live in the Milky Way.", "defEs": "Un enorme grupo de estrellas, gas y polvo unidos por la gravedad. Vivimos en la Vía Láctea."}, {"cat": "cosmos", "icon": "⭐", "en": "Star", "es": "Estrella", "defEn": "A giant ball of hot gas that makes its own light and heat, like our Sun.", "defEs": "Una bola gigante de gas caliente que produce su propia luz y calor, como nuestro Sol."}, {"cat": "cosmos", "icon": "🔴", "en": "Redshift", "es": "Corrimiento al rojo", "defEn": "When light from far galaxies stretches to red. It is evidence the universe is expanding.", "defEs": "Cuando la luz de galaxias lejanas se estira hacia el rojo. Es evidencia de que el universo se expande."}, {"cat": "cosmos", "icon": "🦴", "en": "Fossil", "es": "Fósil", "defEn": "The preserved trace or remains of ancient life, usually found in sedimentary rock.", "defEs": "El rastro o los restos conservados de vida antigua, casi siempre en roca sedimentaria."}, {"cat": "cosmos", "icon": "📚", "en": "Law of superposition", "es": "Ley de superposición", "defEn": "In undisturbed rock layers, the oldest layers are on the bottom and the youngest on top.", "defEs": "En capas de roca sin alterar, las capas más viejas están abajo y las más nuevas arriba."}, {"cat": "cosmos", "icon": "✂️", "en": "Cross-cutting relationships", "es": "Relaciones de corte", "defEn": "A rock feature that cuts across layers is younger than the layers it cuts.", "defEs": "Una estructura de roca que corta a través de las capas es más joven que las capas que corta."}, {"cat": "cosmos", "icon": "🔖", "en": "Index fossil", "es": "Fósil guía", "defEn": "A fossil from a species that lived a short time but over a wide area. It helps date rock layers.", "defEs": "Un fósil de una especie que vivió poco tiempo pero en una zona amplia. Ayuda a datar las capas de roca."}, {"cat": "cosmos", "icon": "⏳", "en": "Radioactive decay", "es": "Desintegración radiactiva", "defEn": "When unstable atoms break down at a steady rate. Scientists use it to find the age of rocks.", "defEs": "Cuando átomos inestables se descomponen a un ritmo constante. Los científicos lo usan para hallar la edad de las rocas."}, {"cat": "cosmos", "icon": "⏱️", "en": "Half-life", "es": "Vida media", "defEn": "The time it takes for half of a radioactive material to break down. It is always the same.", "defEs": "El tiempo que tarda en descomponerse la mitad de un material radiactivo. Siempre es el mismo."}, {"cat": "cosmos", "icon": "📏", "en": "Relative dating", "es": "Datación relativa", "defEn": "Finding the order of events (older or younger) without an exact number of years.", "defEs": "Hallar el orden de los eventos (más viejo o más joven) sin un número exacto de años."}, {"cat": "cosmos", "icon": "🔢", "en": "Absolute dating", "es": "Datación absoluta", "defEn": "Finding the exact age of a rock in years, usually using radioactive decay.", "defEs": "Hallar la edad exacta de una roca en años, casi siempre usando la desintegración radiactiva."}, {"cat": "cosmos", "icon": "🌫️", "en": "Atmosphere", "es": "Atmósfera", "defEn": "The layer of gases around Earth. It is mostly nitrogen and oxygen and protects life.", "defEs": "La capa de gases que rodea la Tierra. Es en su mayoría nitrógeno y oxígeno y protege la vida."}, {"cat": "resources", "icon": "🔋", "en": "Renewable resource", "es": "Recurso renovable", "defEn": "A resource that is replaced quickly by nature, like sunlight, wind, and water.", "defEs": "Un recurso que la naturaleza reemplaza rápido, como la luz del sol, el viento y el agua."}, {"cat": "resources", "icon": "🛢️", "en": "Nonrenewable resource", "es": "Recurso no renovable", "defEn": "A resource that takes millions of years to form, like coal, oil, and natural gas.", "defEs": "Un recurso que tarda millones de años en formarse, como el carbón, el petróleo y el gas natural."}, {"cat": "resources", "icon": "⛽", "en": "Fossil fuel", "es": "Combustible fósil", "defEn": "Coal, oil, and gas made from ancient living things. Burning them releases carbon dioxide.", "defEs": "Carbón, petróleo y gas hechos de seres vivos antiguos. Al quemarlos liberan dióxido de carbono."}, {"cat": "resources", "icon": "💧", "en": "Groundwater", "es": "Agua subterránea", "defEn": "Fresh water stored underground in the spaces between rock and soil.", "defEs": "Agua dulce almacenada bajo tierra en los espacios entre la roca y el suelo."}, {"cat": "resources", "icon": "🌊", "en": "Water table", "es": "Nivel freático", "defEn": "The top of the underground zone that is full of water.", "defEs": "La parte superior de la zona subterránea que está llena de agua."}, {"cat": "resources", "icon": "🏞️", "en": "Watershed", "es": "Cuenca hidrográfica", "defEn": "All the land where rain drains into the same river, lake, or bay.", "defEs": "Toda la tierra donde la lluvia desemboca en el mismo río, lago o bahía."}, {"cat": "resources", "icon": "🦪", "en": "Chesapeake Bay", "es": "Bahía de Chesapeake", "defEn": "A large estuary in Virginia where fresh river water mixes with salty ocean water.", "defEs": "Un gran estuario en Virginia donde el agua dulce de los ríos se mezcla con el agua salada del océano."}, {"cat": "resources", "icon": "🏭", "en": "Pollution", "es": "Contaminación", "defEn": "Harmful materials added to the air, water, or land, often by human activity.", "defEs": "Materiales dañinos que se agregan al aire, el agua o la tierra, muchas veces por la actividad humana."}, {"cat": "resources", "icon": "🌡️", "en": "Greenhouse effect", "es": "Efecto invernadero", "defEn": "When gases in the air trap heat and keep Earth warm. Too much causes climate change.", "defEs": "Cuando los gases del aire atrapan el calor y mantienen caliente la Tierra. Demasiado causa el cambio climático."}, {"cat": "resources", "icon": "🌍", "en": "Climate change", "es": "Cambio climático", "defEn": "A long-term change in Earth's climate, made faster today by burning fossil fuels.", "defEs": "Un cambio a largo plazo en el clima de la Tierra, acelerado hoy por la quema de combustibles fósiles."}, {"cat": "resources", "icon": "🌳", "en": "Conservation", "es": "Conservación", "defEn": "Using resources carefully so they are not wasted and last longer.", "defEs": "Usar los recursos con cuidado para no desperdiciarlos y que duren más."}];
+const QUESTIONS = [{"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "What causes day and night on Earth?", "stemEs": "¿Qué causa el día y la noche en la Tierra?", "choices": [{"en": "The rotation of Earth on its axis", "es": "La rotación de la Tierra sobre su eje"}, {"en": "The Sun moving around Earth", "es": "El Sol moviéndose alrededor de la Tierra"}, {"en": "The Moon blocking the Sun", "es": "La Luna bloqueando al Sol"}, {"en": "Clouds covering the sky", "es": "Las nubes cubriendo el cielo"}], "answer": 0, "whyRightEn": "Earth's rotation turns us toward and away from the Sun every 24 hours.", "whyRightEs": "La rotación de la Tierra nos gira hacia el Sol y lejos de él cada 24 horas.", "whyWrongEn": "The Sun does not orbit Earth; Earth spins.", "whyWrongEs": "El Sol no gira alrededor de la Tierra; la Tierra gira."}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "How long does one full rotation of Earth take?", "stemEs": "¿Cuánto dura una rotación completa de la Tierra?", "choices": [{"en": "About 24 hours", "es": "Unas 24 horas"}, {"en": "About 1 month", "es": "Un mes"}, {"en": "About 365 days", "es": "Unos 365 días"}, {"en": "About 1 hour", "es": "Una hora"}], "answer": 0, "whyRightEn": "One rotation (spin) takes about 24 hours, which is one day.", "whyRightEs": "Una rotación (giro) dura unas 24 horas, que es un día.", "whyWrongEn": "A year and a month describe revolution and Moon phases, not a spin.", "whyWrongEs": "Un año y un mes describen la traslación y las fases lunares, no un giro."}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "What causes the seasons on Earth?", "stemEs": "¿Qué causa las estaciones en la Tierra?", "choices": [{"en": "The tilt of Earth's axis", "es": "La inclinación del eje de la Tierra"}, {"en": "Earth getting closer to the Sun", "es": "La Tierra acercándose al Sol"}, {"en": "The speed of Earth's spin", "es": "La velocidad del giro de la Tierra"}, {"en": "The size of the Moon", "es": "El tamaño de la Luna"}], "answer": 0, "whyRightEn": "Earth's axis is tilted about 23.5°, so sunlight hits parts of Earth more directly at different times of year.", "whyRightEs": "El eje de la Tierra está inclinado unos 23.5°, así que la luz llega más directa a distintas partes según la época.", "whyWrongEn": "Distance from the Sun is not the main cause of seasons.", "whyWrongEs": "La distancia al Sol no es la causa principal de las estaciones."}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "How long does Earth take to revolve once around the Sun?", "stemEs": "¿Cuánto tarda la Tierra en dar una vuelta al Sol?", "choices": [{"en": "One year", "es": "Un año"}, {"en": "One day", "es": "Un día"}, {"en": "One month", "es": "Un mes"}, {"en": "One week", "es": "Una semana"}], "answer": 0, "whyRightEn": "One revolution around the Sun takes about 365 days, which is one year.", "whyRightEs": "Una traslación alrededor del Sol dura unos 365 días, que es un año.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "What mainly causes ocean tides?", "stemEs": "¿Qué causa principalmente las mareas del océano?", "choices": [{"en": "The Moon's gravity pulling on ocean water", "es": "La gravedad de la Luna que jala el agua del océano"}, {"en": "Wind blowing on the water", "es": "El viento soplando sobre el agua"}, {"en": "The rotation of the galaxy", "es": "La rotación de la galaxia"}, {"en": "Rain adding water to the ocean", "es": "La lluvia agregando agua al océano"}], "answer": 0, "whyRightEn": "The Moon's gravity pulls on Earth's water, creating a daily rise and fall called tides.", "whyRightEs": "La gravedad de la Luna jala el agua de la Tierra y crea la subida y bajada diaria llamada mareas.", "whyWrongEn": "Wind makes waves, not the main tides.", "whyWrongEs": "El viento hace olas, no las mareas principales."}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "A solar eclipse happens when:", "stemEs": "Un eclipse solar ocurre cuando:", "choices": [{"en": "The Moon passes between the Sun and Earth", "es": "La Luna pasa entre el Sol y la Tierra"}, {"en": "Earth passes between the Sun and Moon", "es": "La Tierra pasa entre el Sol y la Luna"}, {"en": "The Sun passes between Earth and the Moon", "es": "El Sol pasa entre la Tierra y la Luna"}, {"en": "Clouds block the Sun", "es": "Las nubes bloquean el Sol"}], "answer": 0, "whyRightEn": "In a solar eclipse the Moon lines up between the Sun and Earth and blocks the Sun's light.", "whyRightEs": "En un eclipse solar la Luna se alinea entre el Sol y la Tierra y bloquea la luz del Sol.", "whyWrongEn": "When Earth is in the middle, that is a lunar eclipse.", "whyWrongEs": "Cuando la Tierra está en medio, es un eclipse lunar."}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "Why do we see different phases of the Moon?", "stemEs": "¿Por qué vemos diferentes fases de la Luna?", "choices": [{"en": "We see different amounts of the Moon's sunlit side as it orbits Earth", "es": "Vemos distintas partes iluminadas de la Luna mientras orbita la Tierra"}, {"en": "The Moon makes its own changing light", "es": "La Luna produce su propia luz cambiante"}, {"en": "Earth's shadow always covers part of the Moon", "es": "La sombra de la Tierra siempre cubre parte de la Luna"}, {"en": "The Moon changes size", "es": "La Luna cambia de tamaño"}], "answer": 0, "whyRightEn": "The Moon reflects sunlight. As it orbits Earth, we see different amounts of its lit half, making phases.", "whyRightEs": "La Luna refleja la luz del Sol. Al orbitar la Tierra, vemos distintas partes de su mitad iluminada, creando las fases.", "whyWrongEn": "The Moon does not make its own light.", "whyWrongEs": "La Luna no produce su propia luz."}, {"cat": "space", "standard": "ES.12a", "type": "mc", "stemEn": "What is the main source of energy for Earth's weather?", "stemEs": "¿Cuál es la fuente principal de energía para el clima de la Tierra?", "choices": [{"en": "The Sun", "es": "El Sol"}, {"en": "The Moon", "es": "La Luna"}, {"en": "Earth's core", "es": "El núcleo de la Tierra"}, {"en": "The oceans", "es": "Los océanos"}], "answer": 0, "whyRightEn": "Solar energy from the Sun heats the air, water, and land and drives weather.", "whyRightEs": "La energía solar del Sol calienta el aire, el agua y la tierra e impulsa el clima.", "whyWrongEn": "Earth's core heat drives tectonics, not weather.", "whyWrongEs": "El calor del núcleo impulsa la tectónica, no el clima."}, {"cat": "space", "standard": "ES.12a", "type": "mc", "stemEn": "What is the difference between weather and climate?", "stemEs": "¿Cuál es la diferencia entre el tiempo y el clima?", "choices": [{"en": "Weather is short-term; climate is the long-term average", "es": "El tiempo es a corto plazo; el clima es el promedio a largo plazo"}, {"en": "They mean exactly the same thing", "es": "Significan exactamente lo mismo"}, {"en": "Weather is the average; climate is today's conditions", "es": "El tiempo es el promedio; el clima es lo de hoy"}, {"en": "Climate only happens in winter", "es": "El clima solo ocurre en invierno"}], "answer": 0, "whyRightEn": "Weather is what the air is doing right now. Climate is the average weather over many years.", "whyRightEs": "El tiempo es lo que hace el aire ahora. El clima es el promedio del tiempo durante muchos años.", "whyWrongEn": "They are not the same; one is short-term, one is long-term.", "whyWrongEs": "No son lo mismo; uno es a corto plazo y el otro a largo plazo."}, {"cat": "space", "standard": "ES.12b", "type": "mc", "stemEn": "Low air pressure usually brings what kind of weather?", "stemEs": "¿Qué tipo de tiempo suele traer la baja presión del aire?", "choices": [{"en": "Clouds, rain, or storms", "es": "Nubes, lluvia o tormentas"}, {"en": "Clear, sunny skies", "es": "Cielos despejados y soleados"}, {"en": "Colder temperatures only", "es": "Solo temperaturas más frías"}, {"en": "No change at all", "es": "Ningún cambio"}], "answer": 0, "whyRightEn": "Low pressure lets air rise, cool, and form clouds and storms. High pressure brings clear skies.", "whyRightEs": "La baja presión deja subir el aire, se enfría y forma nubes y tormentas. La alta presión trae cielos despejados.", "whyWrongEn": "Clear skies come with high pressure.", "whyWrongEs": "Los cielos despejados vienen con la alta presión."}, {"cat": "space", "standard": "ES.12b", "type": "mc", "stemEn": "A weather front is:", "stemEs": "Un frente meteorológico es:", "choices": [{"en": "A boundary where two air masses meet", "es": "Un límite donde se encuentran dos masas de aire"}, {"en": "The front of a hurricane only", "es": "Solo la parte delantera de un huracán"}, {"en": "A type of cloud", "es": "Un tipo de nube"}, {"en": "The edge of the ocean", "es": "El borde del océano"}], "answer": 0, "whyRightEn": "A front is where warm and cold air masses meet, often causing weather changes.", "whyRightEs": "Un frente es donde se encuentran masas de aire cálido y frío, y suele causar cambios en el tiempo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.10c", "type": "mc", "stemEn": "How do ocean currents affect climate?", "stemEs": "¿Cómo afectan las corrientes oceánicas al clima?", "choices": [{"en": "They move heat around Earth, warming or cooling nearby land", "es": "Mueven el calor por la Tierra, calentando o enfriando la tierra cercana"}, {"en": "They have no effect on climate", "es": "No tienen efecto en el clima"}, {"en": "They only affect fish", "es": "Solo afectan a los peces"}, {"en": "They stop the wind", "es": "Detienen el viento"}], "answer": 0, "whyRightEn": "Ocean currents carry warm and cold water long distances, which changes the climate of coasts.", "whyRightEs": "Las corrientes oceánicas llevan agua cálida y fría a largas distancias, lo que cambia el clima de las costas.", "whyWrongEn": "Currents strongly affect climate, not just fish.", "whyWrongEs": "Las corrientes afectan mucho el clima, no solo a los peces."}, {"cat": "space", "standard": "ES.10c", "type": "mc", "stemEn": "Uneven heating of the oceans by the Sun mainly drives:", "stemEs": "El calentamiento desigual de los océanos por el Sol impulsa principalmente:", "choices": [{"en": "Much of Earth's weather and wind", "es": "Gran parte del clima y el viento de la Tierra"}, {"en": "Earthquakes", "es": "Los terremotos"}, {"en": "The rock cycle", "es": "El ciclo de las rocas"}, {"en": "Radioactive decay", "es": "La desintegración radiactiva"}], "answer": 0, "whyRightEn": "The Sun heats the equator more than the poles. This uneven heating drives winds and weather.", "whyRightEs": "El Sol calienta más el ecuador que los polos. Este calentamiento desigual impulsa los vientos y el clima.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.12c", "type": "mc", "stemEn": "An extreme imbalance of energy in the atmosphere can lead to:", "stemEs": "Un desequilibrio extremo de energía en la atmósfera puede causar:", "choices": [{"en": "Severe weather like hurricanes and tornadoes", "es": "Tiempo severo como huracanes y tornados"}, {"en": "New minerals forming", "es": "La formación de nuevos minerales"}, {"en": "The Moon changing phase", "es": "El cambio de fase de la Luna"}, {"en": "Slower rotation of Earth", "es": "Una rotación más lenta de la Tierra"}], "answer": 0, "whyRightEn": "Big differences in heat and pressure can build up energy that is released as severe storms.", "whyRightEs": "Grandes diferencias de calor y presión pueden acumular energía que se libera como tormentas severas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.3a", "type": "mc", "stemEn": "Which factor helps Earth support life?", "stemEs": "¿Qué factor ayuda a que la Tierra tenga vida?", "choices": [{"en": "Its distance from the Sun allows liquid water", "es": "Su distancia al Sol permite el agua líquida"}, {"en": "It is the largest planet", "es": "Es el planeta más grande"}, {"en": "It has no atmosphere", "es": "No tiene atmósfera"}, {"en": "It is closest to the Moon", "es": "Es el más cercano a la Luna"}], "answer": 0, "whyRightEn": "Earth is the right distance from the Sun for liquid water, which life needs.", "whyRightEs": "La Tierra está a la distancia correcta del Sol para tener agua líquida, que la vida necesita.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.12d", "type": "mc", "stemEn": "Scientists predict tomorrow's weather mostly by:", "stemEs": "Los científicos predicen el tiempo de mañana sobre todo:", "choices": [{"en": "Using models based on current conditions", "es": "Usando modelos basados en las condiciones actuales"}, {"en": "Guessing randomly", "es": "Adivinando al azar"}, {"en": "Looking at the Moon's phase", "es": "Mirando la fase de la Luna"}, {"en": "Reading old fossils", "es": "Leyendo fósiles antiguos"}], "answer": 0, "whyRightEn": "Weather models use current temperature, pressure, and wind data to predict what comes next.", "whyRightEs": "Los modelos del tiempo usan datos actuales de temperatura, presión y viento para predecir lo que sigue.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.10a", "type": "mc", "stemEn": "When ocean water gets much warmer, what often happens to sea life?", "stemEs": "Cuando el agua del océano se calienta mucho, ¿qué le pasa a la vida marina?", "choices": [{"en": "Many organisms are stressed and habitats change", "es": "Muchos organismos se estresan y los hábitats cambian"}, {"en": "Nothing changes", "es": "No cambia nada"}, {"en": "The ocean turns to rock", "es": "El océano se vuelve roca"}, {"en": "Tides stop", "es": "Las mareas se detienen"}], "answer": 0, "whyRightEn": "Chemical, biological, and physical changes such as warming stress ocean ecosystems.", "whyRightEs": "Los cambios químicos, biológicos y físicos como el calentamiento estresan los ecosistemas del océano.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.2c", "type": "mc", "stemEn": "What determines the characteristics of planets and moons?", "stemEs": "¿Qué determina las características de los planetas y las lunas?", "choices": [{"en": "The materials found in each body", "es": "Los materiales que hay en cada cuerpo"}, {"en": "Their names", "es": "Sus nombres"}, {"en": "How many people study them", "es": "Cuántas personas los estudian"}, {"en": "Their distance from the galaxy center", "es": "Su distancia al centro de la galaxia"}], "answer": 0, "whyRightEn": "The rock, ice, gas, and metal in each planet or moon give it its features.", "whyRightEs": "La roca, el hielo, el gas y el metal de cada planeta o luna le dan sus características.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "During summer in Virginia, the Northern Hemisphere is:", "stemEs": "Durante el verano en Virginia, el hemisferio norte está:", "choices": [{"en": "Tilted toward the Sun", "es": "Inclinado hacia el Sol"}, {"en": "Tilted away from the Sun", "es": "Inclinado lejos del Sol"}, {"en": "Closest to the Sun", "es": "Lo más cerca del Sol"}, {"en": "Not tilted at all", "es": "Sin ninguna inclinación"}], "answer": 0, "whyRightEn": "In summer, our hemisphere tilts toward the Sun, so sunlight is more direct and days are longer.", "whyRightEs": "En verano, nuestro hemisferio se inclina hacia el Sol, la luz es más directa y los días más largos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.12a", "type": "mc", "stemEn": "Which process moves heat from the ocean into the air?", "stemEs": "¿Qué proceso mueve el calor del océano hacia el aire?", "choices": [{"en": "Evaporation and rising warm air", "es": "La evaporación y el aire cálido que sube"}, {"en": "Radioactive decay", "es": "La desintegración radiactiva"}, {"en": "The rock cycle", "es": "El ciclo de las rocas"}, {"en": "Erosion", "es": "La erosión"}], "answer": 0, "whyRightEn": "Warm ocean water evaporates and heats the air, moving energy into the atmosphere.", "whyRightEs": "El agua cálida del océano se evapora y calienta el aire, moviendo energía a la atmósfera.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "A lunar eclipse happens when:", "stemEs": "Un eclipse lunar ocurre cuando:", "choices": [{"en": "Earth is between the Sun and the Moon", "es": "La Tierra está entre el Sol y la Luna"}, {"en": "The Moon is between the Sun and Earth", "es": "La Luna está entre el Sol y la Tierra"}, {"en": "The Sun is between the Moon and Earth", "es": "El Sol está entre la Luna y la Tierra"}, {"en": "There is a full solar eclipse", "es": "Hay un eclipse solar total"}], "answer": 0, "whyRightEn": "In a lunar eclipse, Earth's shadow falls on the Moon because Earth is in the middle.", "whyRightEs": "En un eclipse lunar, la sombra de la Tierra cae sobre la Luna porque la Tierra está en medio.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.12a", "type": "fill", "stemEn": "Type the word for energy that comes from the Sun and powers weather (in English or Spanish).", "stemEs": "Escribe la palabra para la energía que viene del Sol e impulsa el clima (en inglés o español).", "answers": ["solar energy", "solar", "energia solar", "energía solar"], "whyRightEn": "Solar energy from the Sun is the main driver of weather, wind, and ocean currents.", "whyRightEs": "La energía solar del Sol es el motor principal del clima, el viento y las corrientes."}, {"cat": "space", "standard": "ES.3b", "type": "fill", "stemEn": "Type the word for Earth spinning on its axis, which makes day and night.", "stemEs": "Escribe la palabra para el giro de la Tierra sobre su eje, que crea el día y la noche.", "answers": ["rotation", "rotacion", "rotación"], "whyRightEn": "Rotation is Earth spinning on its axis once every 24 hours.", "whyRightEs": "La rotación es el giro de la Tierra sobre su eje una vez cada 24 horas."}, {"cat": "space", "standard": "ES.12b", "type": "mc", "stemEn": "High air pressure usually means:", "stemEs": "La alta presión del aire suele significar:", "choices": [{"en": "Clear, calm, sunny weather", "es": "Tiempo despejado, tranquilo y soleado"}, {"en": "Heavy storms", "es": "Tormentas fuertes"}, {"en": "Strong earthquakes", "es": "Terremotos fuertes"}, {"en": "A full moon", "es": "Luna llena"}], "answer": 0, "whyRightEn": "High pressure sinks air, which prevents clouds and brings clear, calm weather.", "whyRightEs": "La alta presión hunde el aire, lo que evita las nubes y trae tiempo despejado y tranquilo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.3b", "type": "mc", "stemEn": "Which body's gravity, along with the Moon, also affects tides but less strongly?", "stemEs": "¿La gravedad de qué cuerpo, junto con la Luna, también afecta las mareas pero con menos fuerza?", "choices": [{"en": "The Sun", "es": "El Sol"}, {"en": "Mars", "es": "Marte"}, {"en": "A comet", "es": "Un cometa"}, {"en": "The core of Earth", "es": "El núcleo de la Tierra"}], "answer": 0, "whyRightEn": "The Sun's gravity also pulls on the oceans, but the Moon has the bigger effect on tides.", "whyRightEs": "La gravedad del Sol también jala los océanos, pero la Luna tiene el mayor efecto en las mareas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.4a", "type": "mc", "stemEn": "A mineral must be:", "stemEs": "Un mineral debe ser:", "choices": [{"en": "A natural solid with a fixed chemical makeup", "es": "Un sólido natural con una composición química fija"}, {"en": "A living thing", "es": "Un ser vivo"}, {"en": "Always a liquid", "es": "Siempre un líquido"}, {"en": "Made only by humans", "es": "Hecho solo por humanos"}], "answer": 0, "whyRightEn": "Minerals are natural, solid, and have a definite chemical makeup and crystal structure.", "whyRightEs": "Los minerales son naturales, sólidos y tienen una composición química y estructura de cristal definidas.", "whyWrongEn": "Living things and human-made items are not minerals.", "whyWrongEs": "Los seres vivos y lo hecho por humanos no son minerales."}, {"cat": "rocks", "standard": "ES.4a", "type": "mc", "stemEn": "Which property helps identify a mineral by the color of its powder?", "stemEs": "¿Qué propiedad ayuda a identificar un mineral por el color de su polvo?", "choices": [{"en": "Streak", "es": "Raya (streak)"}, {"en": "Weight", "es": "Peso"}, {"en": "Age", "es": "Edad"}, {"en": "Temperature", "es": "Temperatura"}], "answer": 0, "whyRightEn": "Streak is the color of a mineral's powder and is more reliable than surface color.", "whyRightEs": "La raya es el color del polvo de un mineral y es más confiable que el color de la superficie.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.4a", "type": "mc", "stemEn": "The Mohs scale measures a mineral's:", "stemEs": "La escala de Mohs mide la ___ de un mineral:", "choices": [{"en": "Hardness", "es": "Dureza"}, {"en": "Color", "es": "Color"}, {"en": "Smell", "es": "Olor"}, {"en": "Cost", "es": "Precio"}], "answer": 0, "whyRightEn": "The Mohs scale ranks mineral hardness from 1 (soft) to 10 (hard, diamond).", "whyRightEs": "La escala de Mohs clasifica la dureza de los minerales de 1 (blando) a 10 (duro, el diamante).", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5b", "type": "mc", "stemEn": "Which type of rock forms when magma or lava cools and hardens?", "stemEs": "¿Qué tipo de roca se forma cuando el magma o la lava se enfría y endurece?", "choices": [{"en": "Igneous rock", "es": "Roca ígnea"}, {"en": "Sedimentary rock", "es": "Roca sedimentaria"}, {"en": "Metamorphic rock", "es": "Roca metamórfica"}, {"en": "Fossil", "es": "Fósil"}], "answer": 0, "whyRightEn": "Igneous rock forms from cooled melted rock (magma underground or lava on the surface).", "whyRightEs": "La roca ígnea se forma de roca derretida enfriada (magma bajo tierra o lava en la superficie).", "whyWrongEn": "Sedimentary and metamorphic rocks form in other ways.", "whyWrongEs": "Las rocas sedimentaria y metamórfica se forman de otras maneras."}, {"cat": "rocks", "standard": "ES.5b", "type": "mc", "stemEn": "Which rock often forms in layers and can contain fossils?", "stemEs": "¿Qué roca suele formarse en capas y puede contener fósiles?", "choices": [{"en": "Sedimentary rock", "es": "Roca sedimentaria"}, {"en": "Igneous rock", "es": "Roca ígnea"}, {"en": "Metamorphic rock", "es": "Roca metamórfica"}, {"en": "Magma", "es": "Magma"}], "answer": 0, "whyRightEn": "Sedimentary rock forms from layers of pressed sediment and is where most fossils are found.", "whyRightEs": "La roca sedimentaria se forma de capas de sedimento comprimido y es donde se hallan la mayoría de los fósiles.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5b", "type": "mc", "stemEn": "Marble forms when limestone is changed by heat and pressure. Marble is:", "stemEs": "El mármol se forma cuando la caliza cambia por calor y presión. El mármol es:", "choices": [{"en": "Metamorphic rock", "es": "Roca metamórfica"}, {"en": "Igneous rock", "es": "Roca ígnea"}, {"en": "Sedimentary rock", "es": "Roca sedimentaria"}, {"en": "A mineral only", "es": "Solo un mineral"}], "answer": 0, "whyRightEn": "Heat and pressure change existing rock into metamorphic rock like marble.", "whyRightEs": "El calor y la presión cambian una roca existente en roca metamórfica como el mármol.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5b", "type": "mc", "stemEn": "The rock cycle shows that:", "stemEs": "El ciclo de las rocas muestra que:", "choices": [{"en": "Rocks can change from one type into another over time", "es": "Las rocas pueden cambiar de un tipo a otro con el tiempo"}, {"en": "Rocks never change", "es": "Las rocas nunca cambian"}, {"en": "All rocks are the same age", "es": "Todas las rocas tienen la misma edad"}, {"en": "Rocks turn into water", "es": "Las rocas se convierten en agua"}], "answer": 0, "whyRightEn": "Through heat, pressure, melting, weathering, and cementing, rocks change type over time.", "whyRightEs": "Por calor, presión, fundición, meteorización y cementación, las rocas cambian de tipo con el tiempo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5a", "type": "mc", "stemEn": "What is the name for melted rock below Earth's surface?", "stemEs": "¿Cómo se llama la roca derretida debajo de la superficie de la Tierra?", "choices": [{"en": "Magma", "es": "Magma"}, {"en": "Lava", "es": "Lava"}, {"en": "Sediment", "es": "Sedimento"}, {"en": "Soil", "es": "Suelo"}], "answer": 0, "whyRightEn": "Melted rock below the surface is magma; once it erupts onto the surface it is called lava.", "whyRightEs": "La roca derretida bajo la superficie es magma; al salir a la superficie se llama lava.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5d", "type": "mc", "stemEn": "What is the breaking down of rock into smaller pieces called?", "stemEs": "¿Cómo se llama el desgaste de la roca en pedazos más pequeños?", "choices": [{"en": "Weathering", "es": "Meteorización"}, {"en": "Deposition", "es": "Sedimentación"}, {"en": "Revolution", "es": "Traslación"}, {"en": "Convection", "es": "Convección"}], "answer": 0, "whyRightEn": "Weathering breaks rock into smaller pieces by water, wind, ice, or living things.", "whyRightEs": "La meteorización rompe la roca en pedazos más pequeños por agua, viento, hielo o seres vivos.", "whyWrongEn": "Deposition is when sediment is dropped, not broken down.", "whyWrongEs": "La sedimentación es cuando el sedimento se deposita, no se rompe."}, {"cat": "rocks", "standard": "ES.5d", "type": "mc", "stemEn": "Erosion is the process of:", "stemEs": "La erosión es el proceso de:", "choices": [{"en": "Moving weathered rock and soil to a new place", "es": "Mover la roca y el suelo desgastados a un nuevo lugar"}, {"en": "Melting rock into magma", "es": "Derretir la roca en magma"}, {"en": "Making new minerals", "es": "Crear nuevos minerales"}, {"en": "Cooling lava", "es": "Enfriar la lava"}], "answer": 0, "whyRightEn": "Erosion moves broken-down rock and soil by water, wind, or ice to a new location.", "whyRightEs": "La erosión mueve la roca y el suelo desgastados por agua, viento o hielo a un nuevo lugar.", "whyWrongEn": "Weathering breaks it; erosion moves it.", "whyWrongEs": "La meteorización lo rompe; la erosión lo mueve."}, {"cat": "rocks", "standard": "ES.5d", "type": "mc", "stemEn": "When a river slows down and drops its sediment, this is called:", "stemEs": "Cuando un río se hace lento y suelta su sedimento, esto se llama:", "choices": [{"en": "Deposition", "es": "Sedimentación (depósito)"}, {"en": "Weathering", "es": "Meteorización"}, {"en": "Evaporation", "es": "Evaporación"}, {"en": "Rotation", "es": "Rotación"}], "answer": 0, "whyRightEn": "Deposition is when moving water or wind slows and drops the sediment it carried.", "whyRightEs": "La sedimentación es cuando el agua o el viento en movimiento se hacen lentos y sueltan el sedimento.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.8a", "type": "mc", "stemEn": "Soil forms mainly from:", "stemEs": "El suelo se forma principalmente de:", "choices": [{"en": "Weathered rock mixed with dead plants and animals", "es": "Roca desgastada mezclada con plantas y animales muertos"}, {"en": "Only water", "es": "Solo agua"}, {"en": "Melted lava", "es": "Lava derretida"}, {"en": "Pure sand from the ocean", "es": "Arena pura del océano"}], "answer": 0, "whyRightEn": "Soil develops as rock weathers and mixes with decayed living material, water, and air.", "whyRightEs": "El suelo se desarrolla cuando la roca se desgasta y se mezcla con material vivo descompuesto, agua y aire.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.7a", "type": "mc", "stemEn": "What drives the movement of Earth's tectonic plates?", "stemEs": "¿Qué impulsa el movimiento de las placas tectónicas de la Tierra?", "choices": [{"en": "Convection currents in Earth's interior", "es": "Las corrientes de convección en el interior de la Tierra"}, {"en": "The Moon's gravity", "es": "La gravedad de la Luna"}, {"en": "Ocean tides", "es": "Las mareas del océano"}, {"en": "The Sun's light", "es": "La luz del Sol"}], "answer": 0, "whyRightEn": "Heat inside Earth makes convection currents that slowly move the plates above them.", "whyRightEs": "El calor dentro de la Tierra crea corrientes de convección que mueven lentamente las placas encima.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.7b", "type": "mc", "stemEn": "Earthquakes and volcanoes happen most often:", "stemEs": "Los terremotos y los volcanes ocurren con más frecuencia:", "choices": [{"en": "At plate boundaries", "es": "En los límites de placas"}, {"en": "In the middle of oceans only", "es": "Solo en medio de los océanos"}, {"en": "Far from any plates", "es": "Lejos de cualquier placa"}, {"en": "Only at the North Pole", "es": "Solo en el Polo Norte"}], "answer": 0, "whyRightEn": "Most earthquakes and volcanoes occur where tectonic plates meet and interact.", "whyRightEs": "La mayoría de los terremotos y volcanes ocurren donde se encuentran e interactúan las placas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.7c", "type": "mc", "stemEn": "When two tectonic plates push together, they can form:", "stemEs": "Cuando dos placas tectónicas se empujan, pueden formar:", "choices": [{"en": "Mountain ranges", "es": "Cordilleras de montañas"}, {"en": "Deep ocean water only", "es": "Solo agua oceánica profunda"}, {"en": "New planets", "es": "Nuevos planetas"}, {"en": "Rain clouds", "es": "Nubes de lluvia"}], "answer": 0, "whyRightEn": "Colliding plates crumple and push up the crust, building mountain ranges.", "whyRightEs": "Las placas que chocan arrugan y levantan la corteza, formando cordilleras.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.7a", "type": "mc", "stemEn": "A crack in Earth's crust where blocks of rock move is a:", "stemEs": "Una grieta en la corteza donde se mueven bloques de roca es una:", "choices": [{"en": "Fault", "es": "Falla"}, {"en": "Front", "es": "Frente"}, {"en": "Watershed", "es": "Cuenca"}, {"en": "Galaxy", "es": "Galaxia"}], "answer": 0, "whyRightEn": "A fault is a break in the crust where rock moves, often causing earthquakes.", "whyRightEs": "Una falla es una ruptura en la corteza donde la roca se mueve, y suele causar terremotos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.7d", "type": "mc", "stemEn": "Virginia's Appalachian Mountains are evidence of:", "stemEs": "Las montañas Apalaches de Virginia son evidencia de:", "choices": [{"en": "Past plate collisions long ago", "es": "Choques de placas hace mucho tiempo"}, {"en": "A recent volcano", "es": "Un volcán reciente"}, {"en": "Ocean tides", "es": "Las mareas del océano"}, {"en": "The Moon's pull", "es": "El jalón de la Luna"}], "answer": 0, "whyRightEn": "The Appalachians formed when continents collided hundreds of millions of years ago.", "whyRightEs": "Los Apalaches se formaron cuando los continentes chocaron hace cientos de millones de años.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.10d", "type": "mc", "stemEn": "Features on the sea floor, like deep trenches, are mostly caused by:", "stemEs": "Las estructuras del fondo marino, como las fosas profundas, se deben sobre todo a:", "choices": [{"en": "Tectonic (plate) processes", "es": "Procesos tectónicos (de placas)"}, {"en": "Fish swimming", "es": "Los peces nadando"}, {"en": "Rain", "es": "La lluvia"}, {"en": "Moon phases", "es": "Las fases de la Luna"}], "answer": 0, "whyRightEn": "Sea-floor features such as trenches and ridges are shaped by moving tectonic plates.", "whyRightEs": "Las estructuras del fondo marino como fosas y dorsales se forman por el movimiento de las placas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.4c", "type": "mc", "stemEn": "Minerals originate and form:", "stemEs": "Los minerales se originan y se forman:", "choices": [{"en": "In specific ways, such as from cooling magma or evaporating water", "es": "De maneras específicas, como del magma que se enfría o del agua que se evapora"}, {"en": "Only inside living animals", "es": "Solo dentro de animales vivos"}, {"en": "Randomly with no pattern", "es": "Al azar sin ningún patrón"}, {"en": "Only in factories", "es": "Solo en fábricas"}], "answer": 0, "whyRightEn": "Minerals crystallize in specific ways, such as from cooling magma or from water that evaporates.", "whyRightEs": "Los minerales cristalizan de maneras específicas, como del magma que se enfría o del agua que se evapora.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.4b", "type": "mc", "stemEn": "Why are some minerals used to make jewelry and electronics?", "stemEs": "¿Por qué se usan algunos minerales para hacer joyas y electrónicos?", "choices": [{"en": "Their properties, like hardness or conducting electricity, fit the use", "es": "Sus propiedades, como la dureza o conducir electricidad, sirven para el uso"}, {"en": "They are alive", "es": "Están vivos"}, {"en": "They are all soft", "es": "Todos son blandos"}, {"en": "They come from plants", "es": "Vienen de las plantas"}], "answer": 0, "whyRightEn": "A mineral's properties (hardness, shine, conductivity) decide what it is useful for.", "whyRightEs": "Las propiedades de un mineral (dureza, brillo, conductividad) deciden para qué sirve.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.8a", "type": "mc", "stemEn": "Karst topography, with caves and sinkholes, forms when water:", "stemEs": "La topografía kárstica, con cuevas y sumideros, se forma cuando el agua:", "choices": [{"en": "Slowly dissolves rock like limestone", "es": "Disuelve lentamente roca como la caliza"}, {"en": "Freezes on mountains", "es": "Se congela en las montañas"}, {"en": "Boils in the ocean", "es": "Hierve en el océano"}, {"en": "Falls as snow", "es": "Cae como nieve"}], "answer": 0, "whyRightEn": "Slightly acidic water dissolves limestone underground, forming caves and sinkholes (karst).", "whyRightEs": "El agua un poco ácida disuelve la caliza bajo tierra y forma cuevas y sumideros (karst).", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5c", "type": "mc", "stemEn": "The deeper layers of Earth are generally:", "stemEs": "Las capas más profundas de la Tierra son en general:", "choices": [{"en": "Hotter and under more pressure", "es": "Más calientes y con más presión"}, {"en": "Colder and lighter", "es": "Más frías y ligeras"}, {"en": "Made of air", "es": "Hechas de aire"}, {"en": "Frozen solid ice", "es": "Hielo sólido congelado"}], "answer": 0, "whyRightEn": "Pressure and temperature increase with depth inside Earth.", "whyRightEs": "La presión y la temperatura aumentan con la profundidad dentro de la Tierra.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5b", "type": "fill", "stemEn": "Type the rock type that forms from cooled magma or lava (English or Spanish).", "stemEs": "Escribe el tipo de roca que se forma de magma o lava enfriada (inglés o español).", "answers": ["igneous", "igneous rock", "ignea", "ígnea", "roca ignea", "roca ígnea"], "whyRightEn": "Igneous rock forms when melted rock cools and hardens.", "whyRightEs": "La roca ígnea se forma cuando la roca derretida se enfría y endurece."}, {"cat": "rocks", "standard": "ES.5d", "type": "fill", "stemEn": "Type the word for moving weathered rock and soil to a new place (English or Spanish).", "stemEs": "Escribe la palabra para mover la roca y el suelo desgastados a un nuevo lugar (inglés o español).", "answers": ["erosion", "erosion", "erosión"], "whyRightEn": "Erosion moves weathered material by water, wind, or ice.", "whyRightEs": "La erosión mueve el material desgastado por agua, viento o hielo."}, {"cat": "rocks", "standard": "ES.7a", "type": "fill", "stemEn": "Type the word for the slow flow of hot material rising and cool material sinking that moves plates.", "stemEs": "Escribe la palabra para el flujo lento de material caliente que sube y frío que baja que mueve las placas.", "answers": ["convection", "conveccion", "convección", "convection current", "corriente de conveccion", "corriente de convección"], "whyRightEn": "Convection currents in the mantle move Earth's tectonic plates.", "whyRightEs": "Las corrientes de convección en el manto mueven las placas tectónicas."}, {"cat": "rocks", "standard": "ES.4a", "type": "mc", "stemEn": "Two minerals can look the same color but be different. A better test is:", "stemEs": "Dos minerales pueden verse del mismo color pero ser distintos. Una mejor prueba es:", "choices": [{"en": "Hardness and streak", "es": "La dureza y la raya"}, {"en": "Only their color", "es": "Solo su color"}, {"en": "Their price", "es": "Su precio"}, {"en": "Where they are sold", "es": "Dónde se venden"}], "answer": 0, "whyRightEn": "Because color can fool you, tests like hardness and streak identify minerals better.", "whyRightEs": "Como el color puede engañar, pruebas como la dureza y la raya identifican mejor los minerales.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5a", "type": "mc", "stemEn": "Earth materials are described as finite. This means:", "stemEs": "Los materiales de la Tierra son finitos. Esto significa:", "choices": [{"en": "There is a limited amount and they are transformed over time", "es": "Hay una cantidad limitada y se transforman con el tiempo"}, {"en": "There is an endless supply", "es": "Hay una cantidad infinita"}, {"en": "They disappear forever when used", "es": "Desaparecen para siempre al usarse"}, {"en": "They are all human-made", "es": "Todos son hechos por humanos"}], "answer": 0, "whyRightEn": "Earth materials are limited but constantly recycled and transformed through Earth processes.", "whyRightEs": "Los materiales de la Tierra son limitados pero se reciclan y transforman por los procesos de la Tierra.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.2a", "type": "mc", "stemEn": "The big bang theory is the leading explanation for:", "stemEs": "La teoría del Big Bang es la explicación principal de:", "choices": [{"en": "The origin of the universe", "es": "El origen del universo"}, {"en": "How mountains form", "es": "Cómo se forman las montañas"}, {"en": "Why it rains", "es": "Por qué llueve"}, {"en": "How rocks melt", "es": "Cómo se derriten las rocas"}], "answer": 0, "whyRightEn": "The big bang theory says the universe began from a tiny, hot, dense point and has been expanding.", "whyRightEs": "La teoría del Big Bang dice que el universo comenzó en un punto diminuto, caliente y denso y se ha expandido.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.2a", "type": "mc", "stemEn": "What is a main piece of evidence that the universe is expanding?", "stemEs": "¿Cuál es una evidencia principal de que el universo se expande?", "choices": [{"en": "Redshift of light from distant galaxies", "es": "El corrimiento al rojo de la luz de galaxias lejanas"}, {"en": "Earthquakes on Earth", "es": "Los terremotos en la Tierra"}, {"en": "Ocean tides", "es": "Las mareas del océano"}, {"en": "The color of soil", "es": "El color del suelo"}], "answer": 0, "whyRightEn": "Light from faraway galaxies is shifted toward red, showing they are moving away as space expands.", "whyRightEs": "La luz de galaxias lejanas se corre hacia el rojo, mostrando que se alejan mientras el espacio se expande.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.2b", "type": "mc", "stemEn": "Stars, star systems, and galaxies:", "stemEs": "Las estrellas, los sistemas estelares y las galaxias:", "choices": [{"en": "Change over very long periods of time", "es": "Cambian durante períodos muy largos de tiempo"}, {"en": "Never change", "es": "Nunca cambian"}, {"en": "Change every day", "es": "Cambian cada día"}, {"en": "Are all the same age as Earth", "es": "Tienen la misma edad que la Tierra"}], "answer": 0, "whyRightEn": "Stars and galaxies are born, change, and die over millions to billions of years.", "whyRightEs": "Las estrellas y galaxias nacen, cambian y mueren durante millones o miles de millones de años.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.2d", "type": "mc", "stemEn": "How has space exploration helped scientists?", "stemEs": "¿Cómo ha ayudado la exploración espacial a los científicos?", "choices": [{"en": "It increased our understanding of the universe", "es": "Aumentó nuestra comprensión del universo"}, {"en": "It stopped all research", "es": "Detuvo toda la investigación"}, {"en": "It proved Earth is flat", "es": "Demostró que la Tierra es plana"}, {"en": "It has no scientific value", "es": "No tiene valor científico"}], "answer": 0, "whyRightEn": "Telescopes and space missions give data that improve our understanding of the universe.", "whyRightEs": "Los telescopios y las misiones espaciales dan datos que mejoran nuestra comprensión del universo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9a", "type": "mc", "stemEn": "Where are most fossils found?", "stemEs": "¿Dónde se encuentran la mayoría de los fósiles?", "choices": [{"en": "In sedimentary rock", "es": "En roca sedimentaria"}, {"en": "In igneous rock", "es": "En roca ígnea"}, {"en": "In magma", "es": "En el magma"}, {"en": "In the atmosphere", "es": "En la atmósfera"}], "answer": 0, "whyRightEn": "Fossils are usually preserved in sedimentary rock, which forms in gentle layers.", "whyRightEs": "Los fósiles suelen conservarse en roca sedimentaria, que se forma en capas suaves.", "whyWrongEn": "Igneous rock's heat usually destroys fossils.", "whyWrongEs": "El calor de la roca ígnea suele destruir los fósiles."}, {"cat": "cosmos", "standard": "ES.9b", "type": "mc", "stemEn": "The law of superposition says that in undisturbed rock layers:", "stemEs": "La ley de superposición dice que en capas de roca sin alterar:", "choices": [{"en": "The oldest layers are on the bottom", "es": "Las capas más viejas están abajo"}, {"en": "The oldest layers are on top", "es": "Las capas más viejas están arriba"}, {"en": "All layers are the same age", "es": "Todas las capas tienen la misma edad"}, {"en": "There are no layers", "es": "No hay capas"}], "answer": 0, "whyRightEn": "In undisturbed rock, lower layers formed first, so they are older than the layers above.", "whyRightEs": "En roca sin alterar, las capas de abajo se formaron primero, así que son más viejas que las de arriba.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9b", "type": "mc", "stemEn": "A crack or magma that cuts across rock layers is:", "stemEs": "Una grieta o magma que corta a través de las capas de roca es:", "choices": [{"en": "Younger than the layers it cuts", "es": "Más joven que las capas que corta"}, {"en": "Older than the layers it cuts", "es": "Más vieja que las capas que corta"}, {"en": "The same age as the layers", "es": "De la misma edad que las capas"}, {"en": "Impossible to date", "es": "Imposible de datar"}], "answer": 0, "whyRightEn": "By cross-cutting relationships, a feature that cuts through layers must be younger than them.", "whyRightEs": "Por las relaciones de corte, una estructura que corta las capas debe ser más joven que ellas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9b", "type": "mc", "stemEn": "An index fossil is most useful because it:", "stemEs": "Un fósil guía es más útil porque:", "choices": [{"en": "Lived a short time over a wide area, so it dates layers well", "es": "Vivió poco tiempo en una zona amplia, así que data bien las capas"}, {"en": "Is the biggest fossil", "es": "Es el fósil más grande"}, {"en": "Is always made of gold", "es": "Siempre está hecho de oro"}, {"en": "Lived for millions of years everywhere", "es": "Vivió millones de años en todas partes"}], "answer": 0, "whyRightEn": "Index fossils come from species that existed briefly but widely, helping match and date rock layers.", "whyRightEs": "Los fósiles guía vienen de especies que existieron poco tiempo pero en zonas amplias, y ayudan a datar las capas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9b", "type": "mc", "stemEn": "Scientists find the exact age of very old rocks using:", "stemEs": "Los científicos hallan la edad exacta de rocas muy viejas usando:", "choices": [{"en": "Radioactive decay (radiometric dating)", "es": "La desintegración radiactiva (datación radiométrica)"}, {"en": "The color of the rock", "es": "El color de la roca"}, {"en": "How heavy the rock is", "es": "Cuánto pesa la roca"}, {"en": "Guessing", "es": "Adivinando"}], "answer": 0, "whyRightEn": "Radioactive atoms decay at a steady rate, so measuring them gives a rock's age in years.", "whyRightEs": "Los átomos radiactivos se desintegran a un ritmo constante, así que medirlos da la edad de la roca en años.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9c", "type": "mc", "stemEn": "A half-life is the time it takes for:", "stemEs": "Una vida media es el tiempo que tarda en:", "choices": [{"en": "Half of a radioactive material to break down", "es": "Desintegrarse la mitad de un material radiactivo"}, {"en": "A rock to melt", "es": "Derretirse una roca"}, {"en": "The Sun to set", "es": "Ponerse el Sol"}, {"en": "A fossil to move", "es": "Moverse un fósil"}], "answer": 0, "whyRightEn": "A half-life is how long it takes for half of a radioactive sample to decay; it is always constant.", "whyRightEs": "Una vida media es cuánto tarda en desintegrarse la mitad de una muestra radiactiva; siempre es constante.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9c", "type": "mc", "stemEn": "What is the difference between relative and absolute dating?", "stemEs": "¿Cuál es la diferencia entre la datación relativa y la absoluta?", "choices": [{"en": "Relative gives the order; absolute gives the age in years", "es": "La relativa da el orden; la absoluta da la edad en años"}, {"en": "They are exactly the same", "es": "Son exactamente iguales"}, {"en": "Relative gives years; absolute gives only order", "es": "La relativa da años; la absoluta solo el orden"}, {"en": "Neither can date rocks", "es": "Ninguna puede datar rocas"}], "answer": 0, "whyRightEn": "Relative dating tells which is older or younger; absolute dating gives a number of years.", "whyRightEs": "La datación relativa dice cuál es más viejo o joven; la absoluta da un número de años.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9d", "type": "mc", "stemEn": "Fossils found in Virginia show that:", "stemEs": "Los fósiles hallados en Virginia muestran que:", "choices": [{"en": "Many different life forms and environments existed over geologic time", "es": "Existieron muchas formas de vida y ambientes a lo largo del tiempo geológico"}, {"en": "No life ever lived in Virginia", "es": "Nunca hubo vida en Virginia"}, {"en": "Virginia was always a desert", "es": "Virginia siempre fue un desierto"}, {"en": "All fossils are the same age", "es": "Todos los fósiles tienen la misma edad"}], "answer": 0, "whyRightEn": "Virginia's fossils from many periods show its environments changed greatly over time.", "whyRightEs": "Los fósiles de Virginia de muchas épocas muestran que sus ambientes cambiaron mucho con el tiempo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.11a", "type": "mc", "stemEn": "The atmosphere is mostly made of:", "stemEs": "La atmósfera está hecha en su mayoría de:", "choices": [{"en": "Nitrogen and oxygen", "es": "Nitrógeno y oxígeno"}, {"en": "Carbon dioxide only", "es": "Solo dióxido de carbono"}, {"en": "Water only", "es": "Solo agua"}, {"en": "Helium", "es": "Helio"}], "answer": 0, "whyRightEn": "Earth's atmosphere is about 78% nitrogen and 21% oxygen, which most life depends on.", "whyRightEs": "La atmósfera de la Tierra es cerca de 78% nitrógeno y 21% oxígeno, de los que depende la mayoría de la vida.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.11a", "type": "mc", "stemEn": "Why is the atmosphere critical to most life?", "stemEs": "¿Por qué la atmósfera es crítica para la mayoría de la vida?", "choices": [{"en": "It provides gases like oxygen and protects and warms Earth", "es": "Aporta gases como el oxígeno y protege y calienta la Tierra"}, {"en": "It has no effect on life", "es": "No tiene efecto en la vida"}, {"en": "It only causes storms", "es": "Solo causa tormentas"}, {"en": "It blocks all sunlight", "es": "Bloquea toda la luz del Sol"}], "answer": 0, "whyRightEn": "The atmosphere supplies oxygen, shields us from harmful rays, and keeps temperatures livable.", "whyRightEs": "La atmósfera aporta oxígeno, nos protege de rayos dañinos y mantiene temperaturas habitables.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.11b", "type": "mc", "stemEn": "Over long time spans, living things changed the atmosphere by:", "stemEs": "Durante largos períodos, los seres vivos cambiaron la atmósfera al:", "choices": [{"en": "Adding oxygen through photosynthesis", "es": "Agregar oxígeno mediante la fotosíntesis"}, {"en": "Removing all gases", "es": "Quitar todos los gases"}, {"en": "Creating the Moon", "es": "Crear la Luna"}, {"en": "Stopping the wind", "es": "Detener el viento"}], "answer": 0, "whyRightEn": "Early photosynthetic life released oxygen over billions of years, changing the atmosphere.", "whyRightEs": "La vida fotosintética temprana liberó oxígeno durante miles de millones de años y cambió la atmósfera.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.2c", "type": "mc", "stemEn": "Comets, asteroids, and meteors differ mainly because of:", "stemEs": "Los cometas, asteroides y meteoros se diferencian sobre todo por:", "choices": [{"en": "The materials they are made of", "es": "Los materiales de los que están hechos"}, {"en": "Their names only", "es": "Solo sus nombres"}, {"en": "Who discovered them", "es": "Quién los descubrió"}, {"en": "Their color in photos", "es": "Su color en las fotos"}], "answer": 0, "whyRightEn": "Their makeup (ice, rock, or metal) gives each type of body its characteristics.", "whyRightEs": "Su composición (hielo, roca o metal) da a cada tipo de cuerpo sus características.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9a", "type": "mc", "stemEn": "Fossils form best when an organism is:", "stemEs": "Los fósiles se forman mejor cuando un organismo se:", "choices": [{"en": "Buried quickly by sediment", "es": "Entierra rápido por sedimento"}, {"en": "Left in the open air", "es": "Deja al aire libre"}, {"en": "Burned in lava", "es": "Quema en la lava"}, {"en": "Eaten completely", "es": "Come por completo"}], "answer": 0, "whyRightEn": "Quick burial by sediment protects remains so they can become fossils.", "whyRightEs": "El entierro rápido por sedimento protege los restos para que puedan volverse fósiles.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.2a", "type": "fill", "stemEn": "Type the two-word name of the leading theory for how the universe began.", "stemEs": "Escribe el nombre de la teoría principal sobre cómo comenzó el universo.", "answers": ["big bang", "big bang theory", "el big bang", "teoria del big bang", "teoría del big bang"], "whyRightEn": "The big bang theory explains the origin and expansion of the universe.", "whyRightEs": "La teoría del Big Bang explica el origen y la expansión del universo."}, {"cat": "cosmos", "standard": "ES.9a", "type": "fill", "stemEn": "Type the word for the preserved remains or traces of ancient life (English or Spanish).", "stemEs": "Escribe la palabra para los restos o rastros conservados de vida antigua (inglés o español).", "answers": ["fossil", "fossils", "fosil", "fósil", "fosiles", "fósiles"], "whyRightEn": "A fossil is the preserved trace or remains of ancient life, usually in sedimentary rock.", "whyRightEs": "Un fósil es el rastro o los restos conservados de vida antigua, casi siempre en roca sedimentaria."}, {"cat": "cosmos", "standard": "ES.9b", "type": "mc", "stemEn": "If Layer A is below Layer B in undisturbed rock, then:", "stemEs": "Si la capa A está debajo de la capa B en roca sin alterar, entonces:", "choices": [{"en": "Layer A is older than Layer B", "es": "La capa A es más vieja que la capa B"}, {"en": "Layer A is younger than Layer B", "es": "La capa A es más joven que la capa B"}, {"en": "They are the same age", "es": "Tienen la misma edad"}, {"en": "Layer A must be igneous", "es": "La capa A debe ser ígnea"}], "answer": 0, "whyRightEn": "By superposition, deeper (lower) layers formed first and are older.", "whyRightEs": "Por superposición, las capas más profundas (de abajo) se formaron primero y son más viejas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.11b", "type": "mc", "stemEn": "A volcano erupting adds gases to the atmosphere. This shows:", "stemEs": "Un volcán en erupción agrega gases a la atmósfera. Esto muestra:", "choices": [{"en": "Geologic events can change atmospheric composition", "es": "Los eventos geológicos pueden cambiar la composición de la atmósfera"}, {"en": "Volcanoes have no effect on air", "es": "Los volcanes no afectan el aire"}, {"en": "The atmosphere never changes", "es": "La atmósfera nunca cambia"}, {"en": "Gases come only from plants", "es": "Los gases vienen solo de las plantas"}], "answer": 0, "whyRightEn": "Both biologic and geologic events, like eruptions, can change the gases in the atmosphere.", "whyRightEs": "Tanto eventos biológicos como geológicos, como las erupciones, cambian los gases de la atmósfera.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9c", "type": "mc", "stemEn": "After one half-life, how much of the original radioactive material is left?", "stemEs": "Después de una vida media, ¿cuánto queda del material radiactivo original?", "choices": [{"en": "One half", "es": "La mitad"}, {"en": "All of it", "es": "Todo"}, {"en": "None", "es": "Nada"}, {"en": "One quarter", "es": "Una cuarta parte"}], "answer": 0, "whyRightEn": "By definition, one half-life is the time for half of the material to decay, leaving half.", "whyRightEs": "Por definición, una vida media es el tiempo para que se desintegre la mitad, quedando la mitad.", "whyWrongEn": "One quarter is left after two half-lives.", "whyWrongEs": "Una cuarta parte queda después de dos vidas medias."}, {"cat": "resources", "standard": "ES.6b", "type": "mc", "stemEn": "Which is a renewable resource?", "stemEs": "¿Cuál es un recurso renovable?", "choices": [{"en": "Sunlight", "es": "La luz del Sol"}, {"en": "Coal", "es": "El carbón"}, {"en": "Oil", "es": "El petróleo"}, {"en": "Natural gas", "es": "El gas natural"}], "answer": 0, "whyRightEn": "Renewable resources like sunlight are replaced quickly by nature.", "whyRightEs": "Los recursos renovables como la luz del Sol se reemplazan rápido por la naturaleza.", "whyWrongEn": "Coal, oil, and gas are nonrenewable fossil fuels.", "whyWrongEs": "El carbón, el petróleo y el gas son combustibles fósiles no renovables."}, {"cat": "resources", "standard": "ES.6b", "type": "mc", "stemEn": "Which is a nonrenewable resource?", "stemEs": "¿Cuál es un recurso no renovable?", "choices": [{"en": "Coal", "es": "El carbón"}, {"en": "Wind", "es": "El viento"}, {"en": "Sunlight", "es": "La luz del Sol"}, {"en": "Flowing water", "es": "El agua que fluye"}], "answer": 0, "whyRightEn": "Coal takes millions of years to form, so it is nonrenewable.", "whyRightEs": "El carbón tarda millones de años en formarse, así que es no renovable.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6d", "type": "mc", "stemEn": "Burning fossil fuels releases carbon dioxide, which:", "stemEs": "Quemar combustibles fósiles libera dióxido de carbono, que:", "choices": [{"en": "Adds to the greenhouse effect and warms the climate", "es": "Aumenta el efecto invernadero y calienta el clima"}, {"en": "Cools the planet", "es": "Enfría el planeta"}, {"en": "Has no effect", "es": "No tiene efecto"}, {"en": "Makes more oxygen", "es": "Produce más oxígeno"}], "answer": 0, "whyRightEn": "Carbon dioxide traps heat, strengthening the greenhouse effect and warming the climate.", "whyRightEs": "El dióxido de carbono atrapa calor, fortalece el efecto invernadero y calienta el clima.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6a", "type": "mc", "stemEn": "Using Earth's resources always involves:", "stemEs": "Usar los recursos de la Tierra siempre implica:", "choices": [{"en": "Both benefits and environmental costs", "es": "Tanto beneficios como costos ambientales"}, {"en": "Only benefits", "es": "Solo beneficios"}, {"en": "Only harm", "es": "Solo daño"}, {"en": "No effects at all", "es": "Ningún efecto"}], "answer": 0, "whyRightEn": "Every resource choice has trade-offs: it helps people but can harm the environment.", "whyRightEs": "Cada decisión sobre recursos tiene ventajas y desventajas: ayuda a las personas pero puede dañar el ambiente.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.8b", "type": "mc", "stemEn": "Groundwater is:", "stemEs": "El agua subterránea es:", "choices": [{"en": "Fresh water stored underground between rock and soil", "es": "Agua dulce almacenada bajo tierra entre la roca y el suelo"}, {"en": "Salt water in the ocean", "es": "Agua salada del océano"}, {"en": "Water in clouds", "es": "Agua en las nubes"}, {"en": "Frozen water on mountains", "es": "Agua congelada en las montañas"}], "answer": 0, "whyRightEn": "Groundwater fills the tiny spaces in rock and soil underground and is a key freshwater supply.", "whyRightEs": "El agua subterránea llena los espacios pequeños en la roca y el suelo y es una fuente clave de agua dulce.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.8b", "type": "mc", "stemEn": "The water table is:", "stemEs": "El nivel freático es:", "choices": [{"en": "The top of the underground zone full of water", "es": "La parte superior de la zona subterránea llena de agua"}, {"en": "A table made of ice", "es": "Una mesa de hielo"}, {"en": "The ocean surface", "es": "La superficie del océano"}, {"en": "A kind of cloud", "es": "Un tipo de nube"}], "answer": 0, "whyRightEn": "The water table marks the top of the saturated zone where ground is full of water.", "whyRightEs": "El nivel freático marca la parte superior de la zona saturada donde el suelo está lleno de agua.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.8d", "type": "mc", "stemEn": "A watershed is:", "stemEs": "Una cuenca hidrográfica es:", "choices": [{"en": "All the land that drains into the same body of water", "es": "Toda la tierra que desemboca en el mismo cuerpo de agua"}, {"en": "A shed that stores water", "es": "Un cobertizo que guarda agua"}, {"en": "A single river only", "es": "Solo un río"}, {"en": "A type of rock", "es": "Un tipo de roca"}], "answer": 0, "whyRightEn": "A watershed is all the land where rain and streams drain into one river, lake, or bay.", "whyRightEs": "Una cuenca es toda la tierra donde la lluvia y los arroyos desembocan en un río, lago o bahía.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.10e", "type": "mc", "stemEn": "The Chesapeake Bay is an estuary, which means:", "stemEs": "La Bahía de Chesapeake es un estuario, lo que significa:", "choices": [{"en": "Fresh river water mixes with salty ocean water", "es": "El agua dulce de los ríos se mezcla con el agua salada del océano"}, {"en": "It is pure salt water", "es": "Es agua salada pura"}, {"en": "It has no living things", "es": "No tiene seres vivos"}, {"en": "It is frozen all year", "es": "Está congelada todo el año"}], "answer": 0, "whyRightEn": "In an estuary like the Chesapeake Bay, fresh and salt water mix, creating rich habitats.", "whyRightEs": "En un estuario como la Bahía de Chesapeake, el agua dulce y salada se mezclan, creando hábitats ricos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.10e", "type": "mc", "stemEn": "One human action that harms the Chesapeake Bay is:", "stemEs": "Una acción humana que daña la Bahía de Chesapeake es:", "choices": [{"en": "Runoff pollution from farms and cities", "es": "La contaminación del escurrimiento de granjas y ciudades"}, {"en": "Planting trees near streams", "es": "Plantar árboles cerca de los arroyos"}, {"en": "Reducing waste", "es": "Reducir los desechos"}, {"en": "Using less fertilizer", "es": "Usar menos fertilizante"}], "answer": 0, "whyRightEn": "Fertilizer and waste washing into the Bay cause pollution that harms its ecosystem.", "whyRightEs": "El fertilizante y los desechos que llegan a la bahía causan contaminación que daña su ecosistema.", "whyWrongEn": "Planting trees and reducing waste help the Bay.", "whyWrongEs": "Plantar árboles y reducir desechos ayudan a la bahía."}, {"cat": "resources", "standard": "ES.11d", "type": "mc", "stemEn": "The greenhouse effect is:", "stemEs": "El efecto invernadero es:", "choices": [{"en": "Gases trapping heat and keeping Earth warm", "es": "Gases que atrapan el calor y mantienen caliente la Tierra"}, {"en": "A building for plants only", "es": "Solo un edificio para plantas"}, {"en": "The Sun turning off", "es": "El Sol apagándose"}, {"en": "Ice covering Earth", "es": "Hielo cubriendo la Tierra"}], "answer": 0, "whyRightEn": "Greenhouse gases trap heat in the atmosphere; some is natural, but too much warms the planet.", "whyRightEs": "Los gases de efecto invernadero atrapan calor; algo es natural, pero demasiado calienta el planeta.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.12e", "type": "mc", "stemEn": "Climate change today is made faster mainly by:", "stemEs": "El cambio climático hoy se acelera principalmente por:", "choices": [{"en": "Humans burning fossil fuels", "es": "Los humanos quemando combustibles fósiles"}, {"en": "The Moon moving closer", "es": "La Luna acercándose"}, {"en": "Fewer stars in the sky", "es": "Menos estrellas en el cielo"}, {"en": "Slower Earth rotation", "es": "Una rotación más lenta de la Tierra"}], "answer": 0, "whyRightEn": "Burning fossil fuels adds carbon dioxide, which increases the greenhouse effect and warms the climate.", "whyRightEs": "Quemar combustibles fósiles agrega dióxido de carbono, que aumenta el efecto invernadero y calienta el clima.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6a", "type": "mc", "stemEn": "Conservation means:", "stemEs": "La conservación significa:", "choices": [{"en": "Using resources carefully so they last longer", "es": "Usar los recursos con cuidado para que duren más"}, {"en": "Using resources as fast as possible", "es": "Usar los recursos lo más rápido posible"}, {"en": "Throwing resources away", "es": "Tirar los recursos"}, {"en": "Never using any resources", "es": "Nunca usar ningún recurso"}], "answer": 0, "whyRightEn": "Conservation reduces waste so resources are available longer for people and nature.", "whyRightEs": "La conservación reduce el desperdicio para que los recursos duren más para las personas y la naturaleza.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6d", "type": "mc", "stemEn": "Which energy source produces the least air pollution?", "stemEs": "¿Qué fuente de energía produce menos contaminación del aire?", "choices": [{"en": "Solar power", "es": "La energía solar"}, {"en": "Burning coal", "es": "Quemar carbón"}, {"en": "Burning oil", "es": "Quemar petróleo"}, {"en": "Burning gas", "es": "Quemar gas"}], "answer": 0, "whyRightEn": "Solar power makes electricity without burning fuel, so it produces little air pollution.", "whyRightEs": "La energía solar produce electricidad sin quemar combustible, así que casi no contamina el aire.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6c", "type": "mc", "stemEn": "Coal mining in Virginia is an example of resource use that:", "stemEs": "La minería de carbón en Virginia es un ejemplo de uso de recursos que:", "choices": [{"en": "Affects both the environment and the economy", "es": "Afecta tanto el ambiente como la economía"}, {"en": "Has no cost or benefit", "es": "No tiene costo ni beneficio"}, {"en": "Only helps the environment", "es": "Solo ayuda al ambiente"}, {"en": "Only creates clean water", "es": "Solo crea agua limpia"}], "answer": 0, "whyRightEn": "Using Virginia resources like coal provides jobs and energy but can damage land and water.", "whyRightEs": "Usar recursos de Virginia como el carbón da empleos y energía pero puede dañar la tierra y el agua.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.11c", "type": "mc", "stemEn": "Which human action can stress the atmosphere?", "stemEs": "¿Qué acción humana puede estresar la atmósfera?", "choices": [{"en": "Releasing large amounts of pollution", "es": "Liberar grandes cantidades de contaminación"}, {"en": "Planting forests", "es": "Plantar bosques"}, {"en": "Using solar energy", "es": "Usar energía solar"}, {"en": "Saving electricity", "es": "Ahorrar electricidad"}], "answer": 0, "whyRightEn": "Pollution from factories and cars adds gases that stress the atmosphere's natural balance.", "whyRightEs": "La contaminación de fábricas y autos agrega gases que estresan el equilibrio natural de la atmósfera.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.10b", "type": "mc", "stemEn": "Melting ice and warming water are geologic occurrences that:", "stemEs": "El derretimiento del hielo y el calentamiento del agua son sucesos que:", "choices": [{"en": "Affect ocean dynamics and sea level", "es": "Afectan la dinámica del océano y el nivel del mar"}, {"en": "Have no effect on the ocean", "es": "No afectan el océano"}, {"en": "Make the ocean colder", "es": "Enfrían el océano"}, {"en": "Stop the tides", "es": "Detienen las mareas"}], "answer": 0, "whyRightEn": "Warming and melting change ocean temperature, currents, and can raise sea level.", "whyRightEs": "El calentamiento y el derretimiento cambian la temperatura y las corrientes del océano y pueden subir el nivel del mar.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6b", "type": "mc", "stemEn": "When choosing a resource, an important consideration is:", "stemEs": "Al elegir un recurso, una consideración importante es:", "choices": [{"en": "How fast it renews and its economic effects", "es": "Qué tan rápido se renueva y sus efectos económicos"}, {"en": "Only its color", "es": "Solo su color"}, {"en": "How pretty it looks", "es": "Qué tan bonito se ve"}, {"en": "Its name", "es": "Su nombre"}], "answer": 0, "whyRightEn": "People weigh availability, renewal rate, and cost when deciding how to use a resource.", "whyRightEs": "Las personas consideran la disponibilidad, la tasa de renovación y el costo al decidir cómo usar un recurso.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.8c", "type": "mc", "stemEn": "Heavy human water use during a dry summer can:", "stemEs": "El uso intenso de agua por los humanos en un verano seco puede:", "choices": [{"en": "Lower the water supply and quality", "es": "Reducir el suministro y la calidad del agua"}, {"en": "Have no effect on water", "es": "No afectar el agua"}, {"en": "Create more rain", "es": "Crear más lluvia"}, {"en": "Fill the oceans", "es": "Llenar los océanos"}], "answer": 0, "whyRightEn": "Weather and human usage together affect how much clean fresh water is available.", "whyRightEs": "El tiempo y el uso humano juntos afectan cuánta agua dulce limpia hay disponible.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.6b", "type": "fill", "stemEn": "Type the word describing resources like coal and oil that do NOT renew quickly (English or Spanish).", "stemEs": "Escribe la palabra que describe recursos como el carbón y el petróleo que NO se renuevan rápido (inglés o español).", "answers": ["nonrenewable", "non-renewable", "no renovable", "no renovables"], "whyRightEn": "Nonrenewable resources take millions of years to form, so they can run out.", "whyRightEs": "Los recursos no renovables tardan millones de años en formarse, así que se pueden agotar."}, {"cat": "resources", "standard": "ES.11d", "type": "fill", "stemEn": "Type the two-word term for gases trapping heat and keeping Earth warm (English or Spanish).", "stemEs": "Escribe el término para los gases que atrapan calor y mantienen caliente la Tierra (inglés o español).", "answers": ["greenhouse effect", "greenhouse", "efecto invernadero", "invernadero"], "whyRightEn": "The greenhouse effect keeps Earth warm; too much causes climate change.", "whyRightEs": "El efecto invernadero mantiene caliente la Tierra; demasiado causa el cambio climático."}, {"cat": "resources", "standard": "ES.6a", "type": "mc", "stemEn": "Recycling and using less energy are examples of:", "stemEs": "Reciclar y usar menos energía son ejemplos de:", "choices": [{"en": "Conservation", "es": "Conservación"}, {"en": "Pollution", "es": "Contaminación"}, {"en": "Erosion", "es": "Erosión"}, {"en": "Rotation", "es": "Rotación"}], "answer": 0, "whyRightEn": "Conservation includes actions that reduce waste and protect resources.", "whyRightEs": "La conservación incluye acciones que reducen el desperdicio y protegen los recursos.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.12e", "type": "mc", "stemEn": "Rising sea levels from a warming climate most threaten:", "stemEs": "La subida del nivel del mar por el calentamiento amenaza más a:", "choices": [{"en": "Low coastal areas and cities", "es": "Las zonas costeras bajas y las ciudades"}, {"en": "High mountains", "es": "Las montañas altas"}, {"en": "Deserts far inland", "es": "Los desiertos tierra adentro"}, {"en": "The Moon", "es": "La Luna"}], "answer": 0, "whyRightEn": "As oceans warm and ice melts, sea level rises and floods low-lying coasts first.", "whyRightEs": "Al calentarse los océanos y derretirse el hielo, el nivel del mar sube e inunda primero las costas bajas.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "resources", "standard": "ES.4b", "type": "mc", "stemEn": "Aluminum comes from a mineral ore. This shows minerals are important because:", "stemEs": "El aluminio viene de un mineral. Esto muestra que los minerales son importantes porque:", "choices": [{"en": "Their properties make them useful materials for people", "es": "Sus propiedades los hacen materiales útiles para las personas"}, {"en": "They are alive", "es": "Están vivos"}, {"en": "They have no use", "es": "No tienen uso"}, {"en": "They only exist in space", "es": "Solo existen en el espacio"}], "answer": 0, "whyRightEn": "We depend on minerals as ores and raw materials because of their useful properties.", "whyRightEs": "Dependemos de los minerales como menas y materias primas por sus propiedades útiles.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "space", "standard": "ES.12a", "type": "mc", "stemEn": "When warm air rises and cool air sinks in the atmosphere, this movement is called:", "stemEs": "Cuando el aire cálido sube y el frío baja en la atmósfera, ese movimiento se llama:", "choices": [{"en": "Convection", "es": "Convección"}, {"en": "Erosion", "es": "Erosión"}, {"en": "Superposition", "es": "Superposición"}, {"en": "Deposition", "es": "Sedimentación"}], "answer": 0, "whyRightEn": "Convection in the air moves heat and helps create wind and weather patterns.", "whyRightEs": "La convección en el aire mueve el calor y ayuda a crear el viento y los patrones del tiempo.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "rocks", "standard": "ES.5b", "type": "mc", "stemEn": "Which list shows the three main types of rock?", "stemEs": "¿Qué lista muestra los tres tipos principales de roca?", "choices": [{"en": "Igneous, sedimentary, metamorphic", "es": "Ígnea, sedimentaria, metamórfica"}, {"en": "Renewable, nonrenewable, solar", "es": "Renovable, no renovable, solar"}, {"en": "Nitrogen, oxygen, carbon", "es": "Nitrógeno, oxígeno, carbono"}, {"en": "Spring, summer, winter", "es": "Primavera, verano, invierno"}], "answer": 0, "whyRightEn": "The three main rock types are igneous, sedimentary, and metamorphic.", "whyRightEs": "Los tres tipos principales de roca son ígnea, sedimentaria y metamórfica.", "whyWrongEn": "", "whyWrongEs": ""}, {"cat": "cosmos", "standard": "ES.9c", "type": "mc", "stemEn": "Relative dating and absolute dating are most powerful when scientists:", "stemEs": "La datación relativa y la absoluta son más útiles cuando los científicos:", "choices": [{"en": "Use them together to date rocks and events", "es": "Las usan juntas para datar rocas y eventos"}, {"en": "Never use them", "es": "Nunca las usan"}, {"en": "Use only color", "es": "Usan solo el color"}, {"en": "Ignore the fossils", "es": "Ignoran los fósiles"}], "answer": 0, "whyRightEn": "Combining relative order with absolute ages gives the clearest picture of Earth's history.", "whyRightEs": "Combinar el orden relativo con las edades absolutas da la imagen más clara de la historia de la Tierra.", "whyWrongEn": "", "whyWrongEs": ""}];
+QUESTIONS.forEach((q,i)=>q.id="q"+i);
+
+const CATS=[
+ {id:"space",icon:"🪐",en:"Earth & Space",es:"La Tierra y el espacio",color:"var(--space)"},
+ {id:"rocks",icon:"⛰️",en:"Rocks & Materials",es:"Rocas y materiales",color:"var(--rocks)"},
+ {id:"cosmos",icon:"🌌",en:"Cosmos & Time",es:"Cosmos y tiempo",color:"var(--cosmos)"},
+ {id:"resources",icon:"💧",en:"Resources & People",es:"Recursos y personas",color:"var(--resources)"},
+];
+const CAT_BY={}; CATS.forEach(c=>CAT_BY[c.id]=c);
+
+/* ====================== UI STRINGS ====================== */
+const T={
+ streak:{en:"Streak",es:"Racha"}, stars:{en:"Stars",es:"Estrellas"}, examin:{en:"Test in",es:"Examen en"},
+ play:{en:"Play mixed",es:"Jugar mixto"}, vocab:{en:"Vocab",es:"Vocabulario"},
+ topics:{en:"Topics · Temas",es:"Temas · Topics"}, back:{en:"Back",es:"Atrás"},
+ next:{en:"Next",es:"Siguiente"}, prev:{en:"Back",es:"Atrás"},
+ settings:{en:"Settings",es:"Ajustes"}, darkmode:{en:"Dark mode 🌙",es:"Modo oscuro 🌙"},
+ sound2:{en:"Read-aloud sound 🔊",es:"Sonido de lectura 🔊"}, examdate:{en:"Test date (SOL)",es:"Fecha del examen (SOL)"},
+ voicespeed:{en:"Read-aloud speed",es:"Velocidad de lectura"}, close:{en:"Close",es:"Cerrar"}, save:{en:"Save",es:"Guardar"},
+ reset:{en:"Reset all progress",es:"Borrar todo el progreso"},
+ examhint:{en:"Set your Earth Science SOL test date to see the countdown.",es:"Pon la fecha de tu examen SOL para ver la cuenta regresiva."},
+ heroSub:{en:"Practice for your test. ¡Practica para tu examen!",es:"¡Practica para tu examen! Practice for your test."},
+ correct:{en:"Correct!",es:"¡Correcto!"}, notquite:{en:"Not quite",es:"Casi"},
+ answer:{en:"Answer",es:"Respuesta"}, typehere:{en:"Type your answer…",es:"Escribe tu respuesta…"},
+ check:{en:"Check",es:"Revisar"}, days:{en:"days",es:"días"}, setdate:{en:"Set date",es:"Poner fecha"},
+ playall:{en:"Play all topics",es:"Todos los temas"}, quiz:{en:"Quiz",es:"Examen"},
+ done:{en:"Great work!",es:"¡Buen trabajo!"}, again:{en:"Play again",es:"Jugar otra vez"}, home:{en:"Home",es:"Inicio"},
+ youscored:{en:"You scored",es:"Tu resultado"}, mastered:{en:"mastered",es:"dominado"},
+ leaveq:{en:"Leave this quiz? Your progress is saved.",es:"¿Salir del examen? Tu progreso se guarda."},
+ newbest:{en:"New level! ⭐",es:"¡Nuevo nivel! ⭐"}, keepgoing:{en:"Keep going!",es:"¡Sigue así!"},
+ card:{en:"Card",es:"Tarjeta"}, of:{en:"of",es:"de"},
+ tryagain:{en:"Try again",es:"Inténtalo otra vez"},
+ tryagainsub:{en:"Pick the correct answer to keep going.",es:"Elige la respuesta correcta para seguir."},
+ gotit:{en:"Got it!",es:"¡Lo lograste!"}, hint:{en:"Hint",es:"Pista"},
+};
+function t(k){return (T[k]&&T[k][LANG])||(T[k]&&T[k].en)||k;}
+
+/* ====================== STATE ====================== */
+const SK="geoquest_v1";
+const DEFAULT={stars:0,streak:0,lastDay:"",boxes:{},correct:{},examDate:"",lang:"en",sound:true,dark:false,rate:0.85};
+let S=load();
+let LANG=S.lang||"en";
+function load(){try{const r=localStorage.getItem(SK);return r?Object.assign({},DEFAULT,JSON.parse(r)):Object.assign({},DEFAULT);}catch(e){return Object.assign({},DEFAULT);}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+/* ====================== SPEECH ====================== */
+let VOICES=[];
+function loadVoices(){VOICES=window.speechSynthesis?speechSynthesis.getVoices():[];}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function pickVoice(lang){
+  const pref=lang==="es"?["es-US","es-MX","es-ES","es"]:["en-US","en-GB","en"];
+  for(const p of pref){const v=VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(p.toLowerCase()));if(v)return v;}
+  return null;
+}
+function speak(text,lang){
+  if(!S.sound||!window.speechSynthesis||!text)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/[*_]/g,""));
+  u.lang=lang==="es"?"es-US":"en-US";
+  const v=pickVoice(lang); if(v)u.voice=v;
+  u.rate=parseFloat(S.rate)||0.85;
+  speechSynthesis.speak(u);
+}
+function stripTags(h){const d=document.createElement("div");d.innerHTML=h;return d.textContent||"";}
+
+/* ====================== VOCAB HIGHLIGHT ====================== */
+const HL_TERMS=[];
+VOCAB.forEach(v=>{HL_TERMS.push(v.en);HL_TERMS.push(v.es.replace(/\s*\(.*?\)/,"").trim());});
+HL_TERMS.sort((a,b)=>b.length-a.length);
+const HL_RE=new RegExp("\\b("+HL_TERMS.map(esc).join("|")+")\\b","gi");
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function highlight(text){
+  let out=escHtml(text);
+  out=out.replace(HL_RE,m=>'<mark class="vocab">'+m+'</mark>');
+  return out;
+}
+
+/* ====================== LEITNER ENGINE ====================== */
+function box(id){return S.boxes[id]||1;}
+function dueScore(q){ // higher = more urgent
+  const b=box(q.id); const seen=S.correct[q.id]!==undefined;
+  if(!seen)return 100; // brand new
+  return 60/b + Math.random()*8;
+}
+function buildQueue(cat,n){
+  let pool=QUESTIONS.filter(q=>cat==="all"||q.cat===cat);
+  pool=pool.map(q=>({q,s:dueScore(q)})).sort((a,b)=>b.s-a.s);
+  const pick=pool.slice(0,n).map(o=>o.q);
+  // shuffle picked
+  for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]];}
+  return pick;
+}
+
+/* ====================== HOME RENDER ====================== */
+function applyLangUI(){
+  document.querySelectorAll("[data-t]").forEach(el=>{el.textContent=t(el.getAttribute("data-t"));});
+  document.getElementById("langEn").classList.toggle("on",LANG==="en");
+  document.getElementById("langEs").classList.toggle("on",LANG==="es");
+  document.getElementById("heroSub").textContent=t("heroSub");
+  document.documentElement.lang=LANG;
+}
+function lvlFromStars(s){return Math.floor(s/100)+1;}
+function renderHome(){
+  applyLangUI();
+  document.getElementById("stStreak").textContent="🔥 "+S.streak;
+  document.getElementById("stStars").textContent="⭐ "+S.stars;
+  const lvl=lvlFromStars(S.stars), into=S.stars%100;
+  document.getElementById("lvlLabel").textContent="Lv "+lvl;
+  document.getElementById("lvlStars").textContent=S.stars+"★";
+  document.getElementById("lvlBar").style.width=into+"%";
+  // exam
+  const ex=examDays();
+  const st=document.getElementById("stExam");
+  if(ex===null)st.textContent=t("setdate");
+  else if(ex<0)st.textContent="✓";
+  else st.textContent=ex+"d";
+  // cats
+  const g=document.getElementById("catGrid");g.innerHTML="";
+  CATS.forEach(c=>{
+    const total=QUESTIONS.filter(q=>q.cat===c.id).length;
+    const mastered=QUESTIONS.filter(q=>q.cat===c.id&&box(q.id)>=4).length;
+    const pct=total?Math.round(mastered/total*100):0;
+    const d=document.createElement("button");
+    d.className="cat";d.setAttribute("data-c",c.id);d.onclick=()=>startQuiz(c.id);
+    d.innerHTML='<div class="ic">'+c.icon+'</div><div class="nm">'+(LANG==="es"?c.es:c.en)+'</div>'+
+      '<div class="es">'+(LANG==="es"?c.en:c.es)+'</div>'+
+      '<div class="pg">'+pct+'% '+t("mastered")+'<div class="pgbar"><i style="width:'+pct+'%"></i></div></div>';
+    g.appendChild(d);
+  });
+}
+function examDays(){
+  if(!S.examDate)return null;
+  const d=new Date(S.examDate+"T00:00:00");const now=new Date();now.setHours(0,0,0,0);
+  return Math.round((d-now)/86400000);
+}
+
+/* ====================== SCREENS ====================== */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");window.scrollTo(0,0);}
+function showHome(){renderHome();show("scHome");}
+function confirmHome(){if(confirm(t("leaveq")))showHome();}
+
+/* ====================== QUIZ FLOW ====================== */
+let QUEUE=[],QI=0,QSTATE={correct:0,total:0,cat:"all"};
+let WRONG_THIS=false,FILL_TRIES=0;
+const SESSION_LEN=10;
+function startQuiz(cat){
+  QUEUE=buildQueue(cat,SESSION_LEN);QI=0;QSTATE={correct:0,total:0,cat:cat};
+  renderQuestion();show("scQuiz");
+}
+function renderQuestion(){
+  WRONG_THIS=false;FILL_TRIES=0;
+  const q=QUEUE[QI];const c=CAT_BY[q.cat];
+  document.getElementById("qCat").innerHTML='<span style="color:'+c.color+'">'+c.icon+'</span> '+(LANG==="es"?c.es:c.en);
+  document.getElementById("qCount").textContent=(QI+1)+" / "+QUEUE.length;
+  document.getElementById("qProg").style.width=(QI/QUEUE.length*100)+"%";
+  const card=document.getElementById("qCard");
+  const primEn=LANG==="en";
+  const stemP=primEn?q.stemEn:q.stemEs, stemS=primEn?q.stemEs:q.stemEn;
+  const langP=LANG, langS=primEn?"es":"en";
+  let h='<div class="stem-row"><div><div class="stem">'+highlight(stemP)+'</div>'+
+    '<div class="esline"><button class="spk sm" onclick="speak(this.dataset.x,\''+langS+'\')" data-x="'+escAttr(stemS)+'" aria-label="Read">🔊</button>'+
+    '<span class="stem-es">'+highlight(stemS)+'</span></div></div>'+
+    '<button class="spk" onclick="speak(this.dataset.x,\''+langP+'\')" data-x="'+escAttr(stemP)+'" aria-label="Read">🔊</button></div>';
+  if(q.type==="mc"){
+    h+='<div class="choices" id="choices">';
+    q.choices.forEach((ch,i)=>{
+      const cp=primEn?ch.en:ch.es, cs=primEn?ch.es:ch.en;
+      h+='<button class="choice" data-i="'+i+'" onclick="answerMC('+i+')"><span class="letter">'+"ABCD"[i]+'</span>'+
+         '<span class="ctext">'+escHtml(cp)+'<span class="ces">'+escHtml(cs)+'</span></span></button>';
+    });
+    h+='</div>';
+  }else{
+    h+='<div class="fillbox"><input id="fillInput" type="text" autocomplete="off" autocapitalize="none" placeholder="'+t("typehere")+'"></div>'+
+       '<button class="submitbtn" onclick="answerFill()">'+t("check")+'</button>';
+  }
+  h+='<div class="feedback" id="fb"></div>';
+  card.innerHTML=h;
+  if(q.type==="fill"){const fi=document.getElementById("fillInput");fi.addEventListener("keydown",e=>{if(e.key==="Enter")answerFill();});}
+  if(S.sound)setTimeout(()=>speak(stemP,langP),250);
+}
+function escAttr(s){return escHtml(s).replace(/"/g,"&quot;");}
+
+function answerMC(i){
+  const q=QUEUE[QI];const btns=[...document.querySelectorAll("#choices .choice")];
+  if(!btns.length||btns[i].disabled)return;
+  if(document.querySelector("#choices .choice.correct"))return; // already solved
+  if(i===q.answer){
+    btns[i].classList.add("correct");
+    btns.forEach(b=>b.disabled=true);
+    grade(q,!WRONG_THIS);            // first-try correct?
+  }else{
+    btns[i].classList.add("wrong");btns[i].classList.add("dim");btns[i].disabled=true;
+    WRONG_THIS=true;
+    showRetry(q,false);             // do NOT reveal the answer; let them try again
+    if(S.sound)speak(t("tryagain"),LANG);
+  }
+}
+function answerFill(){
+  const q=QUEUE[QI];const inp=document.getElementById("fillInput");if(!inp||inp.disabled)return;
+  const val=norm(inp.value);
+  if(!val)return;
+  const ok=q.answers.some(a=>norm(a)===val||val.includes(norm(a))||(norm(a).includes(val)&&val.length>2));
+  if(ok){
+    inp.disabled=true;inp.style.borderColor="var(--good)";
+    const sb=document.querySelector(".submitbtn");if(sb)sb.style.display="none";
+    grade(q,!WRONG_THIS);
+  }else{
+    WRONG_THIS=true;FILL_TRIES++;
+    inp.style.borderColor="var(--bad)";
+    showRetry(q,FILL_TRIES>=2);      // after 2 misses, show a hint so ELL students aren't stuck
+    if(inp.focus)inp.focus();
+    if(S.sound)speak(t("tryagain"),LANG);
+  }
+}
+function norm(s){return (s||"").toLowerCase().trim().replace(/[.,!¡¿?]/g,"").replace(/\s+/g," ");}
+function showRetry(q,showHint){
+  const fb=document.getElementById("fb");
+  fb.className="feedback show no";
+  let h='<div class="ftag">🔁 '+t("tryagain")+'</div>'+
+        '<div style="font-size:14px;color:var(--ink-dim)">'+t("tryagainsub")+'</div>';
+  if(showHint&&q.type==="fill"){
+    h+='<div style="margin-top:9px;font-weight:800">💡 '+t("hint")+': <mark class="vocab">'+escHtml(q.answers[0])+'</mark></div>';
+  }
+  fb.innerHTML=h;
+}
+function grade(q,firstTry){
+  // Leitner update: only advance the box if solved on the first try
+  let b=box(q.id);
+  if(firstTry)b=Math.min(5,b+1);else b=Math.max(1,b-1);
+  S.boxes[q.id]=b;S.correct[q.id]=(S.correct[q.id]||0)+(firstTry?1:0);
+  QSTATE.total++;
+  if(firstTry){QSTATE.correct++;addStars(10);bumpStreak();}else{addStars(3);}
+  save();
+  showFeedback(q,firstTry);
+}
+function showFeedback(q,firstTry){
+  const fb=document.getElementById("fb");
+  const primEn=LANG==="en";
+  const wrP=primEn?q.whyRightEn:q.whyRightEs, wrS=primEn?q.whyRightEs:q.whyRightEn;
+  const langS=primEn?"es":"en";
+  fb.className="feedback show ok";
+  const tag=firstTry?("✅ "+t("correct")):("🎯 "+t("gotit"));
+  let h='<div class="ftag">'+tag+
+        '<button class="spk sm" style="margin-left:auto" onclick="speak(this.dataset.x,\''+LANG+'\')" data-x="'+escAttr(wrP)+'" aria-label="Read">🔊</button></div>';
+  h+='<div>'+highlight(wrP)+'</div>';
+  h+='<span class="fes">'+highlight(wrS)+'</span>';
+  fb.innerHTML=h;
+  const nb=document.createElement("button");nb.className="nextbtn";
+  nb.textContent=(QI+1<QUEUE.length)?(t("next")+" ›"):("🏁 "+t("done"));
+  nb.onclick=nextQ;fb.appendChild(nb);
+  document.getElementById("qProg").style.width=((QI+1)/QUEUE.length*100)+"%";
+  if(S.sound)setTimeout(()=>speak(wrP,LANG),400);
+}
+function nextQ(){QI++;if(QI<QUEUE.length)renderQuestion();else finishQuiz();}
+
+function addStars(n){S.stars+=n;save();}
+function bumpStreak(){
+  const today=new Date().toISOString().slice(0,10);
+  if(S.lastDay===today)return;
+  const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  S.streak=(S.lastDay===y)?S.streak+1:1;
+  S.lastDay=today;save();
+}
+
+function finishQuiz(){
+  speechSynthesis&&speechSynthesis.cancel();
+  const pct=QSTATE.total?Math.round(QSTATE.correct/QSTATE.total*100):0;
+  const emoji=pct>=90?"🏆":pct>=70?"🎉":pct>=50?"👍":"💪";
+  const before=lvlFromStars(S.stars-QSTATE.correct*10),after=lvlFromStars(S.stars);
+  const leveled=after>before;
+  const body=document.getElementById("resBody");
+  body.innerHTML='<div class="big">'+emoji+'</div><h2>'+t("done")+'</h2>'+
+    '<div class="score">'+pct+'%</div>'+
+    '<div class="sub">'+t("youscored")+" "+QSTATE.correct+" / "+QSTATE.total+'</div>'+
+    (leveled?'<div style="margin-top:12px;font-weight:800;color:var(--star)">'+t("newbest")+' Lv '+after+'</div>':'')+
+    '<div class="rrow"><button class="home" onclick="showHome()">🏠 '+t("home")+'</button>'+
+    '<button class="again" onclick="startQuiz(\''+QSTATE.cat+'\')">🔁 '+t("again")+'</button></div>';
+  show("scResults");
+  renderHome();
+}
+
+/* ====================== VOCAB FLOW ====================== */
+let VDECK=[],VI=0;
+function startVocab(cat){
+  VDECK=VOCAB.map((v,i)=>({v,i})).filter(o=>cat==="all"||o.v.cat===cat);
+  VI=0;renderVocab();show("scVocab");
+}
+function renderVocab(){
+  const {v}=VDECK[VI];const c=CAT_BY[v.cat];
+  document.getElementById("vCatName").innerHTML='<span style="color:'+c.color+'">'+c.icon+'</span> '+(LANG==="es"?c.es:c.en);
+  document.getElementById("vCount").textContent=(VI+1)+" / "+VDECK.length;
+  const primEn=LANG==="en";
+  const termP=primEn?v.en:v.es, termS=primEn?v.es:v.en;
+  const defP=primEn?v.defEn:v.defEs, defS=primEn?v.defEs:v.defEn;
+  const langS=primEn?"es":"en";
+  document.getElementById("vCard").innerHTML=
+    '<div class="vic">'+v.icon+'</div>'+
+    '<div class="vterm">'+escHtml(termP)+' <button class="spk sm" style="vertical-align:middle" onclick="speak(this.dataset.x,\''+LANG+'\')" data-x="'+escAttr(termP)+'" aria-label="Read">🔊</button></div>'+
+    '<div class="vterm-es">'+escHtml(termS)+'</div>'+
+    '<div class="vdef">'+escHtml(defP)+
+      '<span class="ves">'+escHtml(defS)+' <button class="spk sm" style="vertical-align:middle" onclick="speak(this.dataset.x,\''+langS+'\')" data-x="'+escAttr(defS)+'" aria-label="Read">🔊</button></span></div>';
+  document.getElementById("vMeta").textContent=t("card")+" "+(VI+1)+" "+t("of")+" "+VDECK.length;
+  if(S.sound)setTimeout(()=>speak(termP+". "+defP,LANG),250);
+}
+function vocabNext(){VI=(VI+1)%VDECK.length;renderVocab();}
+function vocabPrev(){VI=(VI-1+VDECK.length)%VDECK.length;renderVocab();}
+
+/* ====================== LANG / SOUND / DARK ====================== */
+function setLang(l){LANG=l;S.lang=l;save();
+  // re-render current screen
+  applyLangUI();
+  if(document.getElementById("scHome").classList.contains("on"))renderHome();
+  else if(document.getElementById("scQuiz").classList.contains("on"))renderQuestion();
+  else if(document.getElementById("scVocab").classList.contains("on"))renderVocab();
+}
+function toggleSound(){S.sound=!S.sound;save();updateSoundBtns();if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();toast(S.sound?"🔊 On":"🔇 Off");}
+function updateSoundBtns(){const ic=S.sound?"🔊":"🔇";document.getElementById("soundBtn").textContent=ic;const s2=document.getElementById("soundBtn2");if(s2)s2.textContent=ic;}
+function toggleDark(){S.dark=!S.dark;save();document.body.classList.toggle("dark",S.dark);document.getElementById("darkBtn").textContent=S.dark?"🌙":"☀️";}
+
+/* ====================== SETTINGS / EXAM MODALS ====================== */
+function openSettings(){document.getElementById("examInput").value=S.examDate||"";document.getElementById("rateInput").value=S.rate;document.getElementById("darkBtn").textContent=S.dark?"🌙":"☀️";updateSoundBtns();document.getElementById("setModal").classList.add("on");}
+function closeSettings(){document.getElementById("setModal").classList.remove("on");}
+function saveSettings2(){S.examDate=document.getElementById("examInput").value;S.rate=document.getElementById("rateInput").value;save();closeSettings();renderHome();toast("✓ "+t("save"));}
+function openExam(){document.getElementById("examInput2").value=S.examDate||"";document.getElementById("examModal").classList.add("on");}
+function closeExam(){document.getElementById("examModal").classList.remove("on");}
+function saveExam(){S.examDate=document.getElementById("examInput2").value;save();closeExam();renderHome();}
+function resetProgress(){if(confirm("Reset all stars, streaks, and progress?")){S=Object.assign({},DEFAULT);S.lang=LANG;save();closeSettings();renderHome();toast("✓ Reset");}}
+
+/* ====================== TOAST ====================== */
+let toastTimer;
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1600);}
+
+/* ====================== INIT ====================== */
+function init(){
+  document.body.classList.toggle("dark",!!S.dark);
+  updateSoundBtns();
+  renderHome();
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,4390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🧬 Biology Quest — VA SOL Prep</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Biology Quest">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+/* ==================================================================
+   BIOLOGY QUEST — DUOLINGO-STYLE THEME
+   Mirrors Augustine-Lessons.html visual language; biology accents.
+   ================================================================== */
+:root {
+  --duo-green: #58CC02;
+  --duo-green-dark: #58A700;
+  --duo-green-light: #89E219;
+  --duo-green-bg: #D7FFB8;
+  --duo-blue: #1CB0F6;
+  --duo-blue-dark: #1899D6;
+  --duo-purple: #CE82FF;
+  --duo-gold: #FFC800;
+  --duo-orange: #FF9600;
+  --duo-red: #FF4B4B;
+  --duo-red-dark: #EA2B2B;
+  --duo-gray: #AFAFAF;
+  --duo-gray-light: #E5E5E5;
+  --duo-gray-lighter: #F7F7F7;
+  --duo-dark: #3C3C3C;
+  --duo-bg: #FFF;
+  --font: -apple-system, BlinkMacSystemFont, "Nunito", "Segoe UI Rounded", "Segoe UI", Roboto, Arial, sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--duo-bg);
+  color: var(--duo-dark);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; padding: 0; }
+input, textarea { font-family: inherit; }
+
+/* ==================================================================
+   TOP BAR — hearts, gems, streak, xp
+   ================================================================== */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--duo-bg);
+  border-bottom: 2px solid var(--duo-gray-light);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.tb-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tb-hearts { color: var(--duo-red); }
+.tb-gems { color: var(--duo-blue); }
+.tb-streak { color: var(--duo-orange); }
+.tb-xp { color: var(--duo-green); }
+.tb-stat .emoji { font-size: 1.2rem; }
+.tb-menu-btn {
+  background: var(--duo-gray-lighter);
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+/* ==================================================================
+   VIEWS
+   ================================================================== */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ==================================================================
+   PATH (HOME) VIEW — vertical zigzag skill path
+   ================================================================== */
+.path-view {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 16px 90px;
+}
+.path-hero {
+  background: linear-gradient(135deg, var(--duo-green) 0%, var(--duo-green-light) 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--duo-green-dark);
+}
+.path-hero h1 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+.path-hero p {
+  margin: 0;
+  font-size: 0.88rem;
+  opacity: 0.95;
+}
+.path-hero-mascot {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Quest / Free Practice toggle */
+.mode-toggle-wrap {
+  display: flex;
+  background: var(--duo-gray-lighter);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 8px;
+  border: 2px solid var(--duo-gray-light);
+}
+.mode-toggle-btn {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.82rem;
+  color: var(--duo-gray);
+  letter-spacing: 0.3px;
+}
+.mode-toggle-btn.active {
+  background: var(--duo-green);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--duo-green-dark);
+}
+.mode-toggle-btn.free.active {
+  background: var(--duo-purple);
+  box-shadow: 0 2px 0 #9C5BDB;
+}
+.mode-toggle-hint {
+  font-size: 0.78rem;
+  color: var(--duo-gray);
+  text-align: center;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+/* Unit headers */
+.unit-section { margin: 28px 0 16px; }
+.unit-header {
+  background: var(--duo-dark);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 0 #2A2A2A;
+  margin-bottom: 22px;
+}
+.unit-header-icon {
+  font-size: 1.85rem;
+  background: rgba(255,255,255,0.15);
+  width: 50px; height: 50px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.unit-header-info { flex: 1; min-width: 0; }
+.unit-header-sub {
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  font-weight: 700;
+}
+.unit-header-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.unit-header-progress {
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: var(--duo-green);
+  color: var(--duo-dark);
+  padding: 6px 11px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+  flex-shrink: 0;
+}
+
+/* Zigzag skill path */
+.skill-path {
+  position: relative;
+  padding: 12px 0;
+}
+.skill-node {
+  position: relative;
+  width: 92px;
+  margin: 14px auto;
+  display: block;
+  cursor: pointer;
+  transition: transform 0.15s;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.skill-node:active { transform: translateY(3px); }
+.skill-node:nth-child(odd)  { transform: translateX(-80px); }
+.skill-node:nth-child(even) { transform: translateX(80px); }
+.skill-node:nth-child(3n)   { transform: translateX(35px); }
+.skill-node:nth-child(5n)   { transform: translateX(-35px); }
+.skill-node:active:nth-child(odd)  { transform: translateX(-80px) translateY(3px); }
+.skill-node:active:nth-child(even) { transform: translateX(80px) translateY(3px); }
+.skill-node:active:nth-child(3n)   { transform: translateX(35px) translateY(3px); }
+.skill-node:active:nth-child(5n)   { transform: translateX(-35px) translateY(3px); }
+
+.skill-bubble {
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  position: relative;
+  background: var(--duo-green);
+  box-shadow: 0 6px 0 var(--duo-green-dark);
+  transition: transform 0.1s;
+  margin: 0 auto;
+}
+.skill-node.locked .skill-bubble {
+  background: var(--duo-gray-light);
+  box-shadow: 0 6px 0 var(--duo-gray);
+  filter: grayscale(0.7);
+  opacity: 0.65;
+}
+.skill-node.current .skill-bubble {
+  animation: bounce 1s infinite;
+  box-shadow: 0 6px 0 var(--duo-green-dark), 0 0 0 4px #fff, 0 0 0 6px var(--duo-green);
+}
+.skill-node.mastered .skill-bubble {
+  background: var(--duo-gold);
+  box-shadow: 0 6px 0 #D6A400;
+}
+.skill-node.mastered::after {
+  content: "👑";
+  position: absolute;
+  top: -8px; right: 6px;
+  font-size: 1.4rem;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.skill-label {
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--duo-dark);
+  font-weight: 800;
+  margin-top: 8px;
+  opacity: 0.85;
+  display: block;
+  line-height: 1.25;
+  max-width: 110px;
+  word-wrap: break-word;
+  margin-left: auto;
+  margin-right: auto;
+}
+.skill-node.locked .skill-label { opacity: 0.45; }
+.skill-crowns {
+  display: block;
+  font-size: 0.78rem;
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+.skill-node.current::after {
+  content: "START";
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--duo-green);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* In free mode, locked nodes get a tappable purple look */
+.path-view.free-mode .skill-node.locked .skill-bubble {
+  background: var(--duo-purple);
+  box-shadow: 0 6px 0 #9C5BDB;
+  filter: none;
+  opacity: 1;
+}
+.path-view.free-mode .skill-node.locked .skill-label { opacity: 0.85; }
+
+/* Three-mode "Quick Practice" cards above units */
+.qp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.qp-card {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.1s;
+}
+.qp-card:hover { border-color: var(--duo-blue); }
+.qp-card:active { transform: translateY(2px); border-bottom-width: 2px; }
+.qp-card-icon { font-size: 1.5rem; }
+.qp-card-title { font-weight: 900; font-size: 0.9rem; color: var(--duo-dark); margin-top: 4px; }
+.qp-card-desc { font-size: 0.74rem; color: var(--duo-gray); font-weight: 700; line-height: 1.3; margin-top: 2px; }
+.qp-card.featured {
+  background: linear-gradient(135deg, var(--duo-blue) 0%, var(--duo-blue-dark) 100%);
+  border-color: var(--duo-blue-dark);
+  border-bottom-color: var(--duo-blue-dark);
+  color: #fff;
+  grid-column: 1 / -1;
+}
+.qp-card.featured .qp-card-title,
+.qp-card.featured .qp-card-desc { color: #fff; }
+.qp-card.featured .qp-card-desc { opacity: 0.92; }
+.qp-card.featured:hover { border-color: var(--duo-blue-dark); }
+
+/* ==================================================================
+   LESSON VIEW
+   ================================================================== */
+.lesson-view {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.lesson-top {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--duo-gray-light);
+  background: #fff;
+  position: sticky; top: 0; z-index: 10;
+}
+.lesson-close {
+  font-size: 1.6rem;
+  color: var(--duo-gray);
+  padding: 6px;
+  border-radius: 8px;
+}
+.lesson-close:hover { background: var(--duo-gray-lighter); }
+.lesson-progress-outer {
+  flex: 1;
+  background: var(--duo-gray-light);
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lesson-progress-inner {
+  height: 100%;
+  background: var(--duo-green);
+  width: 0%;
+  border-radius: 8px;
+  transition: width 0.4s;
+  position: relative;
+}
+.lesson-progress-inner::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px; right: 3px;
+  height: 4px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 4px;
+}
+.lesson-hearts {
+  color: var(--duo-red);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1rem;
+}
+
+.lesson-body {
+  flex: 1;
+  padding: 22px 18px 18px;
+  max-width: 640px;
+  margin: 0 auto;
+  width: 100%;
+}
+.lesson-prompt-label {
+  font-size: 0.85rem;
+  color: var(--duo-gray);
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.lesson-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.lesson-mascot {
+  flex-shrink: 0;
+  width: 60px; height: 60px;
+  font-size: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lesson-bubble {
+  flex: 1;
+  background: var(--duo-gray-lighter);
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 16px;
+  padding: 14px 18px;
+  position: relative;
+  font-size: 1.04rem;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.lesson-bubble::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 18px;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 10px solid var(--duo-gray-light);
+}
+.lesson-standard-pill {
+  display: inline-block;
+  background: var(--duo-blue);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+/* Answer options */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.option-btn {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 14px;
+  padding: 14px 14px;
+  font-size: 0.98rem;
+  color: var(--duo-dark);
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 0.1s, background 0.1s;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  line-height: 1.3;
+}
+.option-btn:hover { border-color: var(--duo-blue); }
+.option-btn.selected {
+  border-color: var(--duo-blue);
+  background: #DDF4FF;
+  color: var(--duo-blue-dark);
+}
+.option-btn.correct {
+  border-color: var(--duo-green);
+  background: var(--duo-green-bg);
+  color: var(--duo-green-dark);
+}
+.option-btn.wrong {
+  border-color: var(--duo-red);
+  background: #FFDFE0;
+  color: var(--duo-red-dark);
+}
+.option-btn:disabled { cursor: not-allowed; }
+
+/* Typed answer */
+.typed-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 1.05rem;
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 14px;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--duo-dark);
+  background: var(--duo-gray-lighter);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.typed-input:focus {
+  border-color: var(--duo-blue);
+  background: #fff;
+}
+.short-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  border: 2px solid var(--duo-gray-light);
+  border-radius: 14px;
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--duo-dark);
+  background: var(--duo-gray-lighter);
+  outline: none;
+  resize: vertical;
+  line-height: 1.45;
+}
+.short-textarea:focus {
+  border-color: var(--duo-blue);
+  background: #fff;
+}
+.short-rubric {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.short-rubric-pill {
+  background: var(--duo-gray-lighter);
+  border: 2px solid var(--duo-gray-light);
+  color: var(--duo-gray);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+}
+.short-rubric-pill.hit {
+  background: var(--duo-green-bg);
+  border-color: var(--duo-green);
+  color: var(--duo-green-dark);
+}
+
+/* Bottom action bar */
+.lesson-bottom {
+  background: #fff;
+  border-top: 2px solid var(--duo-gray-light);
+  padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+.lesson-bottom.correct { background: var(--duo-green-bg); border-top-color: var(--duo-green); }
+.lesson-bottom.wrong   { background: #FFDFE0; border-top-color: var(--duo-red); }
+.feedback-msg {
+  max-width: 640px; margin: 0 auto 8px;
+  font-weight: 900;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.feedback-msg.correct { color: var(--duo-green-dark); }
+.feedback-msg.wrong { color: var(--duo-red-dark); }
+.feedback-explain {
+  max-width: 640px;
+  margin: 0 auto 12px;
+  font-size: 0.9rem;
+  color: var(--duo-dark);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.feedback-explain strong { color: var(--duo-green-dark); }
+.feedback-explain.wrong-explain { color: var(--duo-red-dark); }
+.feedback-explain.wrong-explain strong { color: var(--duo-green-dark); }
+.feedback-correct-line {
+  max-width: 640px;
+  margin: 0 auto 8px;
+  font-size: 0.92rem;
+  color: var(--duo-red-dark);
+  font-weight: 700;
+}
+.feedback-correct-line strong { color: var(--duo-green-dark); }
+
+/* 3D Button */
+.duo-btn {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 22px;
+  background: var(--duo-green);
+  color: #fff;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--duo-green-dark);
+  transition: all 0.08s;
+  font-family: inherit;
+  min-height: 54px;
+}
+.duo-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--duo-green-dark); }
+.duo-btn:disabled {
+  background: var(--duo-gray-light);
+  color: var(--duo-gray);
+  box-shadow: 0 4px 0 #D0D0D0;
+  cursor: not-allowed;
+}
+.duo-btn.secondary {
+  background: var(--duo-blue);
+  box-shadow: 0 4px 0 var(--duo-blue-dark);
+}
+.duo-btn.secondary:active { box-shadow: 0 2px 0 var(--duo-blue-dark); }
+.duo-btn.outline {
+  background: #fff;
+  color: var(--duo-blue);
+  border: 2px solid var(--duo-gray-light);
+  box-shadow: 0 4px 0 var(--duo-gray-light);
+}
+.duo-btn.outline:active { box-shadow: 0 2px 0 var(--duo-gray-light); }
+.duo-btn.danger {
+  background: var(--duo-red);
+  box-shadow: 0 4px 0 var(--duo-red-dark);
+}
+
+/* ==================================================================
+   RESULTS VIEW
+   ================================================================== */
+.results-view {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--duo-green) 0%, var(--duo-green-light) 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px 20px;
+  text-align: center;
+}
+.results-mascot {
+  font-size: 5rem;
+  margin-bottom: 10px;
+  animation: wiggle 1.2s ease-in-out;
+}
+@keyframes wiggle {
+  0% { transform: scale(0.5) rotate(-20deg); opacity: 0; }
+  50% { transform: scale(1.15) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.results-view h1 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin: 0 0 18px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.results-stars {
+  display: flex; gap: 6px;
+  margin-bottom: 18px;
+}
+.results-star {
+  font-size: 2.4rem;
+  filter: grayscale(1) brightness(1.5);
+  opacity: 0.5;
+  transition: all 0.4s;
+}
+.results-star.earned {
+  filter: none;
+  opacity: 1;
+  animation: starpop 0.6s ease-out;
+}
+@keyframes starpop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.results-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  max-width: 500px;
+  margin: 0 0 24px;
+  width: 100%;
+}
+.results-stat {
+  background: rgba(255,255,255,0.18);
+  border-radius: 14px;
+  padding: 12px 16px;
+  border: 2px solid rgba(255,255,255,0.25);
+}
+.results-stat-label {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+.results-stat-value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.results-view .duo-btn {
+  background: #fff;
+  color: var(--duo-green-dark);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+
+/* ==================================================================
+   OUT OF HEARTS
+   ================================================================== */
+.out-of-hearts {
+  padding: 30px 20px;
+  max-width: 440px;
+  margin: 0 auto;
+  text-align: center;
+}
+.out-hearts-icon {
+  font-size: 5rem;
+  margin: 20px 0;
+  animation: heartbreak 0.8s ease-out;
+}
+@keyframes heartbreak {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15) rotate(-10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.out-of-hearts h2 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--duo-red);
+  margin: 8px 0;
+}
+.out-of-hearts p {
+  color: var(--duo-gray);
+  font-weight: 600;
+  font-size: 0.96rem;
+  margin: 0 0 20px;
+}
+.out-hearts-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ==================================================================
+   SHOP
+   ================================================================== */
+.shop-view {
+  padding: 18px 16px 90px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.shop-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.shop-header .back { font-size: 1.4rem; color: var(--duo-gray); }
+.shop-header h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+.shop-gems-display {
+  margin-left: auto;
+  background: var(--duo-blue);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 1rem;
+  box-shadow: 0 3px 0 var(--duo-blue-dark);
+}
+.shop-item {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shop-item-icon {
+  font-size: 2rem;
+  width: 56px; height: 56px;
+  background: var(--duo-gray-lighter);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.shop-item-info { flex: 1; min-width: 0; }
+.shop-item-title { font-weight: 900; font-size: 1rem; margin-bottom: 2px; }
+.shop-item-desc { font-size: 0.82rem; color: var(--duo-gray); line-height: 1.4; }
+.shop-buy-btn {
+  background: var(--duo-blue);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.86rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--duo-blue-dark);
+  min-width: 70px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  font-family: inherit;
+  letter-spacing: 0.4px;
+}
+.shop-buy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--duo-blue-dark); }
+.shop-buy-btn:disabled {
+  background: var(--duo-gray-light);
+  color: var(--duo-gray);
+  box-shadow: 0 3px 0 #D0D0D0;
+}
+.shop-buy-btn.green {
+  background: var(--duo-green);
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+}
+.shop-buy-btn.green:active { box-shadow: 0 1px 0 var(--duo-green-dark); }
+
+/* ==================================================================
+   PROFILE
+   ================================================================== */
+.profile-view {
+  padding: 18px 16px 90px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.profile-card {
+  background: linear-gradient(135deg, var(--duo-green) 0%, var(--duo-green-light) 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--duo-green-dark);
+  margin-bottom: 18px;
+}
+.profile-mascot { font-size: 4rem; display: block; margin-bottom: 6px; }
+.profile-name { font-size: 1.25rem; font-weight: 900; margin-bottom: 2px; }
+.profile-level {
+  background: rgba(0,0,0,0.2);
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.profile-stat {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 14px;
+  padding: 13px;
+  text-align: center;
+}
+.profile-stat-label { font-size: 0.72rem; color: var(--duo-gray); font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+.profile-stat-value {
+  font-size: 1.55rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.profile-stat-value.green { color: var(--duo-green); }
+.profile-stat-value.orange { color: var(--duo-orange); }
+.profile-stat-value.blue { color: var(--duo-blue); }
+.profile-stat-value.red { color: var(--duo-red); }
+.profile-stat-value.gold { color: var(--duo-gold); }
+
+.xp-bar-outer {
+  background: rgba(0,0,0,0.2);
+  height: 14px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.xp-bar-inner {
+  height: 100%;
+  background: var(--duo-gold);
+  width: 0%;
+  border-radius: 8px;
+  transition: width 0.5s;
+}
+.xp-label {
+  font-size: 0.78rem;
+  margin-top: 6px;
+  font-weight: 700;
+  opacity: 0.95;
+}
+
+/* Exam date row */
+.exam-row {
+  background: #fff;
+  border: 2px solid var(--duo-gray-light);
+  border-bottom: 4px solid var(--duo-gray-light);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.exam-row label { font-size: 0.78rem; font-weight: 900; color: var(--duo-gray); letter-spacing: 0.5px; text-transform: uppercase; flex: 1; }
+.exam-row input {
+  font-family: inherit; font-weight: 800; color: var(--duo-dark);
+  border: 2px solid var(--duo-gray-light); border-radius: 10px;
+  padding: 6px 10px; font-size: 0.92rem; background: var(--duo-gray-lighter);
+}
+
+/* ==================================================================
+   MODALS
+   ================================================================== */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal.open { display: flex; animation: fadein 0.2s; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.modal-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 26px 22px 22px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.modal-card .emoji { font-size: 3.5rem; }
+.modal-card h2 { margin: 8px 0; font-size: 1.25rem; font-weight: 900; }
+.modal-card p { color: var(--duo-gray); margin: 0 0 16px; font-weight: 600; line-height: 1.45; }
+
+/* ==================================================================
+   BOTTOM NAV
+   ================================================================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 2px solid var(--duo-gray-light);
+  display: flex;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav.hidden { display: none; }
+.bnav-btn {
+  flex: 1;
+  padding: 12px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--duo-gray);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-family: inherit;
+  min-height: 58px;
+}
+.bnav-btn .bnav-icon { font-size: 1.4rem; }
+.bnav-btn.active { color: var(--duo-green); }
+
+/* Floating XP gain pop */
+.xp-pop {
+  position: fixed;
+  pointer-events: none;
+  font-weight: 900;
+  font-size: 1.3rem;
+  color: var(--duo-green);
+  animation: xp-pop 1.1s ease-out forwards;
+  z-index: 200;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.12);
+}
+@keyframes xp-pop {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-60px); }
+}
+
+.view.active.has-nav { padding-bottom: 80px; }
+
+/* ==================================================================
+   DARK MODE
+   ================================================================== */
+body.dark-mode {
+  --duo-bg: #131F24;
+  --duo-dark: #F7F7F7;
+  --duo-gray: #8795A1;
+  --duo-gray-light: #37464F;
+  --duo-gray-lighter: #1F2A30;
+  --duo-green-bg: rgba(88, 204, 2, 0.22);
+  --duo-blue-dark: #1282B2;
+  --duo-green-dark: #388700;
+  --duo-red-dark: #C43232;
+  background: #131F24;
+  color: #F7F7F7;
+}
+body.dark-mode .topbar { background: #131F24; border-bottom-color: #37464F; }
+body.dark-mode .tb-menu-btn { background: #1F2A30; color: #F7F7F7; }
+body.dark-mode .unit-header {
+  background: #1F2A30 !important;
+  color: #F7F7F7 !important;
+  box-shadow: 0 4px 0 #0C1418;
+  border: 1px solid #37464F;
+}
+body.dark-mode .unit-header-icon { background: rgba(255,255,255,0.1); color: #F7F7F7; }
+body.dark-mode .unit-header-sub { color: #8795A1; }
+body.dark-mode .unit-header-title { color: #F7F7F7; }
+body.dark-mode .skill-node { color: #F7F7F7; }
+body.dark-mode .skill-label { color: #F7F7F7 !important; opacity: 0.9; }
+body.dark-mode .skill-node.locked .skill-label { color: #93A0AA !important; opacity: 0.7; }
+body.dark-mode .skill-node.locked .skill-bubble {
+  background: #2A3740; box-shadow: 0 6px 0 #1C262C; filter: none;
+}
+body.dark-mode .path-view.free-mode .skill-node.locked .skill-bubble {
+  background: #CE82FF; box-shadow: 0 6px 0 #9C5BDB;
+}
+body.dark-mode .lesson-top { background: #131F24; border-bottom-color: #37464F; }
+body.dark-mode .lesson-close { color: #8795A1; }
+body.dark-mode .lesson-close:hover { background: #1F2A30; }
+body.dark-mode .lesson-progress-outer { background: #37464F; }
+body.dark-mode .lesson-prompt-label { color: #8795A1; }
+body.dark-mode .lesson-bubble {
+  background: #1F2A30; border-color: #37464F; color: #F7F7F7;
+}
+body.dark-mode .lesson-bubble::before { border-right-color: #37464F; }
+body.dark-mode .option-btn {
+  background: #1F2A30; border-color: #37464F; border-bottom-color: #37464F; color: #F7F7F7;
+}
+body.dark-mode .option-btn:hover { border-color: #1CB0F6; }
+body.dark-mode .option-btn.selected {
+  background: rgba(28, 176, 246, 0.25); color: #90D7FA; border-color: #1CB0F6;
+}
+body.dark-mode .option-btn.correct {
+  background: rgba(88, 204, 2, 0.25); color: #A5E86A; border-color: #58CC02;
+}
+body.dark-mode .option-btn.wrong {
+  background: rgba(255, 75, 75, 0.25); color: #FF9A9A; border-color: #FF4B4B;
+}
+body.dark-mode .typed-input,
+body.dark-mode .short-textarea {
+  background: #1F2A30; border-color: #37464F; color: #F7F7F7;
+}
+body.dark-mode .lesson-bottom { background: #131F24; border-top-color: #37464F; }
+body.dark-mode .lesson-bottom.correct { background: rgba(88, 204, 2, 0.14); border-top-color: #58CC02; }
+body.dark-mode .lesson-bottom.wrong { background: rgba(255, 75, 75, 0.14); border-top-color: #FF4B4B; }
+body.dark-mode .feedback-msg.correct { color: #A5E86A; }
+body.dark-mode .feedback-msg.wrong { color: #FF9A9A; }
+body.dark-mode .feedback-correct-line { color: #FF9A9A; }
+body.dark-mode .feedback-correct-line strong { color: #A5E86A; }
+body.dark-mode .feedback-explain { color: #E5E5E5; }
+body.dark-mode .feedback-explain strong { color: #A5E86A; }
+body.dark-mode .duo-btn.outline {
+  background: #1F2A30; color: #F7F7F7; border-color: #37464F; box-shadow: 0 4px 0 #37464F;
+}
+body.dark-mode .duo-btn:disabled { background: #37464F; color: #8795A1; box-shadow: 0 4px 0 #2A3740; }
+body.dark-mode .out-of-hearts h2 { color: #FF8585; }
+body.dark-mode .out-of-hearts p { color: #8795A1; }
+body.dark-mode .results-view { color: #fff; }
+body.dark-mode .results-view .duo-btn {
+  background: #F7F7F7; color: #388700; box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+}
+body.dark-mode .shop-item {
+  background: #1F2A30; border-color: #37464F; border-bottom-color: #37464F;
+}
+body.dark-mode .shop-item-icon { background: #2A3740; }
+body.dark-mode .shop-item-title { color: #F7F7F7; }
+body.dark-mode .shop-item-desc { color: #8795A1; }
+body.dark-mode .shop-header h2 { color: #F7F7F7; }
+body.dark-mode .shop-header .back { color: #8795A1; }
+body.dark-mode .profile-stat {
+  background: #1F2A30; border-color: #37464F; border-bottom-color: #37464F;
+}
+body.dark-mode .profile-stat-label { color: #8795A1; }
+body.dark-mode .exam-row { background: #1F2A30; border-color: #37464F; border-bottom-color: #37464F; }
+body.dark-mode .exam-row label { color: #8795A1; }
+body.dark-mode .exam-row input { background: #2A3740; border-color: #37464F; color: #F7F7F7; }
+body.dark-mode .bottom-nav { background: #131F24; border-top-color: #37464F; }
+body.dark-mode .bnav-btn { color: #8795A1; }
+body.dark-mode .bnav-btn.active { color: #58CC02; }
+body.dark-mode .modal-card { background: #1F2A30; color: #F7F7F7; }
+body.dark-mode .modal-card h2 { color: #F7F7F7; }
+body.dark-mode .modal-card p { color: #8795A1; }
+body.dark-mode .qp-card { background: #1F2A30; border-color: #37464F; border-bottom-color: #37464F; }
+body.dark-mode .qp-card .qp-card-title { color: #F7F7F7; }
+body.dark-mode .qp-card .qp-card-desc { color: #8795A1; }
+body.dark-mode .mode-toggle-wrap { background: #1F2A30; border-color: #37464F; }
+body.dark-mode .mode-toggle-btn { color: #8795A1; }
+body.dark-mode .short-rubric-pill { background: #1F2A30; border-color: #37464F; color: #8795A1; }
+body.dark-mode .short-rubric-pill.hit { background: rgba(88, 204, 2, 0.25); border-color: #58CC02; color: #A5E86A; }
+
+/* Mobile niceties — Canvas iframe (~900px) friendly */
+@media (max-width: 420px) {
+  .options-grid { grid-template-columns: 1fr; }
+  .skill-node:nth-child(odd)  { transform: translateX(-50px); }
+  .skill-node:nth-child(even) { transform: translateX(50px); }
+  .skill-node:nth-child(3n)   { transform: translateX(20px); }
+  .skill-node:nth-child(5n)   { transform: translateX(-20px); }
+  .skill-node:active:nth-child(odd)  { transform: translateX(-50px) translateY(3px); }
+  .skill-node:active:nth-child(even) { transform: translateX(50px) translateY(3px); }
+  .skill-node:active:nth-child(3n)   { transform: translateX(20px) translateY(3px); }
+  .skill-node:active:nth-child(5n)   { transform: translateX(-20px) translateY(3px); }
+}
+</style>
+</head>
+<body>
+
+<script>
+  // Pre-paint theme to avoid flash — default LIGHT (biology classes typically classroom-lit)
+  try {
+    const savedTheme = localStorage.getItem("biology_quest_v1_theme");
+    if (savedTheme === "dark") document.body.classList.add("dark-mode");
+  } catch (e) {}
+</script>
+
+<!-- =================================================================
+     TOP BAR
+     ================================================================= -->
+<div class="topbar" id="topbar">
+  <div class="tb-stat tb-hearts" onclick="showHeartsModal()" title="Hearts">
+    <span class="emoji">❤️</span><span id="tbHearts">5</span>
+  </div>
+  <div class="tb-stat tb-gems" onclick="showView('shopView')" title="Gems">
+    <span class="emoji">💎</span><span id="tbGems">0</span>
+  </div>
+  <div class="tb-stat tb-streak" title="Day streak">
+    <span class="emoji">🔥</span><span id="tbStreak">0</span>
+  </div>
+  <div class="tb-stat tb-xp" title="Total XP">
+    <span class="emoji">⚡</span><span id="tbXP">0</span>
+  </div>
+  <button class="tb-menu-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Light / Dark mode" style="margin-left:auto;">🌙</button>
+  <button class="tb-menu-btn" id="soundToggleBtn" onclick="toggleSound()" title="Sound on / off">🔊</button>
+</div>
+
+<!-- =================================================================
+     PATH VIEW (HOME)
+     ================================================================= -->
+<section class="view active has-nav" id="pathView">
+  <div class="path-view">
+    <div class="path-hero">
+      <span class="path-hero-mascot">🧬</span>
+      <h1>Biology Quest — VA SOL</h1>
+      <p>Master the Virginia Biology SOL one lesson at a time. Build a streak, earn crowns, and ace the test.</p>
+    </div>
+    <div class="mode-toggle-wrap" role="tablist" aria-label="Mode">
+      <button class="mode-toggle-btn active" id="modeQuestBtn" onclick="setFreeMode(false)">🗺️ Quest</button>
+      <button class="mode-toggle-btn free" id="modeFreeBtn" onclick="setFreeMode(true)">🎯 Free Practice</button>
+    </div>
+    <div class="mode-toggle-hint" id="modeHint">Quest Mode — finish each lesson to unlock the next.</div>
+
+    <div class="qp-row">
+      <button class="qp-card featured" onclick="startMixedSession('weak')">
+        <div class="qp-card-icon">🎯</div>
+        <div class="qp-card-title">Watch Outs</div>
+        <div class="qp-card-desc">Practice the questions you missed or felt shaky on. Strongest review.</div>
+      </button>
+      <button class="qp-card" onclick="startMixedSession('blueprint')">
+        <div class="qp-card-icon">⚡</div>
+        <div class="qp-card-title">Quick Mix</div>
+        <div class="qp-card-desc">Short blueprint-weighted set. Mistakes come back.</div>
+      </button>
+      <button class="qp-card" onclick="startMixedSession('full')">
+        <div class="qp-card-icon">📝</div>
+        <div class="qp-card-title">Full Practice</div>
+        <div class="qp-card-desc">45 questions, real test mix.</div>
+      </button>
+    </div>
+
+    <div id="unitsContainer"></div>
+  </div>
+</section>
+
+<!-- =================================================================
+     LESSON VIEW
+     ================================================================= -->
+<section class="view" id="lessonView">
+  <div class="lesson-view">
+    <div class="lesson-top">
+      <button class="lesson-close" onclick="exitLessonConfirm()" aria-label="Close lesson">✕</button>
+      <div class="lesson-progress-outer"><div class="lesson-progress-inner" id="lessonProgress"></div></div>
+      <div class="lesson-hearts"><span>❤️</span><span id="lessonHearts">5</span></div>
+    </div>
+    <div class="lesson-body" id="lessonBody"></div>
+    <div class="lesson-bottom" id="lessonBottom">
+      <button class="duo-btn" id="lessonBtn" onclick="handleLessonBtn()" disabled>Check</button>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================
+     RESULTS VIEW
+     ================================================================= -->
+<section class="view" id="resultsView">
+  <div class="results-view" id="resultsContent"></div>
+</section>
+
+<!-- =================================================================
+     OUT OF HEARTS
+     ================================================================= -->
+<section class="view" id="noHeartsView">
+  <div class="out-of-hearts">
+    <div class="out-hearts-icon">💔</div>
+    <h2>You're out of hearts!</h2>
+    <p id="noHeartsMsg">Hearts regenerate every 15 minutes. Or spend gems to refill instantly.</p>
+    <div class="out-hearts-actions">
+      <button class="duo-btn secondary" onclick="buyHeartRefill()">💎 Refill for 350</button>
+      <button class="duo-btn outline" onclick="showView('pathView')">Back to Path</button>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================
+     SHOP
+     ================================================================= -->
+<section class="view has-nav" id="shopView">
+  <div class="shop-view">
+    <div class="shop-header">
+      <button class="back" onclick="showView('pathView')">←</button>
+      <h2>Shop</h2>
+      <div class="shop-gems-display"><span>💎</span> <span id="shopGems">0</span></div>
+    </div>
+    <div class="shop-item">
+      <div class="shop-item-icon">❤️</div>
+      <div class="shop-item-info">
+        <div class="shop-item-title">Refill Hearts</div>
+        <div class="shop-item-desc">Instantly fill all 5 hearts so you can keep practicing.</div>
+      </div>
+      <button class="shop-buy-btn" id="buyHeartsBtn" onclick="buyHeartRefill()">350 💎</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-item-icon">⚡</div>
+      <div class="shop-item-info">
+        <div class="shop-item-title">2× XP Boost</div>
+        <div class="shop-item-desc">Double the XP on your next lesson.</div>
+      </div>
+      <button class="shop-buy-btn green" id="buyBoostBtn" onclick="buyXpBoost()">200 💎</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-item-icon">🛡️</div>
+      <div class="shop-item-info">
+        <div class="shop-item-title">Streak Freeze</div>
+        <div class="shop-item-desc">Protects your streak for one missed day.</div>
+      </div>
+      <button class="shop-buy-btn green" id="buyFreezeBtn" onclick="buyStreakFreeze()">100 💎</button>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================
+     PROFILE
+     ================================================================= -->
+<section class="view has-nav" id="profileView">
+  <div class="profile-view">
+    <div class="profile-card">
+      <span class="profile-mascot">🧬</span>
+      <div class="profile-name" id="profileName">Bio Apprentice</div>
+      <div class="profile-level">LEVEL <span id="profileLevel">1</span></div>
+      <div class="xp-bar-outer"><div class="xp-bar-inner" id="profileXpBar"></div></div>
+      <div class="xp-label" id="profileXpLabel">0 / 100 XP</div>
+    </div>
+    <div class="exam-row">
+      <label for="examDateInput">Exam date</label>
+      <input type="date" id="examDateInput" oninput="setExamDate(this.value)">
+    </div>
+    <div class="profile-stats-grid">
+      <div class="profile-stat">
+        <div class="profile-stat-label">Total XP</div>
+        <div class="profile-stat-value green" id="statTotalXP">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Day Streak</div>
+        <div class="profile-stat-value orange" id="statStreak">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Crowns</div>
+        <div class="profile-stat-value gold" id="statCrowns">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Lessons Done</div>
+        <div class="profile-stat-value" id="statLessons">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Mastered</div>
+        <div class="profile-stat-value green" id="statMastered">0</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Items Practiced</div>
+        <div class="profile-stat-value blue" id="statItems">0</div>
+      </div>
+    </div>
+    <button class="duo-btn outline" onclick="confirmReset()">Reset all progress</button>
+  </div>
+</section>
+
+<!-- =================================================================
+     BOTTOM NAV
+     ================================================================= -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="bnav-btn active" data-target="pathView" onclick="navTo('pathView')">
+    <span class="bnav-icon">🗺️</span><span>Learn</span>
+  </button>
+  <button class="bnav-btn" data-target="shopView" onclick="navTo('shopView')">
+    <span class="bnav-icon">🛒</span><span>Shop</span>
+  </button>
+  <button class="bnav-btn" data-target="profileView" onclick="navTo('profileView')">
+    <span class="bnav-icon">👤</span><span>Profile</span>
+  </button>
+</div>
+
+<!-- Hearts modal -->
+<div class="modal" id="heartsModal">
+  <div class="modal-card">
+    <div class="emoji">❤️</div>
+    <h2 id="heartsModalTitle">5 Hearts</h2>
+    <p id="heartsModalMsg">You have 5 hearts. Lose one per wrong answer. They regenerate over time.</p>
+    <button class="duo-btn" onclick="closeModal()">OK</button>
+  </div>
+</div>
+
+<!-- Reset confirm modal -->
+<div class="modal" id="resetModal">
+  <div class="modal-card">
+    <div class="emoji">⚠️</div>
+    <h2>Reset everything?</h2>
+    <p>This will clear all your XP, streak, gems, crowns, and lesson progress. This can't be undone.</p>
+    <div style="display: flex; gap: 10px;">
+      <button class="duo-btn outline" style="flex: 1;" onclick="closeModal()">Cancel</button>
+      <button class="duo-btn danger" style="flex: 1;" onclick="doReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   BIOLOGY QUEST — APP LOGIC
+   Single-file vanilla JS. Sections:
+     1. CATEGORIES + UNITS + SKILL CONFIG
+     2. QUESTION BANK (mc / fillItem / shortItem helpers, then items)
+     3. STATE + STORAGE
+     4. PATH RENDER + UNLOCK LOGIC
+     5. LESSON ENGINE
+     6. MIXED MODES (Watch Outs / Quick Mix / Full Practice)
+     7. RESULTS / SHOP / PROFILE
+     8. SOUND (Web Audio, no external files)
+     9. BOOT
+   ===================================================================== */
+
+/* =====================================================================
+   1. CATEGORIES + UNITS
+   ===================================================================== */
+const CATEGORIES = [
+  {
+    id: "molecular",
+    name: "Life at the Molecular and Cellular Level",
+    friendlyName: "Molecules & Cells",
+    icon: "🔬",
+    officialItems: 17,
+    standards: ["BIO.2 a-e", "BIO.3 a-e", "BIO.5 a-b"]
+  },
+  {
+    id: "systems",
+    name: "Life at the Systems and Organisms Level",
+    friendlyName: "Microbes & Living Things",
+    icon: "🦠",
+    officialItems: 11,
+    standards: ["BIO.4 a-e", "BIO.6 a-f"]
+  },
+  {
+    id: "interactions",
+    name: "Interactions of Life Forms and Ecosystem Dynamics",
+    friendlyName: "Genetics, Change & Ecosystems",
+    icon: "🌎",
+    officialItems: 17,
+    standards: ["BIO.5 c-e", "BIO.7 a-d", "BIO.8 a-d"]
+  }
+];
+const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+/* SKILLS — units of practice. Each skill maps to a category + standard prefixes.
+   Items with `standard` matching any prefix (startsWith) are pulled into that skill. */
+const SKILLS = [
+  // Unit 1 — Molecules & Cells
+  { id: "1-1", unit: 1, category: "molecular", name: "Water & Macromolecules", icon: "💧",
+    prefixes: ["BIO.2a", "BIO.2b"] },
+  { id: "1-2", unit: 1, category: "molecular", name: "Enzymes & Energy", icon: "⚡",
+    prefixes: ["BIO.2c", "BIO.2e"] },
+  { id: "1-3", unit: 1, category: "molecular", name: "Cells & Organelles", icon: "🔬",
+    prefixes: ["BIO.3a", "BIO.3b", "BIO.3c"] },
+  { id: "1-4", unit: 1, category: "molecular", name: "Transport & Cell Cycle", icon: "🔄",
+    prefixes: ["BIO.3d", "BIO.3e"] },
+  { id: "1-5", unit: 1, category: "molecular", name: "DNA → Protein", icon: "🧬",
+    prefixes: ["BIO.2d", "BIO.5a", "BIO.5b"] },
+  // Unit 2 — Microbes & Living Things
+  { id: "2-1", unit: 2, category: "systems", name: "Viruses", icon: "🦠",
+    prefixes: ["BIO.4a", "BIO.4b"] },
+  { id: "2-2", unit: 2, category: "systems", name: "Bacteria & Germs", icon: "🧫",
+    prefixes: ["BIO.4c", "BIO.4d", "BIO.4e"] },
+  { id: "2-3", unit: 2, category: "systems", name: "Domains & Kingdoms", icon: "🌳",
+    prefixes: ["BIO.6a", "BIO.6b"] },
+  { id: "2-4", unit: 2, category: "systems", name: "Classification Evidence", icon: "🔍",
+    prefixes: ["BIO.6c", "BIO.6d", "BIO.6e", "BIO.6f"] },
+  // Unit 3 — Genetics, Change & Ecosystems
+  { id: "3-1", unit: 3, category: "interactions", name: "Inheritance", icon: "👨‍👩‍👧",
+    prefixes: ["BIO.5c", "BIO.5d"] },
+  { id: "3-2", unit: 3, category: "interactions", name: "Meiosis & Variation", icon: "➗",
+    prefixes: ["BIO.5e"] },
+  { id: "3-3", unit: 3, category: "interactions", name: "Evolution Evidence", icon: "🦴",
+    prefixes: ["BIO.7a", "BIO.7b"] },
+  { id: "3-4", unit: 3, category: "interactions", name: "Natural Selection", icon: "🐢",
+    prefixes: ["BIO.7c", "BIO.7d"] },
+  { id: "3-5", unit: 3, category: "interactions", name: "Populations & Cycles", icon: "♻️",
+    prefixes: ["BIO.8a", "BIO.8b"] },
+  { id: "3-6", unit: 3, category: "interactions", name: "Succession & Impact", icon: "🌱",
+    prefixes: ["BIO.8c", "BIO.8d"] }
+];
+const SKILL_MAP = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+
+const UNIT_INFO = {
+  1: { title: "Molecules & Cells",         subtitle: "Unit 1 · 17 SOL items",  icon: "🔬" },
+  2: { title: "Microbes & Living Things",  subtitle: "Unit 2 · 11 SOL items",  icon: "🦠" },
+  3: { title: "Genetics, Change & Ecosystems", subtitle: "Unit 3 · 17 SOL items", icon: "🌎" }
+};
+
+/* =====================================================================
+   2. QUESTION BANK — preserved unchanged from Codex Biology Project
+   144 items: 82 mc, 39 fill, 23 short
+   ===================================================================== */
+function mc(id, category, standard, stem, choices, correctIndex, whyRight, whyWrong) {
+  return { id, category, standard, type: "mc", label: "Pick one",
+    stem, choices, correctIndex, whyRight, whyWrong };
+}
+function fillItem(id, category, standard, stem, answers, modelAnswer, whyRight) {
+  return { id, category, standard, type: "fill", label: "Type it",
+    stem, answers, modelAnswer, whyRight };
+}
+function shortItem(id, category, standard, stem, rubric, modelAnswer) {
+  return { id, category, standard, type: "short", label: "Explain it",
+    stem, rubric, modelAnswer };
+}
+
+const CORE_ITEMS = [
+  {
+    id: "mol-mc-membrane",
+    category: "molecular",
+    standard: "BIO.3d",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which cell structure directly controls what enters and leaves the cell?",
+    choices: ["Nucleus", "Membrane", "Ribosome", "Cell wall"],
+    correctIndex: 1,
+    whyRight: "The cell membrane is selectively permeable, so it regulates movement into and out of the cell.",
+    whyWrong: {
+      0: "The nucleus stores DNA and directs cell activities, but it is not the main boundary for transport.",
+      2: "Ribosomes build proteins. They do not regulate transport across the cell edge.",
+      3: "A cell wall provides support, but it is not the cell's main selective barrier."
+    }
+  },
+  {
+    id: "mol-fill-osmosis",
+    category: "molecular",
+    standard: "BIO.3d",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the term for the diffusion of water across a selectively permeable membrane.",
+    answers: ["osmosis"],
+    modelAnswer: "osmosis",
+    whyRight: "Osmosis refers specifically to water moving across a membrane from higher to lower water concentration."
+  },
+  {
+    id: "mol-mc-enzyme",
+    category: "molecular",
+    standard: "BIO.2c",
+    type: "mc",
+    label: "Pick one",
+    stem: "A student cools an enzyme-driven reaction and notices the reaction slows. What is the best explanation?",
+    choices: [
+      "Lower temperature means fewer enzyme collisions",
+      "The enzyme turns into a lipid at low temperatures",
+      "Cooling causes the cell to make much more ATP",
+      "The enzyme loses all specificity when it is cooled"
+    ],
+    correctIndex: 0,
+    whyRight: "Lower temperature reduces kinetic energy, so enzymes and substrates collide less often and reactions slow down.",
+    whyWrong: {
+      1: "Temperature can affect shape and activity, but enzymes do not turn into lipids.",
+      2: "ATP is not automatically added just because the reaction is cooled.",
+      3: "Specificity depends on enzyme structure; cooling does not make enzymes broadly non-specific."
+    }
+  },
+  {
+    id: "mol-short-protein-synthesis",
+    category: "molecular",
+    standard: "BIO.2d",
+    type: "short",
+    label: "Explain it",
+    stem: "In one or two sentences, explain how information in DNA becomes part of a protein.",
+    rubric: [
+      { id: "dna", terms: ["DNA", "gene", "genetic code"] },
+      { id: "mrna", terms: ["mRNA", "RNA", "transcription"] },
+      { id: "ribosome", terms: ["ribosome", "translation", "amino acids", "protein"] }
+    ],
+    modelAnswer: "Cells use transcription to copy DNA information into mRNA, and ribosomes use that mRNA during translation to assemble amino acids into a protein."
+  },
+  {
+    id: "mol-mc-chloroplast",
+    category: "molecular",
+    standard: "BIO.2e",
+    type: "mc",
+    label: "Pick one",
+    stem: "Photosynthesis takes place mainly in which organelle?",
+    choices: ["Mitochondrion", "Chloroplast", "Nucleus", "Golgi apparatus"],
+    correctIndex: 1,
+    whyRight: "Chloroplasts contain chlorophyll and are the site of photosynthesis.",
+    whyWrong: {
+      0: "Mitochondria are associated with cellular respiration, not photosynthesis.",
+      2: "The nucleus stores genetic information rather than capturing light energy.",
+      3: "The Golgi apparatus packages and modifies materials; it does not carry out photosynthesis."
+    }
+  },
+  {
+    id: "mol-fill-thymine",
+    category: "molecular",
+    standard: "BIO.5a",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the DNA base that pairs with adenine.",
+    answers: ["thymine"],
+    modelAnswer: "thymine",
+    whyRight: "In DNA, adenine pairs with thymine. Uracil appears in RNA instead of thymine."
+  },
+  {
+    id: "mol-mc-water-polarity",
+    category: "molecular",
+    standard: "BIO.2a",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which property of water helps it dissolve many substances cells need?",
+    choices: ["Polarity", "Radioactivity", "Having DNA", "Low heat capacity"],
+    correctIndex: 0,
+    whyRight: "Water is polar, which helps it dissolve many ions and molecules needed for life processes.",
+    whyWrong: {
+      1: "Water is not useful to cells because it is radioactive.",
+      2: "DNA is not a property of water.",
+      3: "Water actually has a high heat capacity, which helps with temperature regulation."
+    }
+  },
+  {
+    id: "mol-fill-carbohydrate",
+    category: "molecular",
+    standard: "BIO.2b",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the macromolecule group that is a quick source of energy for cells.",
+    answers: ["carbohydrate", "carbohydrates"],
+    modelAnswer: "carbohydrates",
+    whyRight: "Carbohydrates are built from sugars and are commonly used for quick energy."
+  },
+  {
+    id: "mol-mc-lipid",
+    category: "molecular",
+    standard: "BIO.2b",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which macromolecule is best known for long-term energy storage and for helping make cell membranes?",
+    choices: ["Lipid", "Protein", "Nucleic acid", "Carbohydrate"],
+    correctIndex: 0,
+    whyRight: "Lipids store long-term energy and are a major part of cell membranes.",
+    whyWrong: {
+      1: "Proteins do many jobs in cells, but they are not the main long-term energy storage molecules.",
+      2: "Nucleic acids store genetic information.",
+      3: "Carbohydrates are more commonly associated with quick energy."
+    }
+  },
+  {
+    id: "mol-fill-amino-acid",
+    category: "molecular",
+    standard: "BIO.2b",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the building blocks that link together to make proteins.",
+    answers: ["amino acid", "amino acids"],
+    modelAnswer: "amino acids",
+    whyRight: "Proteins are polymers built from amino acid monomers."
+  },
+  {
+    id: "mol-mc-atp",
+    category: "molecular",
+    standard: "BIO.2e",
+    type: "mc",
+    label: "Pick one",
+    stem: "ATP is best described as:",
+    choices: [
+      "An energy-carrying molecule used by cells",
+      "A DNA-copying enzyme used by cells",
+      "A storage sugar built into cell walls",
+      "A virus-only nucleotide used in infection"
+    ],
+    correctIndex: 0,
+    whyRight: "ATP stores and transfers energy that cells can use for their life processes.",
+    whyWrong: {
+      1: "Enzymes may help reactions happen, but ATP is not itself an enzyme.",
+      2: "ATP is not a stored sugar in a cell wall.",
+      3: "ATP is used by living cells broadly, not only by viruses."
+    }
+  },
+  {
+    id: "mol-mc-diffusion",
+    category: "molecular",
+    standard: "BIO.3d",
+    type: "mc",
+    label: "Pick one",
+    stem: "Diffusion moves particles:",
+    choices: [
+      "From high concentration to low concentration without the cell using energy",
+      "From low concentration to high concentration without the cell using energy",
+      "Only through the nucleus",
+      "Only when ATP is broken down"
+    ],
+    correctIndex: 0,
+    whyRight: "Diffusion is passive movement down a concentration gradient.",
+    whyWrong: {
+      1: "Moving from low to high concentration usually needs energy.",
+      2: "Diffusion can happen across membranes; it is not limited to the nucleus.",
+      3: "ATP is not required for diffusion."
+    }
+  },
+  {
+    id: "mol-mc-active-transport",
+    category: "molecular",
+    standard: "BIO.3d",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which example is most likely to require active transport?",
+    choices: [
+      "Sodium ions pumped where their concentration is already high",
+      "Oxygen molecules moving into a cell down a concentration gradient",
+      "Water molecules crossing a membrane by osmosis",
+      "Carbon dioxide molecules diffusing out down a concentration gradient"
+    ],
+    correctIndex: 0,
+    whyRight: "Moving substances against a concentration gradient requires energy and is active transport.",
+    whyWrong: {
+      1: "Oxygen moving down its gradient is passive transport.",
+      2: "Osmosis is passive transport.",
+      3: "Carbon dioxide leaving by diffusion does not require ATP."
+    }
+  },
+  {
+    id: "mol-fill-mitosis",
+    category: "molecular",
+    standard: "BIO.3c",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the process of nuclear division that produces two genetically identical cells.",
+    answers: ["mitosis"],
+    modelAnswer: "mitosis",
+    whyRight: "Mitosis is the part of cell division that creates two genetically identical nuclei."
+  },
+  {
+    id: "mol-mc-cell-theory",
+    category: "molecular",
+    standard: "BIO.3a",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which statement is part of cell theory?",
+    choices: [
+      "All living things are made of one or more cells",
+      "All cells have a cell wall",
+      "Only animals are made of cells",
+      "Cells appear spontaneously from nonliving matter"
+    ],
+    correctIndex: 0,
+    whyRight: "Cell theory states that living things are made of cells and that cells come from preexisting cells.",
+    whyWrong: {
+      1: "Animal cells do not have cell walls.",
+      2: "Plants, fungi, bacteria, and many other organisms are also made of cells.",
+      3: "Cells do not appear spontaneously from nonliving matter."
+    }
+  },
+  {
+    id: "mol-short-specialization",
+    category: "molecular",
+    standard: "BIO.3e",
+    type: "short",
+    label: "Explain it",
+    stem: "Why do different cell types in the same organism have different shapes and numbers of organelles?",
+    rubric: [
+      { id: "structure", terms: ["shape", "structure", "form"] },
+      { id: "job", terms: ["function", "job", "role", "specialized"] },
+      { id: "multicellular", terms: ["organism", "multicellular", "different tasks", "division of labor"] }
+    ],
+    modelAnswer: "Different cell types are specialized for different jobs, so their structures and organelles are matched to the work they do in a multicellular organism."
+  },
+  {
+    id: "mol-mc-aerobic",
+    category: "molecular",
+    standard: "BIO.2e",
+    type: "mc",
+    label: "Pick one",
+    stem: "Compared with anaerobic processes, aerobic cellular respiration usually:",
+    choices: [
+      "Produces more ATP because oxygen is available",
+      "Happens only in chloroplasts",
+      "Requires no glucose",
+      "Stops matter from being rearranged in the cell"
+    ],
+    correctIndex: 0,
+    whyRight: "Aerobic respiration generally produces more ATP than anaerobic processes.",
+    whyWrong: {
+      1: "Cellular respiration mainly occurs in mitochondria, not chloroplasts.",
+      2: "Glucose is still an important fuel molecule.",
+      3: "Cellular respiration involves rearranging matter and transferring energy."
+    }
+  },
+  {
+    id: "mol-fill-codon",
+    category: "molecular",
+    standard: "BIO.2d",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the name for a three-base section of mRNA that codes for an amino acid.",
+    answers: ["codon", "codons"],
+    modelAnswer: "codon",
+    whyRight: "A codon is a three-base sequence in mRNA that helps determine which amino acid is added."
+  },
+  {
+    id: "sys-mc-virus-host",
+    category: "systems",
+    standard: "BIO.4a",
+    type: "mc",
+    label: "Pick one",
+    stem: "Why are viruses not considered fully living by most biologists?",
+    choices: [
+      "They need host cells to reproduce and metabolize",
+      "They are too small for many microscopes to show clearly",
+      "They are made only of carbohydrates and protein coats",
+      "They always contain DNA and RNA in the same particle"
+    ],
+    correctIndex: 0,
+    whyRight: "Viruses depend on host cells for metabolism and replication, which is why they are not classified as fully living organisms.",
+    whyWrong: {
+      1: "Viruses are very small, but size is not the reason they are not considered fully living.",
+      2: "Viruses contain nucleic acid and a protein coat, not only carbohydrates.",
+      3: "A virus typically contains either DNA or RNA, not both in the same virus particle."
+    }
+  },
+  {
+    id: "sys-fill-lytic",
+    category: "systems",
+    standard: "BIO.4b",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the viral cycle in which a virus quickly replicates and then bursts the host cell.",
+    answers: ["lytic cycle", "lytic"],
+    modelAnswer: "lytic cycle",
+    whyRight: "In the lytic cycle, the virus makes many copies and causes the host cell to burst, releasing new viruses."
+  },
+  {
+    id: "sys-mc-germ-theory",
+    category: "systems",
+    standard: "BIO.4e",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which observation best supports the germ theory of infectious disease?",
+    choices: [
+      "Infections drop when tools are sterilized",
+      "Muscle contractions rise when extra ATP is added",
+      "Oxygen output rises when plants get more light",
+      "Trait frequencies shift when parents are crossed"
+    ],
+    correctIndex: 0,
+    whyRight: "If sterilizing tools reduces infection, it supports the idea that microorganisms can cause disease.",
+    whyWrong: {
+      1: "This is true biology, but it does not address disease-causing microbes.",
+      2: "Photosynthesis is unrelated to the cause of infectious disease.",
+      3: "Inheritance concerns genetics, not evidence for germs causing infection."
+    }
+  },
+  {
+    id: "sys-mc-domain",
+    category: "systems",
+    standard: "BIO.6d",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which domain contains organisms with cells that have nuclei?",
+    choices: ["Bacteria", "Archaea", "Eukarya", "Viruses"],
+    correctIndex: 2,
+    whyRight: "Eukarya contains organisms whose cells have nuclei and membrane-bound organelles.",
+    whyWrong: {
+      0: "Bacteria are prokaryotes and do not have nuclei.",
+      1: "Archaea are also prokaryotes and do not have nuclei.",
+      3: "Viruses are not placed in a domain of cellular life."
+    }
+  },
+  {
+    id: "sys-short-cladogram",
+    category: "systems",
+    standard: "BIO.6a,b,f",
+    type: "short",
+    label: "Explain it",
+    stem: "Explain what it means if two organisms branch from the same recent point on a cladogram.",
+    rubric: [
+      { id: "ancestor", terms: ["common ancestor", "shared ancestor"] },
+      { id: "derived", terms: ["shared derived traits", "similar traits", "characteristics"] },
+      { id: "relationship", terms: ["closely related", "classification", "evolutionary relationship"] }
+    ],
+    modelAnswer: "If two organisms branch from the same recent point on a cladogram, they share a more recent common ancestor and are more closely related because they share more derived characteristics."
+  },
+  {
+    id: "sys-mc-bacteria-virus-structure",
+    category: "systems",
+    standard: "BIO.4c",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which statement correctly compares bacteria and viruses?",
+    choices: [
+      "Bacteria are cells, but viruses need a host",
+      "Viruses are larger and make all their own food",
+      "Bacteria reproduce only inside host cells",
+      "Viruses and bacteria both contain nuclei"
+    ],
+    correctIndex: 0,
+    whyRight: "Bacteria are cellular organisms, while viruses are not cells and depend on host cells to reproduce.",
+    whyWrong: {
+      1: "Viruses are usually smaller than bacteria and do not make their own food.",
+      2: "That describes viruses, not bacteria.",
+      3: "Bacteria do not have nuclei, and viruses are not cells."
+    }
+  },
+  {
+    id: "sys-fill-lysogenic",
+    category: "systems",
+    standard: "BIO.4b",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the viral cycle in which viral DNA stays inside the host before later becoming active.",
+    answers: ["lysogenic cycle", "lysogenic"],
+    modelAnswer: "lysogenic cycle",
+    whyRight: "In the lysogenic cycle, viral genetic material remains in the host cell before eventually entering the lytic cycle."
+  },
+  {
+    id: "sys-mc-antibiotics",
+    category: "systems",
+    standard: "BIO.4e",
+    type: "mc",
+    label: "Pick one",
+    stem: "Why do antibiotics usually not cure the flu?",
+    choices: [
+      "Flu is caused by viruses, not bacteria",
+      "Antibiotics mainly treat diseases in plants",
+      "Flu is caused by fungi, not microbes",
+      "Viruses have too many cell walls"
+    ],
+    correctIndex: 0,
+    whyRight: "Antibiotics target bacteria, but flu is caused by a virus.",
+    whyWrong: {
+      1: "Antibiotics are not limited to plant diseases.",
+      2: "The flu is not a fungal disease.",
+      3: "Viruses do not have cell walls."
+    }
+  },
+  {
+    id: "sys-mc-beneficial-bacteria",
+    category: "systems",
+    standard: "BIO.4d",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which is a helpful role that some bacteria play in ecosystems?",
+    choices: [
+      "Changing nitrogen into forms plants can use",
+      "Blocking decomposition across whole ecosystems",
+      "Shutting down photosynthesis in producers",
+      "Changing oxygen directly into DNA"
+    ],
+    correctIndex: 0,
+    whyRight: "Some bacteria help cycle nitrogen into forms living things can use.",
+    whyWrong: {
+      1: "Many bacteria actually help decomposition happen.",
+      2: "Bacteria do not stop all photosynthesis.",
+      3: "Oxygen is not turned into DNA by bacteria."
+    }
+  },
+  {
+    id: "sys-fill-binomial",
+    category: "systems",
+    standard: "BIO.6f",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the name for the two-word scientific naming system used for species.",
+    answers: ["binomial nomenclature"],
+    modelAnswer: "binomial nomenclature",
+    whyRight: "Binomial nomenclature gives each species a two-word scientific name: genus and species."
+  },
+  {
+    id: "sys-mc-fungi",
+    category: "systems",
+    standard: "BIO.6e",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which description best matches fungi?",
+    choices: [
+      "Eukaryotes that absorb nutrients from nearby matter",
+      "Prokaryotes that make their food using photosynthesis",
+      "Animals that move quickly and capture their food",
+      "Viruses that survive mainly in damp forest soil"
+    ],
+    correctIndex: 0,
+    whyRight: "Fungi are eukaryotes and get nutrients by absorption.",
+    whyWrong: {
+      1: "That does not describe fungi.",
+      2: "Fungi are not classified as animals.",
+      3: "Fungi are living organisms, not viruses."
+    }
+  },
+  {
+    id: "sys-mc-fossil-classification",
+    category: "systems",
+    standard: "BIO.6b",
+    type: "mc",
+    label: "Pick one",
+    stem: "How can fossils help scientists classify organisms?",
+    choices: [
+      "They show body structures that can be compared across species",
+      "They prove species have stayed exactly the same throughout time",
+      "They remove the need for any other evidence source",
+      "They show extinct organisms had no living relatives"
+    ],
+    correctIndex: 0,
+    whyRight: "Fossils provide evidence about structures and change over time that can be compared with living organisms.",
+    whyWrong: {
+      1: "Fossils often show that life has changed over time.",
+      2: "Scientists use many kinds of evidence, not fossils alone.",
+      3: "Fossils do not show that extinct organisms lacked related ancestors."
+    }
+  },
+  {
+    id: "int-mc-phenotype",
+    category: "interactions",
+    standard: "BIO.5c",
+    type: "mc",
+    label: "Pick one",
+    stem: "The visible expression of a trait, such as purple flowers or attached earlobes, is the organism's:",
+    choices: ["Genotype", "Phenotype", "Chromosome", "Mutation rate"],
+    correctIndex: 1,
+    whyRight: "Phenotype means the observable characteristics of an organism.",
+    whyWrong: {
+      0: "Genotype refers to the allele combination, not the visible trait itself.",
+      2: "Chromosomes carry genes, but they are not the name for observable traits.",
+      3: "Mutation rate describes how often mutations occur, not a specific trait outcome."
+    }
+  },
+  {
+    id: "int-short-meiosis",
+    category: "interactions",
+    standard: "BIO.5d",
+    type: "short",
+    label: "Explain it",
+    stem: "Explain one reason meiosis produces greater genetic variation than mitosis.",
+    rubric: [
+      { id: "crossing", terms: ["crossing over", "recombination"] },
+      { id: "assortment", terms: ["independent assortment", "random assortment"] },
+      { id: "gametes", terms: ["gametes", "different allele combinations", "variation"] }
+    ],
+    modelAnswer: "Meiosis creates greater variation because homologous chromosomes can cross over and assort independently, producing gametes with different allele combinations."
+  },
+  {
+    id: "int-mc-selection",
+    category: "interactions",
+    standard: "BIO.7c",
+    type: "mc",
+    label: "Pick one",
+    stem: "Why do bacteria with antibiotic resistance often become more common after antibiotics are used?",
+    choices: [
+      "Antibiotics force each bacterium to mutate the same way",
+      "Resistant bacteria survive and leave more offspring",
+      "Bacteria choose new traits when conditions get hard",
+      "Antibiotics make bacterial cells physically larger"
+    ],
+    correctIndex: 1,
+    whyRight: "Natural selection favors bacteria that already have resistance, so those survivors become a larger share of the population.",
+    whyWrong: {
+      0: "Mutations occur, but antibiotics do not intentionally create the same helpful mutation in every cell.",
+      2: "Organisms do not consciously choose adaptive traits.",
+      3: "Cell size is not the reason resistance spreads."
+    }
+  },
+  {
+    id: "int-fill-carrying-capacity",
+    category: "interactions",
+    standard: "BIO.8a",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the term for the maximum population size an ecosystem can support with its available resources.",
+    answers: ["carrying capacity"],
+    modelAnswer: "carrying capacity",
+    whyRight: "Carrying capacity is the limit on population size set by available resources and other environmental factors."
+  },
+  {
+    id: "int-mc-food-web",
+    category: "interactions",
+    standard: "BIO.8b",
+    type: "mc",
+    label: "Pick one",
+    stem: "In a food web, arrows point in the direction of:",
+    choices: ["Predator movement", "Energy transfer", "Population size", "Water flow"],
+    correctIndex: 1,
+    whyRight: "Food web arrows show the direction energy moves from one organism to the next.",
+    whyWrong: {
+      0: "Predators may move, but the arrows are tracking energy, not motion.",
+      2: "Population size is not what the arrows represent.",
+      3: "Water flow belongs to a different system."
+    }
+  },
+  {
+    id: "int-short-carbon",
+    category: "interactions",
+    standard: "BIO.8b,d",
+    type: "short",
+    label: "Explain it",
+    stem: "Explain how deforestation can affect both the carbon cycle and ecosystem stability.",
+    rubric: [
+      { id: "photosynthesis", terms: ["photosynthesis", "plants", "producers", "trees"] },
+      { id: "co2", terms: ["carbon dioxide", "CO2", "less carbon stored", "more carbon in the atmosphere"] },
+      { id: "ecosystem", terms: ["habitat", "ecosystem", "biodiversity", "stability", "species"] }
+    ],
+    modelAnswer: "Deforestation removes producers that take in carbon dioxide through photosynthesis, so less carbon is stored in biomass and more remains in the atmosphere. It also destroys habitat and can reduce biodiversity and ecosystem stability."
+  },
+  {
+    id: "int-fill-genotype",
+    category: "interactions",
+    standard: "BIO.5c",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the term for an organism's allele combination for a trait.",
+    answers: ["genotype"],
+    modelAnswer: "genotype",
+    whyRight: "Genotype is the allele combination an organism carries for a trait."
+  },
+  {
+    id: "int-mc-punnett",
+    category: "interactions",
+    standard: "BIO.5c",
+    type: "mc",
+    label: "Pick one",
+    stem: "Two heterozygous parents for a trait are crossed: Bb x Bb. What is the chance of a bb offspring?",
+    choices: ["25%", "50%", "75%", "100%"],
+    correctIndex: 0,
+    whyRight: "A Punnett square for Bb x Bb gives BB, Bb, Bb, and bb, so one out of four is bb.",
+    whyWrong: {
+      1: "Two of the four outcomes are heterozygous, not recessive.",
+      2: "Three of the four outcomes show the dominant phenotype, but not the bb genotype.",
+      3: "Only one of the four outcomes is bb."
+    }
+  },
+  {
+    id: "int-mc-mutation-variation",
+    category: "interactions",
+    standard: "BIO.5c,d",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which process introduces new genetic variation into a population?",
+    choices: ["Mutation", "Sweating", "Photosynthesis", "Diffusion"],
+    correctIndex: 0,
+    whyRight: "Mutations change DNA sequences and can introduce new variation into populations.",
+    whyWrong: {
+      1: "Sweating helps with homeostasis, not new genetic variation.",
+      2: "Photosynthesis transfers energy but does not directly create new DNA variation.",
+      3: "Diffusion is movement of particles, not a source of new alleles."
+    }
+  },
+  {
+    id: "int-short-gene-flow",
+    category: "interactions",
+    standard: "BIO.5c",
+    type: "short",
+    label: "Explain it",
+    stem: "How can gene flow change the traits seen in a population?",
+    rubric: [
+      { id: "movementGenes", terms: ["genes move", "alleles move", "movement of individuals", "migration"] },
+      { id: "betweenPops", terms: ["between populations", "from one population to another"] },
+      { id: "variation", terms: ["variation", "trait frequencies", "gene pool", "more or less common"] }
+    ],
+    modelAnswer: "Gene flow happens when individuals or their alleles move between populations. This can add new alleles to a population and change how common certain traits are."
+  },
+  {
+    id: "int-mc-crispr",
+    category: "interactions",
+    standard: "BIO.5e",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which statement best describes CRISPR?",
+    choices: [
+      "A DNA-editing tool used by scientists",
+      "A membrane-transport process in cells",
+      "A fossil-dating method in geology",
+      "A mitosis stage in the cell cycle"
+    ],
+    correctIndex: 0,
+    whyRight: "CRISPR is a gene-editing tool that can be used to alter DNA sequences.",
+    whyWrong: {
+      1: "CRISPR is not a membrane transport process.",
+      2: "It is not a way to determine fossil age.",
+      3: "CRISPR is not part of mitosis."
+    }
+  },
+  {
+    id: "int-mc-relative-dating",
+    category: "interactions",
+    standard: "BIO.7a",
+    type: "mc",
+    label: "Pick one",
+    stem: "If two fossils are found in undisturbed rock layers, which fossil is usually older?",
+    choices: [
+      "The fossil in the deeper layer",
+      "The fossil in the top layer",
+      "They must be exactly the same age",
+      "The brighter-looking fossil"
+    ],
+    correctIndex: 0,
+    whyRight: "In relative dating, deeper undisturbed layers are generally older than layers above them.",
+    whyWrong: {
+      1: "Top layers are usually younger in undisturbed rock.",
+      2: "Different layers usually formed at different times.",
+      3: "Appearance alone does not determine fossil age."
+    }
+  },
+  {
+    id: "int-fill-natural-selection",
+    category: "interactions",
+    standard: "BIO.7c",
+    type: "fill",
+    label: "Type it",
+    stem: "Type the process in which helpful inherited traits become more common in a population over generations.",
+    answers: ["natural selection"],
+    modelAnswer: "natural selection",
+    whyRight: "Natural selection causes traits that improve survival or reproduction to become more common over time."
+  },
+  {
+    id: "int-mc-populations-evolve",
+    category: "interactions",
+    standard: "BIO.7b,c",
+    type: "mc",
+    label: "Pick one",
+    stem: "Which statement best describes how evolution works?",
+    choices: [
+      "Populations evolve over time, not individual organisms",
+      "Individual organisms evolve because they need a new trait",
+      "Evolution happens only after human interference",
+      "Every member of a species changes at the same time"
+    ],
+    correctIndex: 0,
+    whyRight: "Evolution describes changes in populations over generations, not changes within one individual lifetime.",
+    whyWrong: {
+      1: "Need alone does not cause inherited changes in an individual.",
+      2: "Evolution can happen without human involvement.",
+      3: "Trait frequencies change across generations, not all at once."
+    }
+  },
+  {
+    id: "int-short-speciation",
+    category: "interactions",
+    standard: "BIO.7d",
+    type: "short",
+    label: "Explain it",
+    stem: "How can one population split into two species over time?",
+    rubric: [
+      { id: "isolation", terms: ["isolated", "separated", "reproductive isolation", "geographic isolation"] },
+      { id: "differences", terms: ["differences build up", "genetic differences", "variations accumulate"] },
+      { id: "interbreed", terms: ["cannot interbreed", "no fertile offspring", "become separate species"] }
+    ],
+    modelAnswer: "If populations become isolated, genetic differences can build up over time. Eventually they may no longer interbreed successfully and become separate species."
+  },
+  {
+    id: "int-mc-nitrogen-cycle",
+    category: "interactions",
+    standard: "BIO.8b",
+    type: "mc",
+    label: "Pick one",
+    stem: "Why are bacteria important in the nitrogen cycle?",
+    choices: [
+      "They turn nitrogen into forms plants use",
+      "They create all oxygen in the atmosphere",
+      "They stop decomposition across ecosystems",
+      "They remove all carbon dioxide from air"
+    ],
+    correctIndex: 0,
+    whyRight: "Bacteria help convert nitrogen into usable forms, which is necessary because most organisms cannot use atmospheric nitrogen directly.",
+    whyWrong: {
+      1: "Photosynthetic organisms are the major producers of oxygen.",
+      2: "Bacteria often help decomposition happen.",
+      3: "Bacteria do not remove all atmospheric carbon dioxide."
+    }
+  },
+  {
+    id: "int-mc-primary-succession",
+    category: "interactions",
+    standard: "BIO.8c",
+    type: "mc",
+    label: "Pick one",
+    stem: "Primary succession usually begins in an area that:",
+    choices: [
+      "Starts with bare rock and little soil",
+      "Already has mature trees and deep soil",
+      "Has just been soaked by a heavy rain",
+      "Contains only decomposers and fungi"
+    ],
+    correctIndex: 0,
+    whyRight: "Primary succession starts where there is little or no soil, so pioneer species must begin the process.",
+    whyWrong: {
+      1: "A mature forest is a later stage, not the beginning.",
+      2: "Rain alone does not define primary succession.",
+      3: "Decomposers may be present later, but the key idea is that soil is absent at the start."
+    }
+  },
+  {
+    id: "int-mc-eutrophication",
+    category: "interactions",
+    standard: "BIO.8d",
+    type: "mc",
+    label: "Pick one",
+    stem: "What is a common result when too many nutrients wash into a lake or pond?",
+    choices: [
+      "Algal blooms form and oxygen can fall",
+      "A climax forest grows across the lake",
+      "The water cycle stops in that ecosystem",
+      "Biodiversity rises for the long term"
+    ],
+    correctIndex: 0,
+    whyRight: "Excess nutrients can cause algal blooms, and when the algae die and decompose, oxygen levels can drop.",
+    whyWrong: {
+      1: "A lake does not turn directly into a climax forest because of nutrient runoff.",
+      2: "The water cycle continues even when ecosystems are stressed.",
+      3: "Eutrophication usually harms aquatic life rather than improving biodiversity."
+    }
+  }
+];
+
+const EXTRA_MOLECULAR_ITEMS = [
+  mc(
+    "mol2-mc-cohesion",
+    "molecular",
+    "BIO.2a",
+    "Which property explains why water molecules stick to one another?",
+    ["Cohesion", "Fermentation", "Radiation", "Replication"],
+    0,
+    "Cohesion is the attraction between water molecules, which helps water stick to itself.",
+    {
+      1: "Fermentation is an energy process, not a property of water.",
+      2: "Radiation is a way energy can travel, not a water property.",
+      3: "Replication copies DNA, not water molecules."
+    }
+  ),
+  mc(
+    "mol2-mc-surface-tension",
+    "molecular",
+    "BIO.2a",
+    "A water strider can stand on pond water mainly because water has:",
+    ["Surface tension", "A thick membrane", "Stored ATP", "Genetic code"],
+    0,
+    "Water's cohesion creates surface tension, which can support very light organisms at the surface.",
+    {
+      1: "Pond water does not have a membrane like a cell does.",
+      2: "ATP stores energy in cells, not on the surface of ponds.",
+      3: "Genetic code is carried by nucleic acids, not water."
+    }
+  ),
+  mc(
+    "mol2-mc-heat-capacity",
+    "molecular",
+    "BIO.2a",
+    "Which property helps water resist rapid temperature change?",
+    ["High heat capacity", "Low acidity", "Small volume", "Weak polarity"],
+    0,
+    "Water's high heat capacity lets it absorb or release heat without changing temperature quickly.",
+    {
+      1: "Acidity is not the main reason water stabilizes temperature.",
+      2: "Volume does not explain water's thermal stability.",
+      3: "Water is strongly polar, not weakly polar."
+    }
+  ),
+  mc(
+    "mol2-mc-nucleic-acid",
+    "molecular",
+    "BIO.2b",
+    "Which macromolecule stores and transmits genetic information?",
+    ["Nucleic acid", "Carbohydrate", "Lipid", "Mineral"],
+    0,
+    "DNA and RNA are nucleic acids, and they store and transmit genetic information.",
+    {
+      1: "Carbohydrates mainly provide quick energy.",
+      2: "Lipids mainly store long-term energy and make membranes.",
+      3: "Minerals are important nutrients, but they are not macromolecules that store genetic information."
+    }
+  ),
+  mc(
+    "mol2-mc-enzyme-ph",
+    "molecular",
+    "BIO.2c",
+    "A large pH change can slow an enzyme because it may:",
+    ["Change the enzyme's active site shape", "Add more substrate to the cell", "Turn the enzyme into DNA", "Raise the amount of oxygen"],
+    0,
+    "Changes in pH can alter enzyme shape, including the active site, so the substrate no longer fits well.",
+    {
+      1: "pH change does not automatically add more substrate.",
+      2: "Enzymes are proteins and do not become DNA.",
+      3: "Oxygen amount is a separate factor from pH."
+    }
+  ),
+  mc(
+    "mol2-mc-chlorophyll",
+    "molecular",
+    "BIO.2e",
+    "Which molecule helps capture light energy for photosynthesis?",
+    ["Chlorophyll", "Hemoglobin", "Insulin", "Cellulose"],
+    0,
+    "Chlorophyll is the pigment that helps capture radiant energy from sunlight.",
+    {
+      1: "Hemoglobin carries oxygen in blood.",
+      2: "Insulin is a hormone, not a photosynthetic pigment.",
+      3: "Cellulose is a structural carbohydrate in plant cell walls."
+    }
+  ),
+  mc(
+    "mol2-mc-photosynthesis-inputs",
+    "molecular",
+    "BIO.2e",
+    "Which set lists the main inputs of photosynthesis?",
+    ["Carbon dioxide, water, and light", "Glucose, oxygen, and light", "Carbon dioxide, ATP, and protein", "Water, starch, and nitrogen"],
+    0,
+    "Photosynthesis uses carbon dioxide, water, and light energy to build sugars.",
+    {
+      1: "Glucose and oxygen are products, not main inputs.",
+      2: "Protein is not a main input of photosynthesis.",
+      3: "Starch and nitrogen are not the main inputs."
+    }
+  ),
+  mc(
+    "mol2-mc-photosynthesis-products",
+    "molecular",
+    "BIO.2e",
+    "Which set lists the main products of photosynthesis?",
+    ["Glucose and oxygen", "Water and carbon dioxide", "ATP and nitrogen", "Protein and lipids"],
+    0,
+    "Photosynthesis makes glucose and releases oxygen as a byproduct.",
+    {
+      1: "Water and carbon dioxide are reactants in photosynthesis.",
+      2: "Nitrogen is not a main product of photosynthesis.",
+      3: "Proteins and lipids are not the main direct products."
+    }
+  ),
+  mc(
+    "mol2-mc-respiration-purpose",
+    "molecular",
+    "BIO.2e",
+    "Cellular respiration mainly helps cells by:",
+    ["Releasing usable energy from food", "Copying DNA into proteins", "Moving genes into chloroplasts", "Making cell walls from minerals"],
+    0,
+    "Cellular respiration breaks down energy-rich molecules and captures some of that energy in ATP.",
+    {
+      1: "Protein synthesis uses transcription and translation, not cellular respiration.",
+      2: "Genes are not moved into chloroplasts during respiration.",
+      3: "Cell wall construction is not the main role of respiration."
+    }
+  ),
+  mc(
+    "mol2-mc-fermentation",
+    "molecular",
+    "BIO.2e",
+    "Compared with aerobic respiration, fermentation usually:",
+    ["Makes ATP quickly but in smaller amounts", "Needs more oxygen to work", "Occurs only in chloroplasts", "Builds more glucose than it breaks"],
+    0,
+    "Fermentation can provide ATP quickly when oxygen is limited, but it yields far less ATP overall.",
+    {
+      1: "Fermentation occurs when oxygen is limited, not when more oxygen is available.",
+      2: "Fermentation does not occur in chloroplasts.",
+      3: "Fermentation breaks down fuel molecules rather than building more glucose."
+    }
+  ),
+  mc(
+    "mol2-mc-modern-cell-theory",
+    "molecular",
+    "BIO.3a",
+    "Which statement is part of the modern cell theory?",
+    ["Metabolism occurs within cells", "Only plants are made of cells", "Every cell has the same shape", "Cells form from sunlight"],
+    0,
+    "Modern cell theory includes the idea that metabolism occurs within cells.",
+    {
+      1: "All living things are made of cells, not only plants.",
+      2: "Cells differ in shape depending on function.",
+      3: "Cells come from preexisting cells, not sunlight."
+    }
+  ),
+  mc(
+    "mol2-mc-organization-levels",
+    "molecular",
+    "BIO.3b",
+    "Which sequence shows increasing biological organization?",
+    ["Cell, tissue, organ, system", "System, organ, tissue, cell", "Tissue, cell, organ, system", "Organ, system, cell, tissue"],
+    0,
+    "In multicellular organisms, cells form tissues, tissues form organs, and organs work together in systems.",
+    {
+      1: "That order runs from largest to smallest, not increasing complexity.",
+      2: "A tissue is made of cells, so cell should come first.",
+      3: "Cells come before tissues, organs, and systems."
+    }
+  ),
+  mc(
+    "mol2-mc-ribosome",
+    "molecular",
+    "BIO.3b",
+    "What is the main job of a ribosome?",
+    ["Build proteins", "Store DNA", "Package lipids", "Pump water"],
+    0,
+    "Ribosomes assemble amino acids into proteins during translation.",
+    {
+      1: "DNA is mainly stored in the nucleus of eukaryotic cells.",
+      2: "The Golgi apparatus helps package materials, not ribosomes.",
+      3: "Ribosomes do not move water across membranes."
+    }
+  ),
+  mc(
+    "mol2-mc-mitochondria",
+    "molecular",
+    "BIO.3b",
+    "Which organelle is most closely linked to cellular respiration?",
+    ["Mitochondrion", "Chloroplast", "Vacuole", "Cell wall"],
+    0,
+    "Mitochondria are key sites of cellular respiration in eukaryotic cells.",
+    {
+      1: "Chloroplasts are linked to photosynthesis.",
+      2: "Vacuoles help store materials.",
+      3: "Cell walls provide support, not respiration."
+    }
+  ),
+  mc(
+    "mol2-mc-golgi",
+    "molecular",
+    "BIO.3b",
+    "Which organelle modifies and packages many cell products for transport?",
+    ["Golgi apparatus", "Ribosome", "Nucleus", "Cytoplasm"],
+    0,
+    "The Golgi apparatus modifies, packages, and sorts many materials in the cell.",
+    {
+      1: "Ribosomes build proteins but do not package most products.",
+      2: "The nucleus stores DNA and directs cell activities.",
+      3: "Cytoplasm is the material filling the cell, not a packaging organelle."
+    }
+  ),
+  mc(
+    "mol2-mc-facilitated-diffusion",
+    "molecular",
+    "BIO.3d",
+    "Which transport process uses membrane proteins but does not use ATP?",
+    ["Facilitated diffusion", "Active transport", "Endocytosis", "Exocytosis"],
+    0,
+    "Facilitated diffusion uses transport proteins while still moving substances down a concentration gradient.",
+    {
+      1: "Active transport requires energy.",
+      2: "Endocytosis uses energy to bring larger materials into the cell.",
+      3: "Exocytosis uses energy to move materials out of the cell."
+    }
+  ),
+  mc(
+    "mol2-mc-endocytosis",
+    "molecular",
+    "BIO.3d",
+    "A cell surrounds a large particle and brings it inside. This is:",
+    ["Endocytosis", "Diffusion", "Osmosis", "Translation"],
+    0,
+    "Endocytosis is active transport in which the membrane engulfs material and brings it into the cell.",
+    {
+      1: "Diffusion moves particles down a gradient without engulfing them.",
+      2: "Osmosis is the diffusion of water.",
+      3: "Translation is part of protein synthesis."
+    }
+  ),
+  mc(
+    "mol2-mc-hypertonic",
+    "molecular",
+    "BIO.3d",
+    "A cell shrivels in a salty solution because:",
+    ["Water leaves the cell by osmosis", "Salt becomes ATP in the cell", "The nucleus stops DNA replication", "Proteins leave through ribosomes"],
+    0,
+    "In a hypertonic solution, water moves out of the cell by osmosis.",
+    {
+      1: "Salt does not become ATP.",
+      2: "Shriveling is about water movement, not DNA replication.",
+      3: "Ribosomes do not export proteins out of the cell."
+    }
+  ),
+  mc(
+    "mol2-mc-dna-template",
+    "molecular",
+    "BIO.3c",
+    "During DNA replication, each original strand acts as:",
+    ["A template for a new strand", "An enzyme that builds ATP", "A ribosome for protein synthesis", "A membrane barrier for transport"],
+    0,
+    "Each original DNA strand serves as a template so a complementary strand can be built.",
+    {
+      1: "ATP-related enzymes are different molecules.",
+      2: "Ribosomes make proteins, not DNA copies.",
+      3: "DNA strands are not membrane barriers."
+    }
+  ),
+  mc(
+    "mol2-mc-unicellular-vs-multicellular",
+    "molecular",
+    "BIO.3b,e",
+    "Which statement best compares unicellular and multicellular organisms?",
+    ["A unicellular organism carries out life processes in one cell", "A multicellular organism always reproduces faster", "A unicellular organism contains many tissues", "A multicellular organism has no specialized cells"],
+    0,
+    "A unicellular organism must perform all life processes within a single cell.",
+    {
+      1: "Reproductive speed depends on many factors and is not the defining difference.",
+      2: "Tissues are features of multicellular organisms, not unicellular ones.",
+      3: "Multicellular organisms do have specialized cells."
+    }
+  ),
+  fillItem(
+    "mol2-fill-cohesion",
+    "molecular",
+    "BIO.2a",
+    "Type the word for attraction between molecules of water.",
+    ["cohesion"],
+    "cohesion",
+    "Cohesion helps water molecules stick to one another."
+  ),
+  fillItem(
+    "mol2-fill-surface-tension",
+    "molecular",
+    "BIO.2a",
+    "Type the property created when water molecules strongly attract each other at the surface.",
+    ["surface tension"],
+    "surface tension",
+    "Surface tension forms because water molecules at the surface strongly attract one another."
+  ),
+  fillItem(
+    "mol2-fill-nucleotide",
+    "molecular",
+    "BIO.2b",
+    "Type the monomer that makes up nucleic acids.",
+    ["nucleotide", "nucleotides"],
+    "nucleotide",
+    "Nucleic acids such as DNA and RNA are built from nucleotide monomers."
+  ),
+  fillItem(
+    "mol2-fill-catalyst",
+    "molecular",
+    "BIO.2c",
+    "Type the term for a substance that speeds up a chemical reaction without being used up.",
+    ["catalyst", "catalysts"],
+    "catalyst",
+    "Enzymes act as catalysts in cells."
+  ),
+  fillItem(
+    "mol2-fill-transcription",
+    "molecular",
+    "BIO.2d",
+    "Type the step of protein synthesis that copies DNA information into mRNA.",
+    ["transcription"],
+    "transcription",
+    "Transcription copies genetic information from DNA into mRNA."
+  ),
+  fillItem(
+    "mol2-fill-translation",
+    "molecular",
+    "BIO.2d",
+    "Type the step of protein synthesis in which ribosomes build a protein from mRNA.",
+    ["translation"],
+    "translation",
+    "Translation uses ribosomes and mRNA to build a protein."
+  ),
+  fillItem(
+    "mol2-fill-chlorophyll",
+    "molecular",
+    "BIO.2e",
+    "Type the pigment that helps plants capture light energy.",
+    ["chlorophyll"],
+    "chlorophyll",
+    "Chlorophyll helps capture radiant energy for photosynthesis."
+  ),
+  fillItem(
+    "mol2-fill-facilitated-diffusion",
+    "molecular",
+    "BIO.3d",
+    "Type the passive transport process that uses membrane proteins to move substances down a gradient.",
+    ["facilitated diffusion"],
+    "facilitated diffusion",
+    "Facilitated diffusion uses transport proteins but does not require ATP."
+  ),
+  fillItem(
+    "mol2-fill-cytokinesis",
+    "molecular",
+    "BIO.3c",
+    "Type the process in which the cytoplasm divides after mitosis.",
+    ["cytokinesis"],
+    "cytokinesis",
+    "Cytokinesis divides the cytoplasm and helps finish cell division."
+  ),
+  fillItem(
+    "mol2-fill-exocytosis",
+    "molecular",
+    "BIO.3d",
+    "Type the active transport process that releases materials out of a cell in vesicles.",
+    ["exocytosis"],
+    "exocytosis",
+    "Exocytosis moves materials out of the cell by using vesicles and energy."
+  ),
+  shortItem(
+    "mol2-short-water-support",
+    "molecular",
+    "BIO.2a",
+    "Explain two ways water supports life processes in cells.",
+    [
+      { id: "polarity", terms: ["polar", "polarity", "solvent", "dissolve"] },
+      { id: "temperature", terms: ["high heat capacity", "temperature", "thermal regulator"] },
+      { id: "cohesion", terms: ["cohesion", "surface tension", "stick"] }
+    ],
+    "Water supports life because its polarity makes it a strong solvent, and its high heat capacity helps regulate temperature. Cohesion and surface tension are also important water properties."
+  ),
+  shortItem(
+    "mol2-short-enzyme-conditions",
+    "molecular",
+    "BIO.2c",
+    "Explain how temperature or pH can affect an enzyme.",
+    [
+      { id: "enzyme", terms: ["enzyme", "active site"] },
+      { id: "condition", terms: ["temperature", "pH"] },
+      { id: "rate", terms: ["shape", "rate", "slow", "fewer reactions", "denature"] }
+    ],
+    "Temperature or pH can change an enzyme's shape, especially its active site. When that happens, the substrate may not fit as well and the reaction rate can slow or stop."
+  ),
+  shortItem(
+    "mol2-short-photo-resp-link",
+    "molecular",
+    "BIO.2e",
+    "How are photosynthesis and cellular respiration related?",
+    [
+      { id: "photo", terms: ["photosynthesis", "glucose", "oxygen", "makes"] },
+      { id: "resp", terms: ["respiration", "uses", "glucose", "oxygen"] },
+      { id: "energy", terms: ["ATP", "energy", "carbon dioxide", "water"] }
+    ],
+    "Photosynthesis uses light energy to make glucose and oxygen. Cellular respiration uses glucose and oxygen to make ATP and releases carbon dioxide and water, so the products of one process help support the other."
+  ),
+  shortItem(
+    "mol2-short-modern-cell-theory",
+    "molecular",
+    "BIO.3a",
+    "Give one idea from the modern cell theory and explain why it matters.",
+    [
+      { id: "idea", terms: ["metabolism", "DNA", "preexisting cells", "basic composition"] },
+      { id: "cells", terms: ["cells", "cell"] },
+      { id: "meaning", terms: ["shows", "explains", "supports", "matters", "understanding"] }
+    ],
+    "One idea from the modern cell theory is that metabolism occurs within cells. This matters because it shows that cells are the basic places where life processes happen."
+  ),
+  shortItem(
+    "mol2-short-active-passive",
+    "molecular",
+    "BIO.3d",
+    "Compare active transport with passive transport.",
+    [
+      { id: "active", terms: ["active transport", "energy", "ATP"] },
+      { id: "passive", terms: ["passive transport", "no energy", "diffusion", "osmosis"] },
+      { id: "gradient", terms: ["high to low", "low to high", "concentration gradient"] }
+    ],
+    "Active transport requires energy and can move substances against a concentration gradient. Passive transport does not require energy and moves substances from high concentration to low concentration."
+  ),
+  shortItem(
+    "mol2-short-form-function",
+    "molecular",
+    "BIO.3e",
+    "Why does a muscle cell often contain many mitochondria?",
+    [
+      { id: "cell", terms: ["muscle cell", "cell"] },
+      { id: "function", terms: ["energy", "movement", "contract"] },
+      { id: "organelle", terms: ["mitochondria", "respiration", "ATP"] }
+    ],
+    "Muscle cells need large amounts of energy to contract. Having many mitochondria helps them perform more cellular respiration and make more ATP."
+  )
+];
+
+const EXTRA_SYSTEMS_ITEMS = [
+  mc(
+    "sys2-mc-capsid",
+    "systems",
+    "BIO.4a",
+    "What is the protein coat around a virus called?",
+    ["Capsid", "Plasmid", "Ribosome", "Flagellum"],
+    0,
+    "A capsid is the protein coat that surrounds viral genetic material.",
+    {
+      1: "A plasmid is a small DNA structure in some cells.",
+      2: "Ribosomes build proteins in cells.",
+      3: "A flagellum is used for movement in some cells."
+    }
+  ),
+  mc(
+    "sys2-mc-viral-genetic-material",
+    "systems",
+    "BIO.4a",
+    "A virus usually carries:",
+    ["Either DNA or RNA", "Both DNA and ribosomes", "Only proteins and lipids", "Only ATP and glucose"],
+    0,
+    "A virus usually contains either DNA or RNA as its genetic material.",
+    {
+      1: "Viruses do not contain both nucleic acid and ribosomes as a rule.",
+      2: "Viruses include genetic material, not only proteins and lipids.",
+      3: "ATP and glucose are not the defining contents of viruses."
+    }
+  ),
+  mc(
+    "sys2-mc-lysogenic-idea",
+    "systems",
+    "BIO.4b",
+    "Which statement best describes the lysogenic cycle?",
+    ["Viral DNA remains in the host before becoming active", "The virus bursts the cell immediately", "The virus makes its own ribosomes", "Bacteria stop dividing forever"],
+    0,
+    "In the lysogenic cycle, viral genetic material stays in the host cell before later becoming active.",
+    {
+      1: "Immediate bursting is characteristic of the lytic cycle.",
+      2: "Viruses depend on host cell structures rather than making their own ribosomes.",
+      3: "Bacteria can continue dividing while viral DNA remains in the cell."
+    }
+  ),
+  mc(
+    "sys2-mc-binary-fission",
+    "systems",
+    "BIO.4c",
+    "Most bacteria reproduce by:",
+    ["Binary fission", "Mitosis", "Meiosis", "Budding seeds"],
+    0,
+    "Bacteria commonly reproduce asexually by binary fission.",
+    {
+      1: "Mitosis is associated with eukaryotic cell division.",
+      2: "Meiosis makes gametes in sexually reproducing organisms.",
+      3: "Seeds are produced by plants, not bacteria."
+    }
+  ),
+  mc(
+    "sys2-mc-bacteriophage",
+    "systems",
+    "BIO.4a,d",
+    "Why can viruses that infect bacteria matter to ecosystems and other organisms?",
+    ["They can move genetic material between bacteria", "They create chloroplasts in host cells", "They turn bacteria into fungi", "They stop all bacterial metabolism permanently"],
+    0,
+    "Viruses that infect bacteria can transfer genetic material and sometimes give bacteria new traits.",
+    {
+      1: "Viruses do not create chloroplasts.",
+      2: "Bacteria do not become fungi after infection.",
+      3: "Some infected bacteria survive and continue functioning."
+    }
+  ),
+  mc(
+    "sys2-mc-gut-bacteria",
+    "systems",
+    "BIO.4d",
+    "Which example shows a helpful role of bacteria in organisms?",
+    ["Gut bacteria helping digestion", "All bacteria causing disease", "Bacteria stopping decomposition", "Bacteria removing every virus"],
+    0,
+    "Some bacteria in digestive systems help break down food and support normal function.",
+    {
+      1: "Many bacteria are harmless or beneficial.",
+      2: "Bacteria often help decomposition happen.",
+      3: "Bacteria do not remove every virus."
+    }
+  ),
+  mc(
+    "sys2-mc-handwashing",
+    "systems",
+    "BIO.4e",
+    "Which result would best support the germ theory of disease?",
+    ["Fewer infections after regular handwashing", "Faster plant growth under bright light", "More ATP made during exercise", "More traits inherited in offspring"],
+    0,
+    "If better hygiene lowers infection rates, that supports the idea that microbes spread disease.",
+    {
+      1: "Plant growth does not directly test germ theory.",
+      2: "ATP production is not about infectious disease spread.",
+      3: "Inheritance is not direct evidence for germ theory."
+    }
+  ),
+  mc(
+    "sys2-mc-archaea-extreme",
+    "systems",
+    "BIO.6d",
+    "Which organism would most likely be classified in Archaea?",
+    ["A microbe living in a hot acidic spring", "A flowering plant in a meadow", "A mushroom on a log", "A bird nesting in a tree"],
+    0,
+    "Many archaea live in extreme environments such as hot, salty, or acidic places.",
+    {
+      1: "A flowering plant belongs in Eukarya.",
+      2: "A mushroom is a fungus in Eukarya.",
+      3: "A bird is an animal in Eukarya."
+    }
+  ),
+  mc(
+    "sys2-mc-protist",
+    "systems",
+    "BIO.6e",
+    "Which description best matches many protists?",
+    ["Mostly unicellular eukaryotes", "Multicellular prokaryotes", "Viruses with chloroplasts", "Animals without nuclei"],
+    0,
+    "Protists are generally simple eukaryotic organisms, and many are unicellular.",
+    {
+      1: "Prokaryotes are not eukaryotes, and multicellular prokaryotes are not the usual description of protists.",
+      2: "Protists are living eukaryotic organisms, not viruses.",
+      3: "Animals have nuclei because they are eukaryotic."
+    }
+  ),
+  mc(
+    "sys2-mc-plant-kingdom",
+    "systems",
+    "BIO.6e",
+    "Which set of traits best matches plants?",
+    ["Multicellular, autotrophic, cell walls", "Unicellular, heterotrophic, no nuclei", "Multicellular, heterotrophic, no cell walls", "Acellular, parasitic, host-dependent"],
+    0,
+    "Plants are multicellular eukaryotes with cell walls and they make food through photosynthesis.",
+    {
+      1: "That set describes some prokaryotes, not plants.",
+      2: "That description better fits animals.",
+      3: "That describes viruses, not plants."
+    }
+  ),
+  mc(
+    "sys2-mc-animal-kingdom",
+    "systems",
+    "BIO.6e",
+    "Which characteristic is typical of animals?",
+    ["Heterotrophic with no cell wall", "Autotrophic with chloroplasts", "Prokaryotic with circular DNA", "Acellular with a protein coat"],
+    0,
+    "Animals are multicellular eukaryotes, they are heterotrophic, and their cells do not have cell walls.",
+    {
+      1: "That is typical of many plants, not animals.",
+      2: "That describes bacteria, not animals.",
+      3: "That describes viruses."
+    }
+  ),
+  mc(
+    "sys2-mc-embryology",
+    "systems",
+    "BIO.6c",
+    "Why can similar embryonic stages be useful in classification?",
+    ["They can suggest shared ancestry", "They prove all adults look the same", "They show that fossils are unnecessary", "They mean DNA is unrelated to classification"],
+    0,
+    "Similar early developmental stages can provide evidence that organisms share a common ancestor.",
+    {
+      1: "Adults can still look very different even if embryos share traits.",
+      2: "Scientists use many kinds of evidence, including fossils.",
+      3: "DNA is important evidence in classification."
+    }
+  ),
+  mc(
+    "sys2-mc-cladogram-derived",
+    "systems",
+    "BIO.6b,f",
+    "On a cladogram, organisms that share more derived traits are usually:",
+    ["More closely related", "Always in different domains", "Less likely to share ancestors", "Classified only by habitat"],
+    0,
+    "Shared derived traits indicate that organisms are more closely related on a cladogram.",
+    {
+      1: "Closely related organisms can still be in the same larger domain.",
+      2: "Sharing more derived traits suggests a more recent common ancestor.",
+      3: "Habitat alone does not determine cladogram placement."
+    }
+  ),
+  fillItem(
+    "sys2-fill-capsid",
+    "systems",
+    "BIO.4a",
+    "Type the name of the protein coat around a virus.",
+    ["capsid"],
+    "capsid",
+    "A capsid is the protein coat that surrounds viral genetic material."
+  ),
+  fillItem(
+    "sys2-fill-binary-fission",
+    "systems",
+    "BIO.4c",
+    "Type the asexual process by which most bacteria reproduce.",
+    ["binary fission"],
+    "binary fission",
+    "Binary fission is the main way most bacteria reproduce."
+  ),
+  fillItem(
+    "sys2-fill-host-cell",
+    "systems",
+    "BIO.4a",
+    "Type the term for the living cell a virus must use to replicate.",
+    ["host cell", "host"],
+    "host cell",
+    "Viruses rely on a host cell to reproduce."
+  ),
+  fillItem(
+    "sys2-fill-protist",
+    "systems",
+    "BIO.6e",
+    "Type the kingdom group that includes many simple unicellular eukaryotes.",
+    ["protist", "protists"],
+    "protist",
+    "Protists are generally simple eukaryotes, and many are unicellular."
+  ),
+  fillItem(
+    "sys2-fill-archaea",
+    "systems",
+    "BIO.6d",
+    "Type the domain that includes many organisms living in extreme environments.",
+    ["archaea"],
+    "archaea",
+    "Archaea is a domain that includes many organisms adapted to extreme conditions."
+  ),
+  fillItem(
+    "sys2-fill-embryology",
+    "systems",
+    "BIO.6c",
+    "Type the field that studies early development in organisms.",
+    ["embryology"],
+    "embryology",
+    "Embryology studies early developmental stages and can reveal evolutionary relationships."
+  ),
+  fillItem(
+    "sys2-fill-species",
+    "systems",
+    "BIO.6f",
+    "Type the basic unit of classification in taxonomy.",
+    ["species"],
+    "species",
+    "Species is the basic unit of biological classification."
+  ),
+  shortItem(
+    "sys2-short-lytic-lysogenic",
+    "systems",
+    "BIO.4b",
+    "Compare the lytic and lysogenic viral cycles.",
+    [
+      { id: "lytic", terms: ["lytic", "burst", "copies", "release"] },
+      { id: "lysogenic", terms: ["lysogenic", "insert", "host dna", "dormant"] },
+      { id: "later", terms: ["later", "become active", "switch"] }
+    ],
+    "In the lytic cycle, a virus quickly makes copies and bursts the host cell. In the lysogenic cycle, viral DNA remains in the host cell first and may become active later."
+  ),
+  shortItem(
+    "sys2-short-bacteria-roles",
+    "systems",
+    "BIO.4d,e",
+    "Explain one helpful role of bacteria and one harmful role.",
+    [
+      { id: "helpful", terms: ["decomposition", "digestion", "nitrogen", "beneficial"] },
+      { id: "harmful", terms: ["disease", "infection", "harmful"] },
+      { id: "impact", terms: ["organism", "ecosystem", "environment"] }
+    ],
+    "Bacteria can help ecosystems and organisms through roles such as decomposition, digestion, or nitrogen cycling. Some bacteria are also harmful because they can cause disease."
+  ),
+  shortItem(
+    "sys2-short-classification-evidence",
+    "systems",
+    "BIO.6a-f",
+    "What kinds of evidence do scientists use to classify organisms?",
+    [
+      { id: "structure", terms: ["structure", "physical", "traits", "physiological"] },
+      { id: "history", terms: ["fossils", "embryology", "development"] },
+      { id: "molecular", terms: ["dna", "protein", "nucleic acid", "biochemical"] }
+    ],
+    "Scientists classify organisms using evidence such as structural traits, fossils or embryology, and molecular evidence like DNA or proteins."
+  ),
+  shortItem(
+    "sys2-short-fungi-vs-plants",
+    "systems",
+    "BIO.6e",
+    "How are fungi different from plants?",
+    [
+      { id: "fungi", terms: ["fungi", "absorb", "heterotroph"] },
+      { id: "plants", terms: ["plants", "photosynthesis", "autotroph"] },
+      { id: "shared", terms: ["eukaryote", "cell wall", "both"] }
+    ],
+    "Fungi are eukaryotes that absorb nutrients and are heterotrophs, while plants are eukaryotes that make food through photosynthesis and are autotrophs. Both groups have cells with cell walls."
+  )
+];
+
+const EXTRA_INTERACTION_ITEMS = [
+  mc(
+    "int2-mc-double-helix",
+    "interactions",
+    "BIO.5a",
+    "DNA is best described as a:",
+    ["Double helix", "Protein chain", "Lipid bilayer", "Sugar crystal"],
+    0,
+    "DNA has a double-helix structure made of two complementary strands.",
+    {
+      1: "Proteins are made of amino acids, not arranged as DNA.",
+      2: "A lipid bilayer describes a membrane, not DNA.",
+      3: "DNA is not a sugar crystal."
+    }
+  ),
+  mc(
+    "int2-mc-base-pairing",
+    "interactions",
+    "BIO.5a",
+    "Which DNA base pairs with cytosine?",
+    ["Guanine", "Adenine", "Thymine", "Uracil"],
+    0,
+    "In DNA, cytosine pairs with guanine.",
+    {
+      1: "Adenine pairs with thymine in DNA.",
+      2: "Thymine pairs with adenine, not cytosine.",
+      3: "Uracil is found in RNA, not DNA."
+    }
+  ),
+  mc(
+    "int2-mc-dna-ancestry",
+    "interactions",
+    "BIO.7a",
+    "Why is similar DNA evidence for common ancestry?",
+    ["Closely related species tend to share DNA sequences", "DNA proves all organisms are identical", "DNA replaces the need for fossils", "DNA prevents mutation in populations"],
+    0,
+    "Species with more similar DNA sequences are usually more closely related and likely share a more recent common ancestor.",
+    {
+      1: "Organisms can share ancestry without being identical.",
+      2: "Scientists still use fossils and many other kinds of evidence.",
+      3: "DNA can mutate; it does not prevent mutations."
+    }
+  ),
+  mc(
+    "int2-mc-incomplete-dominance",
+    "interactions",
+    "BIO.5c",
+    "If red flowers and white flowers produce pink offspring, the trait shows:",
+    ["Incomplete dominance", "Binary fission", "Natural selection", "Complete immunity"],
+    0,
+    "Incomplete dominance produces a blended phenotype in a heterozygous organism.",
+    {
+      1: "Binary fission is asexual reproduction in bacteria.",
+      2: "Natural selection changes populations over time, not one inheritance pattern.",
+      3: "Immunity is not a pattern of inheritance here."
+    }
+  ),
+  mc(
+    "int2-mc-codominance",
+    "interactions",
+    "BIO.5c",
+    "Which situation best shows codominance?",
+    ["A red-and-white coat where both colors appear", "A pink flower between red and white", "A recessive trait hidden by a dominant one", "A mutation causing all alleles to disappear"],
+    0,
+    "In codominance, both alleles are expressed clearly in the phenotype.",
+    {
+      1: "Pink is an example of incomplete dominance, not codominance.",
+      2: "That describes simple dominance and recessiveness.",
+      3: "Codominance does not remove alleles."
+    }
+  ),
+  mc(
+    "int2-mc-haploid-gametes",
+    "interactions",
+    "BIO.5d",
+    "Why is meiosis important in sexual reproduction?",
+    ["It makes haploid gametes", "It doubles chromosome number", "It produces identical body cells", "It stops genetic variation"],
+    0,
+    "Meiosis reduces chromosome number so gametes are haploid and can combine during fertilization.",
+    {
+      1: "Meiosis reduces chromosome number rather than doubling it.",
+      2: "Identical body cells are associated with mitosis, not meiosis.",
+      3: "Meiosis helps create genetic variation."
+    }
+  ),
+  mc(
+    "int2-mc-mitosis-meiosis",
+    "interactions",
+    "BIO.5d",
+    "Which statement best compares mitosis and meiosis?",
+    ["Mitosis makes body cells while meiosis makes gametes", "Mitosis halves chromosome number while meiosis doubles it", "Both always make two identical cells", "Both happen only in bacteria"],
+    0,
+    "Mitosis makes body cells for growth and repair, while meiosis produces gametes for sexual reproduction.",
+    {
+      1: "That reverses what happens to chromosome number.",
+      2: "Meiosis does not make two identical cells.",
+      3: "These processes are associated with eukaryotic cells, not bacteria."
+    }
+  ),
+  mc(
+    "int2-mc-genetic-engineering-example",
+    "interactions",
+    "BIO.5e",
+    "Which example best shows genetic engineering?",
+    ["Editing a crop's DNA to resist disease", "Sorting rocks by age in a lab", "Observing a food web in a forest", "Measuring mass on a balance"],
+    0,
+    "Genetic engineering changes the genome of an organism for a specific purpose.",
+    {
+      1: "That is geology, not genetic engineering.",
+      2: "Observing a food web does not alter DNA.",
+      3: "Measuring mass does not change genes."
+    }
+  ),
+  mc(
+    "int2-mc-absolute-dating",
+    "interactions",
+    "BIO.7a",
+    "Absolute dating is based mainly on:",
+    ["Radioactive decay", "Rock color", "Body size", "Habitat type"],
+    0,
+    "Absolute dating often uses radioactive decay to estimate actual age.",
+    {
+      1: "Color alone does not determine absolute age.",
+      2: "Body size does not provide absolute age.",
+      3: "Habitat type is not a dating method."
+    }
+  ),
+  mc(
+    "int2-mc-limited-resources",
+    "interactions",
+    "BIO.7b",
+    "Why do limited resources matter in evolution?",
+    ["They create competition among organisms", "They stop all mutations from happening", "They make all offspring identical", "They remove DNA from populations"],
+    0,
+    "When resources are limited, organisms compete, and some inherited traits provide an advantage.",
+    {
+      1: "Mutations can still occur when resources are limited.",
+      2: "Offspring are not made identical by resource limits.",
+      3: "Limited resources do not remove DNA from populations."
+    }
+  ),
+  mc(
+    "int2-mc-punctuated-equilibrium",
+    "interactions",
+    "BIO.7d",
+    "Punctuated equilibrium describes evolution as:",
+    ["Long periods of little change interrupted by rapid change", "A steady, perfectly smooth rate in all species", "A process that affects only individual organisms", "A change caused only by human breeding"],
+    0,
+    "Punctuated equilibrium describes long stable periods interrupted by relatively rapid change.",
+    {
+      1: "That describes gradual change, not punctuated equilibrium.",
+      2: "Evolution occurs in populations, not individual lifetimes.",
+      3: "Evolution can happen without human breeding."
+    }
+  ),
+  mc(
+    "int2-mc-extinction",
+    "interactions",
+    "BIO.7c,d",
+    "A population is most likely to become extinct when it:",
+    ["Cannot respond to environmental change", "Has genetic variation among individuals", "Produces more offspring than adults", "Lives in a stable food web"],
+    0,
+    "If a population cannot adapt to major environmental pressures, it may become extinct.",
+    {
+      1: "Variation can actually help a population survive change.",
+      2: "Producing many offspring does not by itself cause extinction.",
+      3: "A stable food web does not make extinction more likely."
+    }
+  ),
+  mc(
+    "int2-mc-limiting-factor",
+    "interactions",
+    "BIO.8a",
+    "Which is an example of a limiting factor for a deer population?",
+    ["A drought that reduces available water", "DNA making proteins in cells", "Mitosis in skin tissue", "A ribosome building enzymes"],
+    0,
+    "A limiting factor is something that restricts population growth, such as low water availability.",
+    {
+      1: "Protein synthesis happens in cells, not at the ecosystem level.",
+      2: "Mitosis is a cell process, not a limiting factor for a population.",
+      3: "Ribosome activity is not a population-level limiting factor."
+    }
+  ),
+  mc(
+    "int2-mc-logistic-growth",
+    "interactions",
+    "BIO.8a",
+    "A logistic growth curve levels off because the population reaches:",
+    ["Carrying capacity", "Cell division", "Photosynthetic rate", "Mutation repair"],
+    0,
+    "Logistic growth levels off when the environment reaches its carrying capacity for that population.",
+    {
+      1: "Cell division happens inside organisms, not at the graph level here.",
+      2: "Photosynthetic rate is not the graph feature being identified.",
+      3: "Mutation repair does not explain the leveling off."
+    }
+  ),
+  mc(
+    "int2-mc-community-definition",
+    "interactions",
+    "BIO.8a",
+    "A community is made up of:",
+    ["Interacting populations in one area", "Only one species in one area", "All organelles inside one cell", "One organism and its body systems"],
+    0,
+    "A community includes multiple populations that live and interact in the same place.",
+    {
+      1: "One species in one area is a population, not a community.",
+      2: "Organelles belong inside cells, not ecological communities.",
+      3: "That describes one organism, not a community."
+    }
+  ),
+  mc(
+    "int2-mc-energy-pyramid",
+    "interactions",
+    "BIO.8b",
+    "Which trophic level contains the most energy in an energy pyramid?",
+    ["Producers", "Primary consumers", "Secondary consumers", "Top predators"],
+    0,
+    "Producers form the base of the energy pyramid and contain the most available energy.",
+    {
+      1: "Primary consumers receive less energy than producers.",
+      2: "Secondary consumers receive even less energy.",
+      3: "Top predators contain the least available energy."
+    }
+  ),
+  mc(
+    "int2-mc-water-cycle",
+    "interactions",
+    "BIO.8b",
+    "Which process returns water vapor to the atmosphere?",
+    ["Evaporation", "Nitrification", "Combustion", "Pollination"],
+    0,
+    "Evaporation moves water from Earth's surface into the atmosphere as vapor.",
+    {
+      1: "Nitrification belongs to the nitrogen cycle.",
+      2: "Combustion releases carbon dioxide and energy, not mainly water-cycle vapor.",
+      3: "Pollination is a reproductive process in plants."
+    }
+  ),
+  mc(
+    "int2-mc-secondary-succession",
+    "interactions",
+    "BIO.8c",
+    "Which event most likely leads to secondary succession?",
+    ["A forest fire that leaves soil behind", "A lava flow covering bare rock", "A glacier exposing new rock", "The first formation of soil on rock"],
+    0,
+    "Secondary succession begins after a disturbance when soil is still present.",
+    {
+      1: "A lava flow on bare rock is a common setup for primary succession.",
+      2: "New rock exposed by glaciers is also linked to primary succession.",
+      3: "Soil first forming on rock is part of primary succession."
+    }
+  ),
+  mc(
+    "int2-mc-climax-community",
+    "interactions",
+    "BIO.8c",
+    "The climax community in most of Virginia is a:",
+    ["Deciduous oak-hickory forest", "Coral reef community", "Tropical rain forest", "Tundra moss plain"],
+    0,
+    "The Biology framework identifies a deciduous oak-hickory forest as the typical climax community in most of Virginia.",
+    {
+      1: "Coral reefs are not Virginia's common climax community.",
+      2: "Tropical rain forests do not match Virginia's climate.",
+      3: "Tundra is not the dominant Virginia biome."
+    }
+  ),
+  mc(
+    "int2-mc-invasive-species",
+    "interactions",
+    "BIO.8d",
+    "Why can invasive species disrupt ecosystems?",
+    ["They may outcompete native species", "They always increase biodiversity", "They stop all nutrient cycling", "They prevent any succession"],
+    0,
+    "Invasive species can spread quickly and outcompete native organisms for resources.",
+    {
+      1: "Invasive species often reduce biodiversity rather than increase it.",
+      2: "Nutrient cycles continue even in disrupted ecosystems.",
+      3: "Succession can still occur in ecosystems with invasive species."
+    }
+  ),
+  fillItem(
+    "int2-fill-double-helix",
+    "interactions",
+    "BIO.5a",
+    "Type the name for DNA's twisted ladder shape.",
+    ["double helix"],
+    "double helix",
+    "DNA has a double-helix structure."
+  ),
+  fillItem(
+    "int2-fill-allele",
+    "interactions",
+    "BIO.5c",
+    "Type the term for one form of a gene.",
+    ["allele", "alleles"],
+    "allele",
+    "An allele is one version of a gene."
+  ),
+  fillItem(
+    "int2-fill-recessive",
+    "interactions",
+    "BIO.5c",
+    "Type the term for an allele whose effect is hidden by a dominant allele in a heterozygous organism.",
+    ["recessive"],
+    "recessive",
+    "A recessive allele is masked when a dominant allele is present."
+  ),
+  fillItem(
+    "int2-fill-haploid",
+    "interactions",
+    "BIO.5d",
+    "Type the word for cells that contain one set of chromosomes.",
+    ["haploid"],
+    "haploid",
+    "Gametes are haploid because they carry one set of chromosomes."
+  ),
+  fillItem(
+    "int2-fill-absolute-dating",
+    "interactions",
+    "BIO.7a",
+    "Type the dating method that uses radioactive decay to estimate age.",
+    ["absolute dating"],
+    "absolute dating",
+    "Absolute dating uses radioactive decay to estimate actual age."
+  ),
+  fillItem(
+    "int2-fill-limiting-factor",
+    "interactions",
+    "BIO.8a",
+    "Type the term for an environmental factor that restricts population growth.",
+    ["limiting factor", "limiting factors"],
+    "limiting factor",
+    "Limiting factors restrict how large a population can grow."
+  ),
+  fillItem(
+    "int2-fill-abiotic-factor",
+    "interactions",
+    "BIO.8a",
+    "Type the term for a nonliving factor in an ecosystem, such as temperature or moisture.",
+    ["abiotic factor", "abiotic factors", "abiotic"],
+    "abiotic factor",
+    "Abiotic factors are the nonliving parts of an ecosystem."
+  ),
+  fillItem(
+    "int2-fill-biotic-factor",
+    "interactions",
+    "BIO.8a",
+    "Type the term for a living factor in an ecosystem, such as predators or competitors.",
+    ["biotic factor", "biotic factors", "biotic"],
+    "biotic factor",
+    "Biotic factors are the living parts of an ecosystem."
+  ),
+  fillItem(
+    "int2-fill-community",
+    "interactions",
+    "BIO.8a",
+    "Type the term for multiple interacting populations living in one area.",
+    ["community", "communities"],
+    "community",
+    "A community is made of interacting populations in the same area."
+  ),
+  fillItem(
+    "int2-fill-secondary-succession",
+    "interactions",
+    "BIO.8c",
+    "Type the form of succession that begins after a disturbance when soil remains.",
+    ["secondary succession"],
+    "secondary succession",
+    "Secondary succession happens when a disturbance occurs but soil is still present."
+  ),
+  shortItem(
+    "int2-short-genetic-diversity",
+    "interactions",
+    "BIO.5c,7b",
+    "Why can genetic diversity help a population survive?",
+    [
+      { id: "variation", terms: ["variation", "different traits", "diversity"] },
+      { id: "change", terms: ["environmental change", "pressure", "disease", "conditions"] },
+      { id: "survival", terms: ["survive", "reproduce", "advantage"] }
+    ],
+    "Genetic diversity gives a population different traits. When conditions change, some individuals may have traits that help them survive and reproduce, which can help the population persist."
+  ),
+  shortItem(
+    "int2-short-relative-absolute",
+    "interactions",
+    "BIO.7a",
+    "Compare relative dating with absolute dating.",
+    [
+      { id: "relative", terms: ["relative", "position", "rock layers", "older", "younger"] },
+      { id: "absolute", terms: ["absolute", "radioactive", "decay", "numerical age"] },
+      { id: "difference", terms: ["compare", "actual age", "order"] }
+    ],
+    "Relative dating compares whether fossils are older or younger based on position in rock layers. Absolute dating uses radioactive decay to estimate a numerical age."
+  ),
+  shortItem(
+    "int2-short-gene-frequency",
+    "interactions",
+    "BIO.7b,c",
+    "How can natural selection change gene frequency in a population?",
+    [
+      { id: "variation", terms: ["variation", "different traits", "alleles"] },
+      { id: "advantage", terms: ["advantage", "survive", "reproduce"] },
+      { id: "frequency", terms: ["more common", "gene frequency", "population"] }
+    ],
+    "If a trait gives some individuals an advantage, those individuals are more likely to survive and reproduce. Over generations, the alleles linked to that trait can become more common in the population."
+  ),
+  shortItem(
+    "int2-short-carrying-capacity",
+    "interactions",
+    "BIO.8a",
+    "How is carrying capacity shaped by limiting factors?",
+    [
+      { id: "capacity", terms: ["carrying capacity", "maximum", "support"] },
+      { id: "limits", terms: ["resource", "predation", "competition", "disease", "water", "food"] },
+      { id: "population", terms: ["population", "growth", "held in check", "size"] }
+    ],
+    "Carrying capacity is the maximum population an ecosystem can support. Limiting factors such as food, water, space, competition, predation, and disease hold population growth in check."
+  ),
+  shortItem(
+    "int2-short-energy-matter",
+    "interactions",
+    "BIO.8b",
+    "How is energy movement in ecosystems different from matter cycling?",
+    [
+      { id: "energy", terms: ["energy", "one direction", "heat", "trophic"] },
+      { id: "matter", terms: ["matter", "cycles", "carbon", "water", "nitrogen"] },
+      { id: "ecosystem", terms: ["ecosystem", "producers", "consumers", "decomposers"] }
+    ],
+    "Energy moves in one direction through ecosystems, from producers to consumers and eventually lost as heat. Matter cycles through ecosystems in processes such as the carbon, water, and nitrogen cycles."
+  ),
+  shortItem(
+    "int2-short-human-impact-solution",
+    "interactions",
+    "BIO.8d",
+    "Give one example of how humans can harm an ecosystem and one way to reduce that harm.",
+    [
+      { id: "impact", terms: ["pollution", "runoff", "deforestation", "invasive", "climate"] },
+      { id: "effect", terms: ["habitat", "species", "oxygen", "biodiversity", "ecosystem"] },
+      { id: "solution", terms: ["reduce", "restore", "protect", "buffer", "conserve", "cleanup"] }
+    ],
+    "Humans can harm ecosystems through actions such as nutrient runoff, pollution, or habitat destruction, which can lower biodiversity or disrupt ecosystem stability. Harm can be reduced through actions such as restoration, conservation, buffer zones, and better pollution control."
+  )
+];
+
+const ITEMS = [
+  ...CORE_ITEMS,
+  ...EXTRA_MOLECULAR_ITEMS,
+  ...EXTRA_SYSTEMS_ITEMS,
+  ...EXTRA_INTERACTION_ITEMS
+];
+const ITEM_MAP = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+/* Map skill → items */
+function itemsForSkill(skillId) {
+  const skill = SKILL_MAP[skillId];
+  if (!skill) return [];
+  return ITEMS.filter(it =>
+    it.category === skill.category &&
+    skill.prefixes.some(pre => it.standard.startsWith(pre))
+  );
+}
+
+/* =====================================================================
+   3. STATE + STORAGE
+   ===================================================================== */
+const STORAGE_KEY = "biology_quest_v1";
+const HEART_REGEN_MS = 15 * 60 * 1000;
+const LESSON_LENGTH = 8;     // exercises per skill lesson
+const QUICK_MIX_LENGTH = 12;
+const FULL_TEST_LENGTH = 45;
+
+function freshItemState() {
+  return {
+    seen: 0, correct: 0, misses: 0, fragile: 0,
+    lastResult: null, mastered: false
+  };
+}
+function freshState() {
+  const items = {};
+  ITEMS.forEach(it => { items[it.id] = freshItemState(); });
+  return {
+    name: "Bio Apprentice",
+    hearts: 5, maxHearts: 5,
+    gems: 0, xp: 0, level: 1,
+    streak: 0, lastDayActive: null,
+    lastHeartLoss: 0, streakFreezes: 0,
+    xpBoost: null,
+    unlocked: { "1-1": true },
+    completed: {},      // skillId → { stars, attempts, xpEarned }
+    lessonsDone: 0,
+    freeMode: false,
+    examDate: null,
+    items
+  };
+}
+
+let STATE = freshState();
+let LESSON = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    const base = freshState();
+    Object.assign(base, parsed);
+    if (!base.unlocked) base.unlocked = { "1-1": true };
+    if (!base.completed) base.completed = {};
+    // Heal item map for new items added since last session
+    base.items = base.items || {};
+    ITEMS.forEach(it => {
+      if (!base.items[it.id]) base.items[it.id] = freshItemState();
+    });
+    STATE = base;
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+}
+
+function refillHeartsIfDue() {
+  if (STATE.hearts >= STATE.maxHearts) return;
+  const now = Date.now();
+  const elapsed = now - (STATE.lastHeartLoss || 0);
+  const gained = Math.floor(elapsed / HEART_REGEN_MS);
+  if (gained > 0) {
+    STATE.hearts = Math.min(STATE.maxHearts, STATE.hearts + gained);
+    STATE.lastHeartLoss = (STATE.lastHeartLoss || 0) + gained * HEART_REGEN_MS;
+    save();
+  }
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function updateStreakOnActivity() {
+  const today = todayStr();
+  if (STATE.lastDayActive === today) return;
+  if (STATE.lastDayActive) {
+    const last = new Date(STATE.lastDayActive);
+    const now = new Date(today);
+    const diff = Math.round((now - last) / 86400000);
+    if (diff === 1) STATE.streak += 1;
+    else if (diff === 2 && STATE.streakFreezes > 0) STATE.streakFreezes -= 1;
+    else STATE.streak = 1;
+  } else STATE.streak = 1;
+  STATE.lastDayActive = today;
+}
+
+/* =====================================================================
+   4. PATH RENDER + UNLOCK
+   ===================================================================== */
+function isSkillUnlocked(skillId) {
+  if (STATE.freeMode) return true;
+  return !!STATE.unlocked[skillId];
+}
+function skillStars(skillId) {
+  return (STATE.completed[skillId] && STATE.completed[skillId].stars) || 0;
+}
+function isSkillMastered(skillId) {
+  return skillStars(skillId) >= 3;
+}
+function setFreeMode(enabled) {
+  STATE.freeMode = !!enabled;
+  save();
+  renderPath();
+  sfxTap();
+}
+function nextSkillId(skillId) {
+  const idx = SKILLS.findIndex(s => s.id === skillId);
+  if (idx < 0 || idx >= SKILLS.length - 1) return null;
+  return SKILLS[idx + 1].id;
+}
+function unlockNext(skillId) {
+  const next = nextSkillId(skillId);
+  if (next && !STATE.unlocked[next]) STATE.unlocked[next] = true;
+}
+
+function renderPath() {
+  const container = document.getElementById("unitsContainer");
+  container.innerHTML = "";
+  const pathView = document.querySelector("#pathView .path-view");
+  if (pathView) pathView.classList.toggle("free-mode", !!STATE.freeMode);
+  const qb = document.getElementById("modeQuestBtn");
+  const fb = document.getElementById("modeFreeBtn");
+  const hint = document.getElementById("modeHint");
+  if (qb) qb.classList.toggle("active", !STATE.freeMode);
+  if (fb) fb.classList.toggle("active", !!STATE.freeMode);
+  if (hint) {
+    hint.innerHTML = STATE.freeMode
+      ? "<strong>Free Practice</strong> — tap any skill in any unit. Hearts + XP still count."
+      : "Quest Mode — finish each lesson to unlock the next.";
+  }
+
+  for (let u = 1; u <= 3; u++) {
+    const info = UNIT_INFO[u];
+    const skills = SKILLS.filter(s => s.unit === u);
+    const masteredCount = skills.filter(s => isSkillMastered(s.id)).length;
+    const totalSkills = skills.length;
+
+    const section = document.createElement("div");
+    section.className = "unit-section";
+    const header = document.createElement("div");
+    header.className = "unit-header";
+    header.innerHTML = `
+      <div class="unit-header-icon">${info.icon}</div>
+      <div class="unit-header-info">
+        <div class="unit-header-sub">${info.subtitle}</div>
+        <div class="unit-header-title">${info.title}</div>
+      </div>
+      <div class="unit-header-progress">${masteredCount}/${totalSkills} 👑</div>
+    `;
+    section.appendChild(header);
+
+    const pathEl = document.createElement("div");
+    pathEl.className = "skill-path";
+    skills.forEach((skill, idx) => {
+      const unlocked = isSkillUnlocked(skill.id);
+      const mastered = isSkillMastered(skill.id);
+      const stars = skillStars(skill.id);
+      const prevUnlocked = idx === 0 || isSkillMastered(skills[idx - 1].id);
+      const current = unlocked && !mastered && prevUnlocked;
+      const node = document.createElement("button");
+      node.className = "skill-node" +
+        (unlocked ? "" : " locked") +
+        (mastered ? " mastered" : "") +
+        (current && !mastered ? " current" : "");
+      node.disabled = !unlocked && !STATE.freeMode;
+      const crowns = stars > 0 ? '<span class="skill-crowns">' + ("👑").repeat(stars) + '</span>' : "";
+      node.innerHTML = `
+        <div class="skill-bubble">${skill.icon}</div>
+        <div class="skill-label">${skill.name}${crowns}</div>
+      `;
+      if (unlocked || STATE.freeMode) {
+        node.disabled = false;
+        node.onclick = () => startLesson(skill.id);
+      }
+      pathEl.appendChild(node);
+    });
+    section.appendChild(pathEl);
+    container.appendChild(section);
+  }
+}
+
+/* =====================================================================
+   5. LESSON ENGINE
+   ===================================================================== */
+function startLesson(skillId) {
+  refillHeartsIfDue();
+  if (STATE.hearts <= 0) { showView("noHeartsView"); return; }
+  const skill = SKILL_MAP[skillId];
+  if (!skill) return;
+  const items = itemsForSkill(skillId);
+  if (items.length === 0) {
+    alert("No questions wired for this skill yet.");
+    return;
+  }
+  // Pull LESSON_LENGTH items, prioritizing weak ones (high misses, fragile, never-seen)
+  const ranked = items.slice().sort(itemPriority);
+  // Pad/repeat to reach LESSON_LENGTH
+  const queue = [];
+  for (let k = 0; k < LESSON_LENGTH; k++) queue.push(ranked[k % ranked.length]);
+  // Shuffle a bit but keep some priority front-load
+  for (let k = queue.length - 1; k > 4; k--) {
+    const j = 4 + Math.floor(Math.random() * (k - 3));
+    [queue[k], queue[j]] = [queue[j], queue[k]];
+  }
+  LESSON = {
+    mode: "skill",
+    skillId,
+    queue,
+    index: 0,
+    correct: 0,
+    wrong: 0,
+    heartsLost: 0,
+    xpEarned: 0,
+    requeue: [], // wrong items to requeue mid-lesson
+    selectedIdx: null,
+    optionOrder: null,
+    typedAnswer: ""
+  };
+  showView("lessonView");
+  renderExercise();
+}
+
+function startMixedSession(mode) {
+  refillHeartsIfDue();
+  if (STATE.hearts <= 0) { showView("noHeartsView"); return; }
+  let queue = [];
+  if (mode === "weak") {
+    queue = getWeakSpotItems();
+    if (queue.length === 0) {
+      alert("No watch-out items yet — go finish a lesson first!");
+      return;
+    }
+    queue = queue.slice(0, 12);
+  } else if (mode === "blueprint") {
+    queue = buildBlueprintWeightedQueue(QUICK_MIX_LENGTH);
+  } else if (mode === "full") {
+    queue = buildFullTestQueue();
+  } else {
+    return;
+  }
+  LESSON = {
+    mode,
+    skillId: null,
+    queue,
+    index: 0,
+    correct: 0,
+    wrong: 0,
+    heartsLost: 0,
+    xpEarned: 0,
+    requeue: [],
+    selectedIdx: null,
+    optionOrder: null,
+    typedAnswer: ""
+  };
+  showView("lessonView");
+  renderExercise();
+}
+
+function getWeakSpotItems() {
+  return ITEMS.filter(it => {
+    const s = STATE.items[it.id];
+    if (!s) return false;
+    return s.misses > 0 || (s.fragile > 0) || s.lastResult === "wrong";
+  });
+}
+function buildBlueprintWeightedQueue(limit) {
+  // Sample roughly proportional to officialItems weights (17,11,17 → 38%/24%/38%)
+  const weights = { molecular: 17, systems: 11, interactions: 17 };
+  const total = weights.molecular + weights.systems + weights.interactions;
+  const per = {};
+  CATEGORIES.forEach(c => {
+    per[c.id] = Math.max(1, Math.round(limit * weights[c.id] / total));
+  });
+  const queue = [];
+  CATEGORIES.forEach(c => {
+    const pool = ITEMS.filter(i => i.category === c.id);
+    shuffle(pool);
+    queue.push(...pool.slice(0, per[c.id]));
+  });
+  shuffle(queue);
+  return queue.slice(0, limit);
+}
+function buildFullTestQueue() {
+  // Real blueprint counts: 17/11/17 of 45 scored
+  const target = { molecular: 17, systems: 11, interactions: 17 };
+  const queue = [];
+  CATEGORIES.forEach(c => {
+    const pool = ITEMS.filter(i => i.category === c.id);
+    shuffle(pool);
+    queue.push(...pool.slice(0, target[c.id]));
+  });
+  shuffle(queue);
+  return queue;
+}
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function itemPriority(a, b) {
+  const sa = STATE.items[a.id], sb = STATE.items[b.id];
+  const pa = (sa.misses * 3) + (sa.fragile * 2) + (sa.seen === 0 ? 5 : 0);
+  const pb = (sb.misses * 3) + (sb.fragile * 2) + (sb.seen === 0 ? 5 : 0);
+  return pb - pa;
+}
+
+function renderExercise() {
+  if (!LESSON) return;
+  if (LESSON.index >= LESSON.queue.length && LESSON.requeue.length === 0) {
+    finishLesson();
+    return;
+  }
+  // If we've consumed the main queue, pull from requeue (skill mode only)
+  if (LESSON.index >= LESSON.queue.length && LESSON.mode === "skill") {
+    LESSON.queue = LESSON.queue.concat(LESSON.requeue);
+    LESSON.requeue = [];
+  }
+  const item = LESSON.queue[LESSON.index];
+  if (!item) { finishLesson(); return; }
+
+  const total = LESSON.queue.length;
+  document.getElementById("lessonProgress").style.width = ((LESSON.index / total) * 100) + "%";
+  document.getElementById("lessonHearts").textContent = STATE.hearts;
+
+  // Reset bottom panel
+  const bottom = document.getElementById("lessonBottom");
+  bottom.className = "lesson-bottom";
+  bottom.innerHTML = '<button class="duo-btn" id="lessonBtn" onclick="handleLessonBtn()" disabled>Check</button>';
+
+  const body = document.getElementById("lessonBody");
+  LESSON.selectedIdx = null;
+  LESSON.typedAnswer = "";
+
+  const promptLabel = item.label || "";
+  const standardPill = item.standard ? `<span class="lesson-standard-pill">${item.standard}</span>` : "";
+
+  if (item.type === "mc") {
+    // Per-card shuffle of answer choices
+    const order = LESSON.optionOrder = shuffleArrayCopy(item.choices.map((_, i) => i));
+    const correctNew = order.indexOf(item.correctIndex);
+    body.innerHTML = `
+      <div class="lesson-prompt-label">${promptLabel}</div>
+      ${standardPill}
+      <div class="lesson-prompt">
+        <div class="lesson-mascot">🧬</div>
+        <div class="lesson-bubble">${escapeHTML(item.stem)}</div>
+      </div>
+      <div class="${item.choices.length <= 2 ? 'options-list' : 'options-grid'}" id="optionsContainer">
+        ${order.map((origIdx, displayIdx) => `
+          <button class="option-btn" data-display="${displayIdx}" onclick="selectOption(${displayIdx})">${escapeHTML(item.choices[origIdx])}</button>
+        `).join("")}
+      </div>
+    `;
+    LESSON._mcCorrectDisplayIdx = correctNew;
+  } else if (item.type === "fill") {
+    body.innerHTML = `
+      <div class="lesson-prompt-label">${promptLabel}</div>
+      ${standardPill}
+      <div class="lesson-prompt">
+        <div class="lesson-mascot">🧬</div>
+        <div class="lesson-bubble">${escapeHTML(item.stem)}</div>
+      </div>
+      <input type="text" class="typed-input" id="typedInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…">
+    `;
+    const input = document.getElementById("typedInput");
+    input.addEventListener("input", () => {
+      LESSON.typedAnswer = input.value;
+      document.getElementById("lessonBtn").disabled = input.value.trim().length === 0;
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && input.value.trim().length > 0) {
+        e.preventDefault();
+        handleLessonBtn();
+      }
+    });
+    setTimeout(() => input.focus(), 80);
+  } else if (item.type === "short") {
+    body.innerHTML = `
+      <div class="lesson-prompt-label">${promptLabel}</div>
+      ${standardPill}
+      <div class="lesson-prompt">
+        <div class="lesson-mascot">🧬</div>
+        <div class="lesson-bubble">${escapeHTML(item.stem)}</div>
+      </div>
+      <textarea class="short-textarea" id="shortInput" placeholder="Write a short answer…"></textarea>
+      <div class="short-rubric" id="shortRubric">
+        ${flattenRubric(item.rubric).map((term, i) => `<span class="short-rubric-pill" data-term="${escapeAttr(term)}">${escapeHTML(term)}</span>`).join("")}
+      </div>
+    `;
+    const ta = document.getElementById("shortInput");
+    ta.addEventListener("input", () => {
+      LESSON.typedAnswer = ta.value;
+      document.getElementById("lessonBtn").disabled = ta.value.trim().length < 2;
+      // Live highlight rubric hits
+      const lower = ta.value.toLowerCase();
+      document.querySelectorAll("#shortRubric .short-rubric-pill").forEach(pill => {
+        const t = pill.dataset.term.toLowerCase();
+        pill.classList.toggle("hit", lower.includes(t));
+      });
+    });
+    setTimeout(() => ta.focus(), 80);
+  }
+}
+
+function flattenRubric(rubric) {
+  // Codex rubric shape: array of { id, terms: [...] } OR plain array of strings.
+  if (!rubric) return [];
+  if (Array.isArray(rubric) && rubric.length > 0 && typeof rubric[0] === "object" && rubric[0].terms) {
+    const out = [];
+    rubric.forEach(group => { (group.terms || []).forEach(t => { if (!out.includes(t)) out.push(t); }); });
+    return out.slice(0, 8);
+  }
+  return rubric.slice(0, 8);
+}
+
+function shuffleArrayCopy(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHTML(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function escapeAttr(s) { return escapeHTML(s); }
+
+function selectOption(displayIdx) {
+  sfxSelect();
+  const container = document.getElementById("optionsContainer");
+  if (!container) return;
+  container.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+  const btn = container.querySelector(`[data-display="${displayIdx}"]`);
+  if (btn) btn.classList.add("selected");
+  LESSON.selectedIdx = displayIdx;
+  document.getElementById("lessonBtn").disabled = false;
+}
+
+function handleLessonBtn() {
+  const btn = document.getElementById("lessonBtn");
+  if (btn.dataset.mode === "continue") return continueLesson();
+  const item = LESSON.queue[LESSON.index];
+  if (!item) { finishLesson(); return; }
+
+  let correct = false;
+  let userText = "";
+
+  if (item.type === "mc") {
+    if (LESSON.selectedIdx === null) return;
+    correct = (LESSON.selectedIdx === LESSON._mcCorrectDisplayIdx);
+    // Mark options
+    const container = document.getElementById("optionsContainer");
+    container.querySelectorAll(".option-btn").forEach((b, i) => {
+      b.disabled = true;
+      const displayIdx = +b.dataset.display;
+      if (displayIdx === LESSON._mcCorrectDisplayIdx) b.classList.add("correct");
+      else if (displayIdx === LESSON.selectedIdx) b.classList.add("wrong");
+    });
+  } else if (item.type === "fill") {
+    userText = (LESSON.typedAnswer || "").trim();
+    correct = matchesFill(userText, item.answers || []);
+    const input = document.getElementById("typedInput");
+    if (input) input.disabled = true;
+  } else if (item.type === "short") {
+    userText = (LESSON.typedAnswer || "").trim();
+    correct = matchesShort(userText, item.rubric);
+    const ta = document.getElementById("shortInput");
+    if (ta) ta.disabled = true;
+  }
+
+  finishExercise(item, correct, userText);
+}
+
+function matchesFill(userText, answers) {
+  const u = normalize(userText);
+  if (!u) return false;
+  return answers.some(a => normalize(a) === u || u === normalize(a) || u.includes(normalize(a)) && normalize(a).length >= 4);
+}
+function normalize(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+function matchesShort(userText, rubric) {
+  // Lenient: hit at least half of the rubric groups (or 2 terms minimum)
+  const u = normalize(userText);
+  if (u.length < 5) return false;
+  const groups = (Array.isArray(rubric) && rubric.length > 0 && typeof rubric[0] === "object" && rubric[0].terms)
+    ? rubric : null;
+  if (groups) {
+    const hits = groups.filter(g => (g.terms || []).some(t => u.includes(normalize(t)))).length;
+    return hits >= Math.max(2, Math.ceil(groups.length / 2));
+  }
+  // Flat array case
+  const flat = flattenRubric(rubric);
+  const hits = flat.filter(t => u.includes(normalize(t))).length;
+  return hits >= Math.max(2, Math.ceil(flat.length / 3));
+}
+
+function finishExercise(item, correct, userText) {
+  const bottom = document.getElementById("lessonBottom");
+  // Update item state
+  const s = STATE.items[item.id];
+  if (s) {
+    s.seen += 1;
+    s.lastResult = correct ? "correct" : "wrong";
+    if (correct) {
+      s.correct += 1;
+      if (s.misses > 0) s.fragile = Math.max(0, s.fragile - 1);
+      if (s.correct >= 3 && s.misses === 0) s.mastered = true;
+    } else {
+      s.misses += 1;
+      s.fragile += 1;
+      s.mastered = false;
+    }
+  }
+  if (correct) {
+    LESSON.correct += 1;
+    LESSON.xpEarned += 10;
+    sfxCorrect();
+    bottom.className = "lesson-bottom correct";
+    bottom.innerHTML = `
+      <div class="feedback-msg correct"><span>🎉</span><span>${pickPraise()}</span></div>
+      ${item.whyRight ? `<div class="feedback-explain"><strong>Why:</strong> ${escapeHTML(item.whyRight)}</div>` : ""}
+      <button class="duo-btn" id="lessonBtn" data-mode="continue" onclick="handleLessonBtn()">Continue</button>
+    `;
+    spawnXpPop("+10 XP");
+  } else {
+    LESSON.wrong += 1;
+    loseHeart();
+    sfxWrong();
+    bottom.className = "lesson-bottom wrong";
+    let correctAnswerText = "";
+    let whyWrongText = "";
+    if (item.type === "mc") {
+      correctAnswerText = item.choices[item.correctIndex];
+      if (item.whyWrong && LESSON.selectedIdx !== null) {
+        const userOrigIdx = LESSON.optionOrder ? LESSON.optionOrder[LESSON.selectedIdx] : LESSON.selectedIdx;
+        whyWrongText = item.whyWrong[userOrigIdx] || "";
+      }
+    } else if (item.type === "fill") {
+      correctAnswerText = item.modelAnswer || (item.answers && item.answers[0]) || "";
+    } else if (item.type === "short") {
+      correctAnswerText = item.modelAnswer || "";
+    }
+    bottom.innerHTML = `
+      <div class="feedback-msg wrong"><span>✗</span><span>${pickGentleWrong()}</span></div>
+      ${correctAnswerText ? `<div class="feedback-correct-line">Correct: <strong>${escapeHTML(correctAnswerText)}</strong></div>` : ""}
+      ${item.whyRight ? `<div class="feedback-explain"><strong>Why:</strong> ${escapeHTML(item.whyRight)}</div>` : ""}
+      ${whyWrongText ? `<div class="feedback-explain wrong-explain"><strong>Trap:</strong> ${escapeHTML(whyWrongText)}</div>` : ""}
+      <button class="duo-btn" id="lessonBtn" data-mode="continue" onclick="handleLessonBtn()">Got it</button>
+    `;
+    // Requeue this one in skill mode
+    if (LESSON.mode === "skill") LESSON.requeue.push(item);
+  }
+  save();
+  updateTopbar();
+}
+
+function pickPraise() {
+  const opts = ["Nice work!", "You got it!", "Sharp!", "Spot on!", "Way to think!", "Yes!"];
+  return opts[Math.floor(Math.random() * opts.length)];
+}
+function pickGentleWrong() {
+  const opts = ["Not quite.", "Close — let's look.", "Almost.", "No worries — keep going."];
+  return opts[Math.floor(Math.random() * opts.length)];
+}
+
+function continueLesson() {
+  LESSON.index += 1;
+  if (STATE.hearts <= 0) { showView("noHeartsView"); return; }
+  if (LESSON.index >= LESSON.queue.length && LESSON.requeue.length === 0) {
+    finishLesson();
+    return;
+  }
+  renderExercise();
+}
+
+function loseHeart() {
+  if (STATE.hearts > 0) {
+    STATE.hearts -= 1;
+    LESSON.heartsLost += 1;
+    if (STATE.hearts === STATE.maxHearts - 1) STATE.lastHeartLoss = Date.now();
+    sfxHeartLoss();
+  }
+  save();
+}
+
+function finishLesson() {
+  const total = LESSON.correct + LESSON.wrong;
+  const acc = total > 0 ? LESSON.correct / total : 0;
+  let stars = 1;
+  if (acc >= 0.9) stars = 3;
+  else if (acc >= 0.7) stars = 2;
+  // XP boost
+  let xp = LESSON.xpEarned;
+  if (STATE.xpBoost && STATE.xpBoost.expiresAt > Date.now()) xp *= 2;
+  const gems = (LESSON.mode === "full" ? 60 : 20) + (stars === 3 ? 30 : stars === 2 ? 10 : 0);
+  // Save skill progress (only for skill-mode lessons)
+  if (LESSON.mode === "skill" && LESSON.skillId) {
+    const prev = STATE.completed[LESSON.skillId] || { stars: 0, attempts: 0, xpEarned: 0 };
+    STATE.completed[LESSON.skillId] = {
+      stars: Math.max(prev.stars, stars),
+      attempts: prev.attempts + 1,
+      xpEarned: (prev.xpEarned || 0) + xp
+    };
+    unlockNext(LESSON.skillId);
+  }
+  const prevLevel = STATE.level;
+  STATE.xp += xp;
+  STATE.gems += gems;
+  STATE.level = 1 + Math.floor(STATE.xp / 100);
+  STATE.lessonsDone += 1;
+  setTimeout(() => sfxComplete(), 200);
+  if (STATE.level > prevLevel) setTimeout(() => sfxLevelUp(), 1200);
+  updateStreakOnActivity();
+  save();
+  renderResults(stars, xp, gems);
+  showView("resultsView");
+}
+
+function renderResults(stars, xp, gems) {
+  for (let i = 0; i < stars; i++) setTimeout(() => sfxStar(), 200 + i * 250);
+  const el = document.getElementById("resultsContent");
+  const total = LESSON.correct + LESSON.wrong;
+  const acc = total > 0 ? Math.round((LESSON.correct / total) * 100) : 0;
+  const subtitle = LESSON.mode === "skill"
+    ? (SKILL_MAP[LESSON.skillId] ? SKILL_MAP[LESSON.skillId].name : "Lesson Complete!")
+    : (LESSON.mode === "full" ? "Full Practice" : LESSON.mode === "weak" ? "Watch Outs" : "Quick Mix");
+  el.innerHTML = `
+    <div class="results-mascot">🧬</div>
+    <h1>${escapeHTML(subtitle)}</h1>
+    <div class="results-stars">
+      <span class="results-star ${stars >= 1 ? 'earned' : ''}">⭐</span>
+      <span class="results-star ${stars >= 2 ? 'earned' : ''}">⭐</span>
+      <span class="results-star ${stars >= 3 ? 'earned' : ''}">⭐</span>
+    </div>
+    <div class="results-stats">
+      <div class="results-stat">
+        <div class="results-stat-label">XP</div>
+        <div class="results-stat-value">+${xp}</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-label">Gems</div>
+        <div class="results-stat-value">+${gems}</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-label">Accuracy</div>
+        <div class="results-stat-value">${acc}%</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-label">Streak</div>
+        <div class="results-stat-value">${STATE.streak} 🔥</div>
+      </div>
+    </div>
+    <button class="duo-btn" onclick="goHome()">Continue</button>
+  `;
+}
+function goHome() {
+  showView('pathView'); renderPath(); updateTopbar();
+}
+
+function exitLessonConfirm() {
+  if (!LESSON || LESSON.index === 0) {
+    showView("pathView"); renderPath(); updateTopbar();
+    return;
+  }
+  if (confirm("Exit lesson? Your progress in this lesson will be lost.")) {
+    LESSON = null;
+    showView("pathView"); renderPath(); updateTopbar();
+  }
+}
+
+/* =====================================================================
+   6. VIEWS / NAV / TOPBAR
+   ===================================================================== */
+function showView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  const hideBars = id === "lessonView";
+  document.getElementById("topbar").style.display = hideBars ? "none" : "";
+  document.getElementById("bottomNav").classList.toggle("hidden", hideBars || id === "resultsView");
+  window.scrollTo({ top: 0, behavior: "auto" });
+  document.querySelectorAll(".bnav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.target === id);
+  });
+  if (id === "profileView") renderProfile();
+  if (id === "shopView") renderShop();
+  if (id === "pathView") renderPath();
+}
+function navTo(id) { showView(id); sfxTap(); }
+
+function updateTopbar() {
+  refillHeartsIfDue();
+  document.getElementById("tbHearts").textContent = STATE.hearts;
+  document.getElementById("tbGems").textContent = STATE.gems;
+  document.getElementById("tbStreak").textContent = STATE.streak;
+  document.getElementById("tbXP").textContent = STATE.xp;
+}
+
+/* =====================================================================
+   7. PROFILE / SHOP / EXAM DATE
+   ===================================================================== */
+function renderProfile() {
+  document.getElementById("profileName").textContent = STATE.name;
+  document.getElementById("profileLevel").textContent = STATE.level;
+  const xpIntoLevel = STATE.xp % 100;
+  document.getElementById("profileXpBar").style.width = xpIntoLevel + "%";
+  document.getElementById("profileXpLabel").textContent = xpIntoLevel + " / 100 XP";
+  document.getElementById("statTotalXP").textContent = STATE.xp;
+  document.getElementById("statStreak").textContent = STATE.streak;
+  document.getElementById("statLessons").textContent = STATE.lessonsDone;
+  // Crown count = sum of stars across all skills (cap 3)
+  const crowns = SKILLS.reduce((acc, s) => acc + skillStars(s.id), 0);
+  document.getElementById("statCrowns").textContent = crowns;
+  const mastered = SKILLS.filter(s => isSkillMastered(s.id)).length;
+  document.getElementById("statMastered").textContent = mastered + " / " + SKILLS.length;
+  // Items practiced
+  const practiced = Object.values(STATE.items).filter(i => i.seen > 0).length;
+  document.getElementById("statItems").textContent = practiced + " / " + ITEMS.length;
+  // Exam date
+  const ed = document.getElementById("examDateInput");
+  if (ed && STATE.examDate) ed.value = STATE.examDate;
+}
+function setExamDate(value) {
+  STATE.examDate = value || null;
+  save();
+}
+
+function renderShop() {
+  document.getElementById("shopGems").textContent = STATE.gems;
+  document.getElementById("buyHeartsBtn").disabled = STATE.gems < 350 || STATE.hearts >= STATE.maxHearts;
+  document.getElementById("buyBoostBtn").disabled = STATE.gems < 200;
+  document.getElementById("buyFreezeBtn").disabled = STATE.gems < 100;
+}
+function buyHeartRefill() {
+  if (STATE.gems < 350) { alert("Not enough gems."); return; }
+  STATE.gems -= 350;
+  STATE.hearts = STATE.maxHearts;
+  sfxPurchase();
+  save(); updateTopbar(); renderShop();
+  showView("pathView"); renderPath();
+}
+function buyXpBoost() {
+  if (STATE.gems < 200) return;
+  STATE.gems -= 200;
+  STATE.xpBoost = { expiresAt: Date.now() + 15 * 60 * 1000 };
+  sfxPurchase();
+  save(); updateTopbar(); renderShop();
+}
+function buyStreakFreeze() {
+  if (STATE.gems < 100) return;
+  STATE.gems -= 100;
+  STATE.streakFreezes += 1;
+  sfxPurchase();
+  save(); updateTopbar(); renderShop();
+}
+
+/* Modals */
+function showHeartsModal() {
+  refillHeartsIfDue();
+  const mins = Math.max(0, Math.ceil(((STATE.lastHeartLoss + HEART_REGEN_MS) - Date.now()) / 60000));
+  document.getElementById("heartsModalTitle").textContent = STATE.hearts + " Hearts";
+  document.getElementById("heartsModalMsg").textContent =
+    STATE.hearts >= STATE.maxHearts
+      ? "You have all your hearts. Go do a lesson!"
+      : "Next heart in about " + mins + " minute" + (mins === 1 ? "" : "s") + ".";
+  document.getElementById("heartsModal").classList.add("open");
+}
+function closeModal() {
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
+}
+function confirmReset() { document.getElementById("resetModal").classList.add("open"); }
+function doReset() {
+  localStorage.removeItem(STORAGE_KEY);
+  STATE = freshState();
+  save();
+  closeModal();
+  updateTopbar();
+  renderPath();
+  showView("pathView");
+}
+
+function toggleTheme() {
+  const dark = document.body.classList.toggle("dark-mode");
+  try { localStorage.setItem("biology_quest_v1_theme", dark ? "dark" : "light"); } catch (e) {}
+  document.getElementById("themeToggleBtn").textContent = dark ? "☀️" : "🌙";
+  sfxTap();
+}
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem("biology_quest_v1_sound", soundEnabled ? "1" : "0"); } catch (e) {}
+  document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
+  if (soundEnabled) sfxTap();
+}
+
+/* Floating XP gain pop near top-right */
+function spawnXpPop(text) {
+  const el = document.createElement("div");
+  el.className = "xp-pop";
+  el.textContent = text;
+  const target = document.getElementById("tbXP");
+  if (target) {
+    const r = target.getBoundingClientRect();
+    el.style.left = (r.left + 8) + "px";
+    el.style.top = (r.top + 12) + "px";
+  } else {
+    el.style.right = "20px"; el.style.top = "60px";
+  }
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+/* =====================================================================
+   8. SOUND — Web Audio API, no external files
+   ===================================================================== */
+let audioCtx = null;
+let soundEnabled = true;
+try {
+  const savedSnd = localStorage.getItem("biology_quest_v1_sound");
+  if (savedSnd === "0") soundEnabled = false;
+} catch (e) {}
+
+function initAudioCtx() {
+  if (audioCtx) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (Ctx) audioCtx = new Ctx();
+}
+function toneTo(freq, duration, type, vol, delay) {
+  type = type || "sine"; vol = vol || 0.2; delay = delay || 0;
+  if (!soundEnabled) return;
+  initAudioCtx();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + duration + 0.02);
+}
+function sweepTo(fStart, fEnd, duration, type, vol) {
+  type = type || "sine"; vol = vol || 0.18;
+  if (!soundEnabled) return;
+  initAudioCtx();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const t0 = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(fStart, t0);
+  osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + duration);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + duration + 0.02);
+}
+function sfxCorrect()   { toneTo(659, 0.10, "sine", 0.22); toneTo(988, 0.18, "sine", 0.22, 0.08); }
+function sfxWrong()     { toneTo(330, 0.15, "triangle", 0.18); toneTo(247, 0.25, "triangle", 0.15, 0.10); }
+function sfxTap()       { toneTo(1200, 0.03, "sine", 0.08); }
+function sfxSelect()    { toneTo(880, 0.05, "triangle", 0.15); }
+function sfxHeartLoss() { toneTo(180, 0.12, "sawtooth", 0.12); toneTo(140, 0.18, "sawtooth", 0.10, 0.08); }
+function sfxStar()      { toneTo(1568, 0.10, "sine", 0.18); toneTo(2093, 0.14, "sine", 0.18, 0.06); }
+function sfxComplete() {
+  const notes = [523, 659, 784, 1047, 1319];
+  notes.forEach((n, i) => toneTo(n, 0.15, "triangle", 0.22, i * 0.08));
+}
+function sfxLevelUp()  { sweepTo(400, 1200, 0.35, "triangle", 0.22); toneTo(1568, 0.25, "sine", 0.22, 0.30); }
+function sfxPurchase() { toneTo(784, 0.06, "sine", 0.15); toneTo(988, 0.10, "sine", 0.15, 0.05); toneTo(1319, 0.14, "sine", 0.15, 0.10); }
+
+/* =====================================================================
+   9. BOOT
+   ===================================================================== */
+function boot() {
+  load();
+  refillHeartsIfDue();
+  // Sync theme button
+  const dark = document.body.classList.contains("dark-mode");
+  document.getElementById("themeToggleBtn").textContent = dark ? "☀️" : "🌙";
+  document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
+  updateTopbar();
+  renderPath();
+  showView("pathView");
+}
+document.addEventListener("DOMContentLoaded", boot);
+// Also boot if script is at end of body and DOMContentLoaded already fired
+if (document.readyState === "complete" || document.readyState === "interactive") {
+  setTimeout(boot, 0);
+}
+</script>
+</body>
+</html>

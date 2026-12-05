@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On the Brink — General Studies Edition</title>
+<style>
+/* ===================== THEME (GENS = sky) ===================== */
+:root{--navy:#0F172A;--navy2:#1E293B;--acc:#0EA5E9;--acc2:#38BDF8;--ink:#0F172A;
+  --mute:#64748B;--line:#E2E8F0;--bg:#F1F5F9;--card:#FFFFFF;--good:#16A34A;--bad:#DC2626;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;}
+.app{max-width:880px;margin:0 auto;padding:0 16px 60px;}
+h1,h2,h3{line-height:1.2;}
+header{background:var(--navy);color:#fff;border-radius:0 0 16px 16px;padding:20px 20px 16px;}
+.chip{display:inline-block;background:var(--acc);color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;padding:4px 11px;border-radius:20px;}
+header h1{font-size:25px;margin:10px 0 4px;}header p{margin:0;color:#CBD5E1;font-size:15px;}
+.bar{height:8px;background:#334155;border-radius:6px;margin-top:14px;overflow:hidden;}
+.bar>i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s;}
+.stepname{font-size:12px;color:#94A3B8;margin-top:6px;letter-spacing:1px;}
+.step{display:none;animation:f .25s ease;}.step.on{display:block;}
+@keyframes f{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px;box-shadow:0 2px 10px rgba(15,23,42,.05);}
+h2{font-size:22px;margin:4px 0 8px;}.lead{font-size:16px;}.muted{color:var(--mute);}
+.ey{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--acc);text-transform:uppercase;}
+.vocab{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.vchip{background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;border-radius:10px;padding:7px 11px;font-size:13.5px;cursor:pointer;}
+.vchip b{display:block;}.vchip small{display:none;font-weight:400;}.vchip.open small{display:block;margin-top:3px;}
+/* perspective cards */
+.persp{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;cursor:pointer;background:#fff;transition:.15s;}
+.persp:hover{border-color:var(--acc2);}
+.persp .flag{font-size:22px;}
+.persp .who{font-weight:800;font-size:16px;}
+.persp .name{font-size:12.5px;color:var(--acc);font-weight:700;}
+.persp .view{display:none;margin-top:10px;font-size:15px;border-left:4px solid var(--acc);padding-left:12px;}
+.persp.open .view{display:block;}
+.persp .tap{font-size:12.5px;color:var(--acc);font-weight:700;margin-top:8px;}
+.persp.open .tap{display:none;}
+/* questions */
+.q{margin-top:16px;}.q p{font-weight:600;margin:0 0 8px;}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;margin-bottom:8px;font-size:15px;cursor:pointer;transition:.15s;}
+.opt:hover{border-color:var(--acc2);}
+.opt.correct{border-color:var(--good);background:#F0FDF4;}.opt.wrong{border-color:var(--bad);background:#FEF2F2;}
+.fb{font-size:14px;margin-top:4px;display:none;}.fb.show{display:block;}.fb.ok{color:var(--good);}.fb.no{color:var(--bad);}
+/* glossary */
+.gloss{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px;}
+.gloss th,.gloss td{border:1px solid var(--line);padding:8px 10px;text-align:left;}
+.gloss th{background:#F0F9FF;color:#075985;font-size:12.5px;text-transform:uppercase;letter-spacing:1px;}
+.gloss input{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px;font-size:14px;font-family:inherit;}
+textarea{width:100%;min-height:140px;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:15px;font-family:inherit;resize:vertical;}
+.frames{font-size:13.5px;color:var(--mute);margin-top:8px;}.frames b{color:var(--ink);}
+.saved{font-size:13px;color:var(--good);margin-top:6px;height:16px;}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:18px;}
+.btn{border:none;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;}
+.btn.primary{background:var(--acc);color:#fff;}.btn.primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink);}
+.done{text-align:center;}.done .big{font-size:46px;}
+.checklist{text-align:left;max-width:520px;margin:14px auto 0;}.checklist li{margin-bottom:6px;}
+@media print{.btn{display:none;}.step{display:block!important;}.persp .view{display:block!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="chip">GENERAL STUDIES LENS</span>
+    <h1>On the Brink — Whose Story Is It?</h1>
+    <p>Cold War history, through a General Studies lens: compare perspectives, use every language you know, and synthesize.</p>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="stepname" id="stepname"></div>
+  </header>
+
+  <!-- 0 BRIEF -->
+  <section class="step on">
+    <div class="card">
+      <div class="ey">Mission brief</div>
+      <h2>One event, many stories</h2>
+      <p class="lead">The same Cold War moment looks completely different depending on where you stood. A General Studies thinker asks: <strong>whose perspective is this, what do other languages and cultures add, and how do the pieces connect?</strong></p>
+      <p class="muted">You'll compare three national perspectives on one crisis, build a multilingual glossary, and write a synthesis.</p>
+      <div class="ey" style="margin-top:14px;">Key words — tap to define</div>
+      <div class="vocab" id="vocab"></div>
+    </div>
+    <div class="row"><span></span><button class="btn primary" onclick="go(1)">Compare perspectives →</button></div>
+  </section>
+
+  <!-- 1 PERSPECTIVES -->
+  <section class="step">
+    <div class="card">
+      <div class="ey">Three perspectives · October 1962</div>
+      <h2>The same crisis, three names</h2>
+      <p class="muted">When Soviet missiles were placed in Cuba, three nations told the story differently. Tap each to read.</p>
+      <div id="persp"></div>
+    </div>
+    <div class="row"><button class="btn ghost" onclick="go(0)">← Back</button><button class="btn primary" onclick="go(2)">Next →</button></div>
+  </section>
+
+  <!-- 2 COMPARE -->
+  <section class="step">
+    <div class="card">
+      <div class="ey">Connect the pieces</div>
+      <h2>What perspective changes</h2>
+      <div id="quiz"></div>
+    </div>
+    <div class="row"><button class="btn ghost" onclick="go(1)">← Back</button><button class="btn primary" id="q-next" disabled onclick="go(3)">Next →</button></div>
+  </section>
+
+  <!-- 3 GLOSSARY -->
+  <section class="step">
+    <div class="card">
+      <div class="ey">Build language</div>
+      <h2>Multilingual glossary</h2>
+      <p class="muted">Key Cold War words in three languages — then add each word in <strong>another language you know</strong>. Every language you bring is a strength.</p>
+      <table class="gloss">
+        <thead><tr><th>English</th><th>Español</th><th>Русский</th><th>Your language</th></tr></thead>
+        <tbody id="glossBody"></tbody>
+      </table>
+      <div class="saved" id="gsaved"></div>
+    </div>
+    <div class="row"><button class="btn ghost" onclick="go(2)">← Back</button><button class="btn primary" onclick="go(4)">Write synthesis →</button></div>
+  </section>
+
+  <!-- 4 SYNTHESIS -->
+  <section class="step">
+    <div class="card">
+      <div class="ey">Your product</div>
+      <h2>Synthesis</h2>
+      <p class="muted">Pull it together: how does <em>perspective</em> change the way the same event is told and remembered? Use at least one glossary word.</p>
+      <textarea id="resp" placeholder="Write 4–6 sentences connecting the perspectives."></textarea>
+      <div class="frames"><b>Sentence frames:</b> “The United States saw it as…, but Cuba saw it as…” · “One event can have different names because…” · “When we include more perspectives, we understand…”</div>
+      <div class="saved" id="saved"></div>
+    </div>
+    <div class="row"><button class="btn ghost" onclick="go(3)">← Back</button><button class="btn primary" onclick="finish()">Finish →</button></div>
+  </section>
+
+  <!-- 5 DONE -->
+  <section class="step">
+    <div class="card done">
+      <div class="big">🌍</div>
+      <h2>Perspectives connected</h2>
+      <p class="muted">You compared viewpoints, used multiple languages, and synthesized the bigger picture — that's the General Studies lens.</p>
+      <ul class="checklist">
+        <li>✅ Compared three national perspectives</li>
+        <li>✅ Built a multilingual glossary</li>
+        <li>✅ Synthesized how perspective shapes history</li>
+      </ul>
+      <p class="muted" style="margin-top:14px;"><strong>GENS-connected careers:</strong> translator, diplomat, journalist, teacher, international researcher.</p>
+      <div class="row" style="justify-content:center;gap:12px;">
+        <button class="btn ghost" onclick="window.print()">🖨 Print / save my work</button>
+        <button class="btn primary" onclick="go(0)">↺ Start over</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const VOCAB=[
+ ["perspective","The point of view someone has, shaped by where they stand."],
+ ["synthesis","Combining ideas from different sources into one understanding."],
+ ["multilingual","Using or involving more than one language."],
+ ["interpretation","The meaning a person gives to an event or text."],
+ ["bias","Leaning toward one side, often without realizing it."]
+];
+const PERSP=[
+ ["🇺🇸","United States","Called it: the Cuban Missile Crisis",'"Soviet nuclear missiles sit 90 miles from our coast. This is a direct threat. We must get them removed."'],
+ ["🇷🇺","Soviet Union","Called it: the Caribbean Crisis",'"The Americans already placed missiles in Turkey, right next to us. We are only doing what they did. Why is ours the ‘crisis’?"'],
+ ["🇨🇺","Cuba","Called it: the October Crisis",'"Two superpowers decided our fate. The danger was on our island, yet we had little say in the deal that ended it."']
+];
+const QS=[
+ {q:"The same event has three different names. What does that show?",a:["The dates are wrong","Perspective shapes how people name and remember events","Only one name is real"],c:1,
+  ok:"Yes — each nation framed the same event through its own point of view.",no:"Notice each country uses a different name — that's about perspective."},
+ {q:"Whose perspective is most often left out of U.S. tellings?",a:["The United States","Smaller nations like Cuba","The Soviet leaders"],c:1,
+  ok:"Right — the country where it happened often has the quietest voice in the retelling.",no:"Think about who 'had little say' in the story above."}
+];
+const TERMS=[["peace","paz","мир"],["wall","muro","стена"],["freedom","libertad","свобода"],["danger","peligro","опасность"]];
+
+const vc=document.getElementById("vocab");
+VOCAB.forEach(v=>{const s=document.createElement("span");s.className="vchip";
+ s.innerHTML="<b>"+v[0]+"</b><small>"+v[1]+"</small>";s.onclick=()=>s.classList.toggle("open");vc.appendChild(s);});
+
+const pm=document.getElementById("persp");
+PERSP.forEach(p=>{const d=document.createElement("div");d.className="persp";
+ d.innerHTML="<div class='flag'>"+p[0]+"</div><div class='who'>"+p[1]+"</div><div class='name'>"+p[2]+"</div><div class='tap'>▸ tap to read this view</div><div class='view'>"+p[3]+"</div>";
+ d.onclick=()=>d.classList.toggle("open");pm.appendChild(d);});
+
+const quiz=document.getElementById("quiz");let answered=0;
+QS.forEach((item,qi)=>{const w=document.createElement("div");w.className="q";
+ let h="<p>"+(qi+1)+". "+item.q+"</p>";item.a.forEach((o,oi)=>h+="<button class='opt' data-q='"+qi+"' data-o='"+oi+"'>"+o+"</button>");
+ h+="<div class='fb' id='fb"+qi+"'></div>";w.innerHTML=h;quiz.appendChild(w);});
+quiz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;
+ const qi=+b.dataset.q,oi=+b.dataset.o,item=QS[qi],sib=quiz.querySelectorAll(".opt[data-q='"+qi+"']");
+ if([...sib].some(x=>x.classList.contains("correct")))return;
+ const fb=document.getElementById("fb"+qi);fb.classList.add("show");
+ if(oi===item.c){b.classList.add("correct");fb.textContent="✓ "+item.ok;fb.className="fb show ok";}
+ else{b.classList.add("wrong");fb.textContent="✗ "+item.no;fb.className="fb show no";sib[item.c].classList.add("correct");}
+ sib.forEach(x=>x.disabled=true);answered++;
+ if(answered>=QS.length)document.getElementById("q-next").disabled=false;});
+
+/* glossary */
+const gb=document.getElementById("glossBody");
+TERMS.forEach((t,i)=>{const tr=document.createElement("tr");
+ tr.innerHTML="<td><b>"+t[0]+"</b></td><td>"+t[1]+"</td><td>"+t[2]+"</td><td><input data-i='"+i+"' placeholder='add your word'></td>";
+ gb.appendChild(tr);});
+gb.addEventListener("input",e=>{const i=e.target.dataset.i;localStorage.setItem("otb_gens_g"+i,e.target.value);
+ const s=document.getElementById("gsaved");s.textContent="✓ Saved";setTimeout(()=>s.textContent="",1200);});
+gb.querySelectorAll("input").forEach(inp=>{inp.value=localStorage.getItem("otb_gens_g"+inp.dataset.i)||"";});
+
+const resp=document.getElementById("resp");const KEY="otb_gens_resp";
+resp.value=localStorage.getItem(KEY)||"";
+resp.addEventListener("input",()=>{localStorage.setItem(KEY,resp.value);
+ const s=document.getElementById("saved");s.textContent="✓ Saved";setTimeout(()=>s.textContent="",1200);});
+
+const steps=document.querySelectorAll(".step");const N=steps.length;
+const names=["Mission brief","Perspectives","Connect","Glossary","Synthesis","Complete"];
+const fill=document.getElementById("fill"),stepname=document.getElementById("stepname");
+function go(i){steps.forEach((s,n)=>s.classList.toggle("on",n===i));
+ fill.style.width=((i+1)/N*100)+"%";stepname.textContent="Step "+(i+1)+" of "+N+" · "+names[i];
+ window.scrollTo({top:0,behavior:"smooth"});}
+function finish(){if(resp.value.trim().length<10){alert("Write your synthesis first 🙂");return;}go(5);}
+go(0);
+</script>
+</body>
+</html>
