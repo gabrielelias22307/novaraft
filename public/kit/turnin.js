@@ -11,6 +11,18 @@
   if (!match) return;
   var materialId = Number(match[1]);
   var info = null;
+  // Words in the student's language come from the site; English until they arrive.
+  var words = {
+    k_back: "Back", k_turnin: "Turn in", k_done: "Turned in ✓ · Send again", sending: "Sending…",
+    k_great: "Great work! +{stars}", k_have: "You have ★ {n} stars.", k_again: "Sent again ✓",
+    k_saved_new: "Your new answers are saved.", k_turned: "Turned in ✓", k_saved: "Your answers are saved.",
+    k_fail: "Could not send. Check your internet and try again."
+  };
+  function W(key, vars) {
+    var s = words[key] || key;
+    for (var k in vars || {}) s = s.split("{" + k + "}").join(vars[k]);
+    return s;
+  }
 
   var css = document.createElement("style");
   css.textContent =
@@ -28,11 +40,12 @@
 
   var bar = document.createElement("div");
   bar.id = "nr-bar";
-  bar.innerHTML = '<a id="nr-back" href="/">← Back</a><button id="nr-turnin" type="button">Turn in</button>';
+  bar.innerHTML = '<a id="nr-back" href="/"></a><button id="nr-turnin" type="button"></button>';
   document.body.appendChild(bar);
 
   var msg = document.createElement("div");
   msg.id = "nr-msg";
+  msg.setAttribute("dir", "auto");
   document.body.appendChild(msg);
 
   var btn = document.getElementById("nr-turnin");
@@ -40,16 +53,19 @@
   function stars(n) { return n > 0 ? new Array(n + 1).join("★") : ""; }
 
   function label() {
-    if (!info) return;
-    if (info.done) btn.textContent = "Turned in ✓ · Send again";
-    else btn.textContent = "Turn in" + (info.stars ? " " + stars(info.stars) : "");
+    var rtl = document.documentElement.dir === "rtl" || /^(fa|ps)/.test(info && info.lang || "");
+    document.getElementById("nr-back").textContent = (rtl ? "→ " : "← ") + W("k_back");
+    if (info && info.done) btn.textContent = W("k_done");
+    else btn.textContent = W("k_turnin") + (info && info.stars ? " " + stars(info.stars) : "");
   }
+  label();
 
   fetch("/api/material/" + materialId, { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d.error) return;
       info = d;
+      if (d.words) for (var k in d.words) words[k] = d.words[k];
       document.getElementById("nr-back").href = d.lessonId ? "/l/" + d.lessonId : "/";
       label();
     })
@@ -111,7 +127,7 @@
 
   btn.addEventListener("click", function () {
     btn.disabled = true;
-    btn.textContent = "Sending…";
+    btn.textContent = W("sending");
     fetch("/api/turnin", {
       method: "POST",
       credentials: "same-origin",
@@ -121,18 +137,18 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         btn.disabled = false;
-        if (!d.ok) { show(d.message || "Something went wrong. Try again."); label(); return; }
+        if (!d.ok) { show(d.message || W("k_fail")); label(); return; }
         if (d.practice) { show(d.message); label(); return; }
         if (info) info.done = true;
         label();
-        if (d.again) show("<b>Sent again ✓</b><br>Your new answers are saved. You have ★ " + d.total + " stars.");
-        else if (d.earned) show("<b>Great work! +" + stars(d.earned) + "</b><br>You have ★ " + d.total + " stars.", 8000);
-        else show("<b>Turned in ✓</b><br>Your answers are saved.");
+        if (d.again) show("<b>" + W("k_again") + "</b><br>" + W("k_saved_new") + " " + W("k_have", { n: d.total }));
+        else if (d.earned) show("<b>" + W("k_great", { stars: stars(d.earned) }) + "</b><br>" + W("k_have", { n: d.total }), 8000);
+        else show("<b>" + W("k_turned") + "</b><br>" + W("k_saved"));
       })
       .catch(function () {
         btn.disabled = false;
         label();
-        show("Could not send. Check your internet and try again.");
+        show(W("k_fail"));
       });
   });
 })();

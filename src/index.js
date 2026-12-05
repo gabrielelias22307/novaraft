@@ -5,8 +5,12 @@
 // The three passwords are saved in Cloudflare (Settings > Variables and Secrets):
 //   STUDENT_PASSWORD, VOLUNTEER_PASSWORD, LEADER_PASSWORD
 
-import { SUBJECTS, page, esc, html, json, redirect } from "./ui.js";
+import { page, esc, html, json, redirect } from "./ui.js";
+import { LANGS, tr, langFromRequest } from "./i18n.js";
 import { learnRoutes } from "./learn.js";
+import { starsRoutes } from "./stars.js";
+import { deskRoutes } from "./desk.js";
+import { dastarkhanRoutes } from "./dastarkhan.js";
 
 const COOKIE = "nr_session";
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -23,18 +27,29 @@ export default {
       return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
     }
 
+    // Language buttons (English, Dari, Pashto, Spanish). Remembered on this phone.
+    if (path === "/lang") {
+      const to = LANGS[url.searchParams.get("to")] ? url.searchParams.get("to") : "en";
+      let back = url.searchParams.get("back") || "/";
+      if (!back.startsWith("/") || back.startsWith("//")) back = "/";
+      return redirect(back, `nr_lang=${to}; Path=/; Max-Age=${ONE_YEAR}; Secure; SameSite=Lax`);
+    }
+
+    const lang = langFromRequest(request);
+    const visitor = { lang, path: path + url.search };
+
     if (!passwordsReady(env)) {
       return html(page("Almost ready", `
         <h1>Almost ready</h1>
-        <p>The site's passwords have not been set up yet. A leader needs to add them in Cloudflare.</p>`), 503);
+        <p>The site's passwords have not been set up yet. A leader needs to add them in Cloudflare.</p>`, visitor), 503);
     }
 
     const session = await readSession(request, env);
 
     // ---------- Password page ----------
     if (path === "/login") {
-      if (request.method === "POST") return handleLogin(request, env);
-      return html(loginPage());
+      if (request.method === "POST") return handleLogin(request, env, visitor);
+      return html(loginPage(visitor));
     }
 
     if (path === "/logout") {
@@ -46,13 +61,15 @@ export default {
 
     // ---------- Who are you? (star code or name) ----------
     if (path === "/me") {
-      if (request.method === "POST") return handleMe(request, env, session);
-      return html(mePage(session.r));
+      if (request.method === "POST") return handleMe(request, env, session, visitor);
+      return html(mePage(session.r, visitor));
     }
 
     // Students need a working star code. Adults need a name.
     const who = await checkIdentity(env, session);
     if (!who) return redirect("/me");
+    who.lang = lang;
+    who.path = visitor.path;
 
     if (path === "/api/me") {
       return json({ role: who.role, name: who.name, code: who.role === "student" ? who.code : null });
@@ -60,14 +77,16 @@ export default {
 
     // ---------- Leader pages ----------
     if (path === "/desk/codes") {
-      if (who.role !== "leader") return html(page("Leaders only", `<h1>Leaders only</h1><p>This page is for Gabriel and Dan.</p><p><a href="/">Go home</a></p>`), 403);
+      if (who.role !== "leader") return html(page("Leaders only", `<h1>Leaders only</h1><p>This page is for Gabriel and Dan.</p><p><a href="/">Go home</a></p>`, who), 403);
       if (request.method === "POST") return handleCodes(request, env);
-      return html(await codesPage(env, url.searchParams.get("made")));
+      return html(await codesPage(env, url.searchParams.get("made"), who));
     }
 
-    // ---------- Home, subjects, lessons, turning in work ----------
-    const learned = await learnRoutes(request, env, who, url);
-    if (learned) return learned;
+    // ---------- Each part of the site ----------
+    for (const routes of [learnRoutes, starsRoutes, deskRoutes, dastarkhanRoutes]) {
+      const res = await routes(request, env, who, url);
+      if (res) return res;
+    }
 
     // ---------- Everything else: the regular site files ----------
     const res = await env.ASSETS.fetch(request);
@@ -85,7 +104,7 @@ function passwordsReady(env) {
   return Boolean(env.STUDENT_PASSWORD && env.VOLUNTEER_PASSWORD && env.LEADER_PASSWORD);
 }
 
-async function handleLogin(request, env) {
+async function handleLogin(request, env, visitor) {
   const form = await request.formData();
   const typed = String(form.get("password") || "").trim();
   let role = null;
@@ -93,13 +112,13 @@ async function handleLogin(request, env) {
   else if (await same(typed, env.VOLUNTEER_PASSWORD)) role = "volunteer";
   else if (await same(typed, env.STUDENT_PASSWORD)) role = "student";
 
-  if (!role) return html(loginPage("That password didn't work. Try again."), 401);
+  if (!role) return html(loginPage(visitor, tr(visitor.lang, "bad_password")), 401);
 
   const cookie = await makeCookie(env, { r: role });
   return redirect("/me", cookie);
 }
 
-async function handleMe(request, env, session) {
+async function handleMe(request, env, session, visitor) {
   const form = await request.formData();
 
   if (session.r === "student") {
@@ -108,13 +127,13 @@ async function handleMe(request, env, session) {
     const row = key
       ? await env.DB.prepare("SELECT code, first_name FROM students WHERE code_lower = ? AND active = 1").bind(key).first()
       : null;
-    if (!row) return html(mePage("student", "We couldn't find that star code. Check it and try again."), 400);
+    if (!row) return html(mePage("student", visitor, tr(visitor.lang, "code_not_found")), 400);
     const cookie = await makeCookie(env, { r: "student", c: row.code, n: row.first_name });
     return redirect("/", cookie);
   }
 
   const name = String(form.get("name") || "").replace(/\s+/g, " ").trim().slice(0, 40);
-  if (!name) return html(mePage(session.r, "Please type your name."), 400);
+  if (!name) return html(mePage(session.r, visitor, "Please type your name."), 400);
   const cookie = await makeCookie(env, { r: session.r, n: name });
   return redirect("/", cookie);
 }
@@ -231,36 +250,38 @@ async function freeCode(env, name) {
 // Pages
 // =====================================================================
 
-function loginPage(error = "") {
-  return page("Welcome", `
+function loginPage(visitor, error = "") {
+  const t = (k, v) => tr(visitor.lang, k, v);
+  return page(t("welcome"), `
     <div class="center">
       <img class="logo" src="/brand/logo.jpg" alt="Fresh Start Refugee · NoVA RAFT" width="320" height="223">
-      <h1>Welcome</h1>
-      <p class="muted">Type the password your teacher gave you.</p>
+      <h1>${t("welcome")}</h1>
+      <p class="muted">${t("type_password")}</p>
       ${error ? `<p class="error">${esc(error)}</p>` : ""}
       <form method="post" action="/login">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
-        <button type="submit">Come in</button>
+        <label for="password">${t("password")}</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" required autofocus>
+        <button type="submit">${t("come_in")}</button>
       </form>
-    </div>`);
+    </div>`, visitor);
 }
 
-function mePage(role, error = "") {
+function mePage(role, visitor, error = "") {
+  const t = (k, v) => tr(visitor.lang, k, v);
   if (role === "student") {
-    return page("Your star code", `
+    return page(t("your_star_code"), `
       <div class="center">
         <img class="logo" src="/brand/logo.jpg" alt="Fresh Start Refugee · NoVA RAFT" width="320" height="223">
-        <h1>Your star code</h1>
-        <p class="muted">Type your star code. It looks like <b class="nowrap">Ahmad-27</b>. Your phone will remember it.</p>
+        <h1>${t("your_star_code")}</h1>
+        <p class="muted">${t("type_code", { example: '<b class="nowrap" dir="ltr">Ahmad-27</b>' })}</p>
         ${error ? `<p class="error">${esc(error)}</p>` : ""}
         <form method="post" action="/me">
-          <label for="code">Star code</label>
-          <input id="code" name="code" autocomplete="off" autocapitalize="words" spellcheck="false" required autofocus>
-          <button type="submit">Start</button>
+          <label for="code">${t("star_code")}</label>
+          <input id="code" name="code" autocomplete="off" autocapitalize="words" spellcheck="false" dir="ltr" required autofocus>
+          <button type="submit">${t("start")}</button>
         </form>
-        <p class="small"><a href="/logout">Wrong password? Go back</a></p>
-      </div>`);
+        <p class="small"><a href="/logout">${t("wrong_password_back")}</a></p>
+      </div>`, visitor);
   }
   const label = role === "leader" ? "Leader" : "Volunteer";
   return page("Your name", `
@@ -275,10 +296,10 @@ function mePage(role, error = "") {
         <button type="submit">Start</button>
       </form>
       <p class="small"><a href="/logout">Wrong password? Go back</a></p>
-    </div>`);
+    </div>`, visitor);
 }
 
-async function codesPage(env, madeParam) {
+async function codesPage(env, madeParam, who) {
   const { results } = await env.DB.prepare(
     "SELECT code, first_name, created_at FROM students WHERE active = 1 ORDER BY first_name COLLATE NOCASE, code"
   ).all();
@@ -322,5 +343,5 @@ async function codesPage(env, madeParam) {
       <button type="button" onclick="window.print()">Print code cards</button>` : `<p class="muted">No students yet.</p>`}
     </section>
 
-    <div class="cards print-only">${cards}</div>`);
+    <div class="cards print-only">${cards}</div>`, who);
 }

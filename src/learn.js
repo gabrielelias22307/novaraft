@@ -2,12 +2,13 @@
 // turning in work, uploads, and the page where adults check work and give stars.
 
 import {
-  SUBJECTS, LEVELS, LEVEL_ORDER, levelTag, shortDate, dayText, materialRow, starText,
+  SUBJECTS, LEVELS, LEVEL_ORDER, subjectName, levelName, arrow, shortDate, dayText, materialRow, starText,
   page, esc, html, json, redirect,
 } from "./ui.js";
+import { tr, kitWords } from "./i18n.js";
 
-const MAX_UPLOAD = 10 * 1024 * 1024; // 10 MB
-const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif", "application/pdf"];
+export const MAX_UPLOAD = 10 * 1024 * 1024; // 10 MB
+export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif", "application/pdf"];
 
 export async function learnRoutes(request, env, who, url) {
   const path = url.pathname;
@@ -28,7 +29,7 @@ export async function learnRoutes(request, env, who, url) {
   if ((m = path.match(/^\/file\/(\d+)$/))) return serveUpload(env, who, Number(m[1]));
 
   if (path === "/desk/work") {
-    if (who.role === "student") return html(page("Adults only", `<h1>Adults only</h1><p><a href="/">Go home</a></p>`, who), 403);
+    if (who.role === "student") return html(page("Adults only", `<h1>Adults only</h1><p><a href="/">${tr(who.lang, "go_home")}</a></p>`, who), 403);
     if (post) return giveStars(request, env, who, url);
     return html(await workPage(env, who, url));
   }
@@ -40,14 +41,14 @@ export async function learnRoutes(request, env, who, url) {
 // Small helpers
 // =====================================================================
 
-async function myStarTotal(env, who) {
+export async function myStarTotal(env, who) {
   if (who.role !== "student") return 0;
   const row = await env.DB.prepare("SELECT COALESCE(SUM(stars), 0) AS total FROM submissions WHERE student_code = ?").bind(who.code).first();
   return row.total;
 }
 
 // Which activities has this student already turned in? Returns a Set of material ids.
-async function doneSet(env, who) {
+export async function doneSet(env, who) {
   if (who.role !== "student") return new Set();
   const { results } = await env.DB.prepare(
     "SELECT DISTINCT material_id FROM submissions WHERE student_code = ? AND material_id IS NOT NULL AND status != 'waiting'"
@@ -55,8 +56,16 @@ async function doneSet(env, who) {
   return new Set(results.map((r) => r.material_id));
 }
 
-function notFound(who, what = "That page") {
-  return html(page("Not found", `<h1>Not found</h1><p>${what} is not here anymore.</p><p><a href="/">Go home</a></p>`, who), 404);
+export function notFound(who) {
+  const t = (k) => tr(who.lang, k);
+  return html(page(t("not_found"), `<h1>${t("not_found")}</h1><p>${t("not_here")}</p><p><a href="/">${t("go_home")}</a></p>`, who), 404);
+}
+
+function datesLine(l, lang) {
+  return [
+    l.class_date ? tr(lang, "class_on", { date: dayText(l.class_date, lang) }) : "",
+    l.due_date ? tr(lang, "turn_in_by", { date: dayText(l.due_date, lang) }) : "",
+  ].filter(Boolean).join(" · ");
 }
 
 // =====================================================================
@@ -64,7 +73,9 @@ function notFound(who, what = "That page") {
 // =====================================================================
 
 async function homePage(env, who) {
-  const [ann, fresh, lessons, done, total, waiting] = await Promise.all([
+  const lang = who.lang;
+  const t = (k, v) => tr(lang, k, v);
+  const [ann, fresh, lessons, done, total, waiting, newest] = await Promise.all([
     env.DB.prepare("SELECT body, created_by, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3").all(),
     env.DB.prepare(
       "SELECT id, title, subject, level, topic, kind, stars FROM materials WHERE active = 1 AND NOT (kind = 'resource' AND lesson_id IS NOT NULL) ORDER BY created_at DESC LIMIT 8"
@@ -77,12 +88,13 @@ async function homePage(env, who) {
     doneSet(env, who),
     myStarTotal(env, who),
     who.role === "student" ? null : env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE status = 'waiting'").first(),
+    env.DB.prepare("SELECT author_name, body, created_at FROM messages WHERE hidden = 0 AND parent_id IS NULL ORDER BY id DESC LIMIT 1").first().catch(() => null),
   ]);
 
   const announcements = ann.results.map((a) => `
       <div class="announce">
-        <div class="announce-top">Announcement · ${shortDate(a.created_at)}${a.created_by ? ` · ${esc(a.created_by)}` : ""}</div>
-        <div>${esc(a.body).replace(/\n/g, "<br>")}</div>
+        <div class="announce-top">${t("announcement")} · ${shortDate(a.created_at, lang)}${a.created_by ? ` · ${esc(a.created_by)}` : ""}</div>
+        <div dir="auto">${esc(a.body).replace(/\n/g, "<br>")}</div>
       </div>`).join("");
 
   // For each lesson, count how many of its follow-ups this student finished.
@@ -92,53 +104,60 @@ async function homePage(env, who) {
     if (who.role === "student" && l.followups > 0) {
       const { results } = await env.DB.prepare("SELECT id FROM materials WHERE lesson_id = ? AND active = 1 AND kind IN ('main','extra')").bind(l.id).all();
       const finished = results.filter((r) => done.has(r.id)).length;
-      progress = `<div class="meta">${finished} of ${l.followups} follow-ups done</div>
+      progress = `<div class="meta">${t("followups_done", { done: finished, total: l.followups })}</div>
         <div class="bar"><span style="width:${Math.round((finished / l.followups) * 100)}%"></span></div>`;
     } else if (l.followups > 0) {
-      progress = `<div class="meta">${l.followups} follow-up${l.followups > 1 ? "s" : ""}</div>`;
+      progress = `<div class="meta">${t("followups_n", { n: l.followups })}</div>`;
     }
-    const dates = [l.class_date ? `Class ${dayText(l.class_date)}` : "", l.due_date ? `Turn in by ${dayText(l.due_date)}` : ""].filter(Boolean).join(" · ");
+    const dates = datesLine(l, lang);
     lessonCards.push(`
       <a class="lesson-card" href="/l/${l.id}">
-        <div class="eyebrow">This week · ${esc(SUBJECTS[l.subject] ? SUBJECTS[l.subject].name : "")}</div>
-        <div class="title">${esc(l.title)}</div>
+        <div class="eyebrow">${t("this_week")} · ${esc(subjectName(l.subject, lang))}</div>
+        <div class="title" dir="auto">${esc(l.title)}</div>
         ${dates ? `<div class="meta">${dates}</div>` : ""}
         ${progress}
       </a>`);
   }
 
   const whatsNew = fresh.results.length
-    ? `<div class="list-box">${fresh.results.map((m) => materialRow(m, true, done.has(m.id))).join("")}</div>`
-    : `<p class="empty">Nothing new yet. Check back soon.</p>`;
+    ? `<div class="list-box">${fresh.results.map((m) => materialRow(m, true, done.has(m.id), lang)).join("")}</div>`
+    : `<p class="empty">${t("nothing_new")}</p>`;
 
   const buttons = Object.entries(SUBJECTS).map(([slug, s]) =>
-    `<a class="tile${s.byTopic ? " wide" : ""}" style="background:${s.color}" href="/s/${slug}">${s.name}</a>`).join("");
+    `<a class="tile${s.byTopic ? " wide" : ""}" style="background:${s.color}" href="/s/${slug}">${esc(subjectName(slug, lang))}</a>`).join("");
 
   const starLine = who.role === "student"
-    ? `<p class="stars got" style="font-size:18px;margin:4px 0 0">★ ${total} star${total === 1 ? "" : "s"}</p>` : "";
+    ? `<a class="star-pill" href="/stars">${total === 1 ? t("stars_count_one") : t("stars_count", { n: total })} · ${t("my_stars")} ${arrow(lang) === "←" ? "›" : "‹"}</a>`
+    : `<a class="star-pill" href="/stars">★ ${t("class_board")}</a>`;
+
+  const dastarkhan = `
+    <a class="dk-card" href="/d">
+      <div class="soon-title">Dastarkhan · دسترخوان</div>
+      <div class="small muted">${t("dastarkhan_sub")}</div>
+      ${newest ? `<div class="dk-last" dir="auto"><b>${esc(newest.author_name)}:</b> ${esc(String(newest.body || "📷").slice(0, 80))}</div>` : ""}
+    </a>`;
 
   const adultBox = who.role === "student" ? "" : `
     <section class="box">
       <h2>${who.role === "leader" ? "Leader" : "Volunteer"} tools</h2>
       <a class="btn" href="/desk/work">Check turned-in work${waiting && waiting.n ? ` (${waiting.n} waiting)` : ""}</a>
-      ${who.role === "leader" ? `<a class="btn" style="margin-top:10px;background:var(--navy)" href="/desk/codes">Make star codes</a>` : ""}
+      ${who.role === "leader" ? `<a class="btn" style="margin-top:10px;background:var(--red)" href="/desk">Posting desk</a>
+      <a class="btn" style="margin-top:10px;background:var(--navy)" href="/desk/codes">Make star codes</a>` : ""}
     </section>`;
 
   return page("Home", `
-    <h1>Salaam, ${esc(who.name)}!</h1>
+    <h1>${t("salaam", { name: `<bdi>${esc(who.name)}</bdi>` })}</h1>
     ${starLine}
     ${announcements}
     ${lessonCards.join("")}
-    <h2 class="section">What's new</h2>
+    <h2 class="section">${t("whats_new")}</h2>
     ${whatsNew}
-    <h2 class="section">Find your work</h2>
+    <h2 class="section">${t("find_work")}</h2>
     <div class="tiles">${buttons}</div>
-    <div class="soon">
-      <div class="soon-title">Dastarkhan · دسترخوان</div>
-      <div class="small muted">Student work and questions · coming soon</div>
-    </div>
+    ${dastarkhan}
     ${adultBox}
-    <p class="small"><a href="/logout">Not you? Switch person</a></p>`, who);
+    <div class="pattern-band"></div>
+    <p class="small"><a href="/logout">${t("not_you")}</a></p>`, who);
 }
 
 // =====================================================================
@@ -146,6 +165,8 @@ async function homePage(env, who) {
 // =====================================================================
 
 async function subjectPage(env, who, slug, levelFilter) {
+  const lang = who.lang;
+  const t = (k, v) => tr(lang, k, v);
   const subject = SUBJECTS[slug];
   const level = LEVELS[levelFilter] ? levelFilter : null;
 
@@ -159,16 +180,16 @@ async function subjectPage(env, who, slug, levelFilter) {
     doneSet(env, who),
   ]);
 
-  const chips = [`<a class="chip${level ? "" : " on"}" href="/s/${slug}">All</a>`]
+  const chips = [`<a class="chip${level ? "" : " on"}" href="/s/${slug}">${t("all")}</a>`]
     .concat(LEVEL_ORDER.filter((l) => l !== "all").map((l) =>
-      `<a class="chip${level === l ? " on" : ""}" href="/s/${slug}?level=${l}">${LEVELS[l].name}</a>`)).join("");
+      `<a class="chip${level === l ? " on" : ""}" href="/s/${slug}?level=${l}">${levelName(l, lang)}</a>`)).join("");
 
   const lessonList = lessons.results.length ? `
-    <h2 class="section">Weekly lessons</h2>
+    <h2 class="section">${t("weekly_lessons")}</h2>
     <div class="list-box">${lessons.results.map((l) => `
       <a class="item" href="/l/${l.id}">
-        <span><span class="item-title">${esc(l.title)}</span><br><span class="small muted">${[l.class_date ? `Class ${dayText(l.class_date)}` : "", l.due_date ? `Turn in by ${dayText(l.due_date)}` : ""].filter(Boolean).join(" · ")}</span></span>
-        <span class="small">Open ›</span>
+        <span><span class="item-title" dir="auto">${esc(l.title)}</span><br><span class="small muted">${datesLine(l, lang)}</span></span>
+        <span class="small">${t("open")}</span>
       </a>`).join("")}</div>` : "";
 
   // SOL and WorkKeys are grouped by test topic. The other subjects are grouped by level.
@@ -184,13 +205,13 @@ async function subjectPage(env, who, slug, levelFilter) {
 
   const body = results.length
     ? keys.map((k) => `
-        <h2 class="section">${esc(subject.byTopic ? k : LEVELS[k].name)}</h2>
-        <div class="list-box">${groups.get(k).map((m) => materialRow(m, false, done.has(m.id))).join("")}</div>`).join("")
-    : (lessons.results.length ? "" : `<p class="empty">Nothing here yet. Check back soon.</p>`);
+        <h2 class="section">${esc(subject.byTopic ? k : levelName(k, lang))}</h2>
+        <div class="list-box">${groups.get(k).map((m) => materialRow(m, false, done.has(m.id), lang)).join("")}</div>`).join("")
+    : (lessons.results.length ? "" : `<p class="empty">${t("nothing_here")}</p>`);
 
-  return page(subject.name, `
-    <p class="small"><a href="/">← Home</a></p>
-    <h1>${esc(subject.name)}</h1>
+  return page(subjectName(slug, lang), `
+    <p class="small"><a href="/">${arrow(lang)} ${t("home")}</a></p>
+    <h1>${esc(subjectName(slug, lang))}</h1>
     ${lessonList}
     ${results.length || !lessons.results.length ? `<div class="chips" style="margin-top:16px">${chips}</div>` : ""}
     ${body}`, who);
@@ -201,8 +222,10 @@ async function subjectPage(env, who, slug, levelFilter) {
 // =====================================================================
 
 async function lessonPage(env, who, id, sent) {
+  const lang = who.lang;
+  const t = (k, v) => tr(lang, k, v);
   const lesson = await env.DB.prepare("SELECT * FROM lessons WHERE id = ? AND active = 1").bind(id).first();
-  if (!lesson) return notFound(who, "That lesson");
+  if (!lesson) return notFound(who);
 
   const [{ results: items }, done, mine] = await Promise.all([
     env.DB.prepare("SELECT id, title, subject, level, topic, kind, stars FROM materials WHERE lesson_id = ? AND active = 1 ORDER BY created_at").bind(id).all(),
@@ -222,31 +245,31 @@ async function lessonPage(env, who, id, sent) {
   const extras = items.filter((i) => i.kind === "extra");
   const followups = mustDo.concat(extras);
 
-  const list = (arr) => `<div class="list-box">${arr.map((m) => materialRow(m, false, done.has(m.id))).join("")}</div>`;
-  const subjectName = SUBJECTS[lesson.subject] ? SUBJECTS[lesson.subject].name : "Home";
-  const dates = [lesson.class_date ? `Class ${dayText(lesson.class_date)}` : "", lesson.due_date ? `Turn in by ${dayText(lesson.due_date)}` : ""].filter(Boolean).join(" · ");
+  const list = (arr) => `<div class="list-box">${arr.map((m) => materialRow(m, false, done.has(m.id), lang)).join("")}</div>`;
+  const backName = subjectName(lesson.subject, lang) || t("home");
+  const dates = datesLine(lesson, lang);
 
-  const options = [`<option value="">Paper work for this lesson</option>`]
+  const options = [`<option value="">${t("paper_for_lesson")}</option>`]
     .concat(followups.map((f) => `<option value="${f.id}">${esc(f.title)}</option>`)).join("");
 
   const uploadBox = who.role === "student" ? `
     <section class="box">
-      <h2>Turn in paper work</h2>
-      <p class="muted small">Take a photo of your paper, or choose a PDF. A teacher will check it and give stars.</p>
-      ${sent ? `<p class="ok">Sent! A teacher will check it soon.</p>` : ""}
+      <h2>${t("turn_in_paper")}</h2>
+      <p class="muted small">${t("turn_in_paper_help")}</p>
+      ${sent ? `<p class="ok">${t("sent_ok")}</p>` : ""}
       <form id="upload" method="post" action="/upload" enctype="multipart/form-data">
         <input type="hidden" name="lesson_id" value="${id}">
-        <label for="for">What is this for?</label>
+        <label for="for">${t("what_for")}</label>
         <select id="for" name="material_id">${options}</select>
-        <label for="file">Photo or PDF</label>
+        <label for="file">${t("photo_or_pdf")}</label>
         <input id="file" name="file" type="file" accept="image/*,application/pdf" required>
-        <label for="unote">Note for your teacher (you can leave this empty)</label>
-        <input id="unote" name="note" maxlength="300">
-        <button type="submit">Send</button>
+        <label for="unote">${t("note_teacher")}</label>
+        <input id="unote" name="note" maxlength="300" dir="auto">
+        <button type="submit">${t("send")}</button>
         <p id="upmsg" class="small muted"></p>
       </form>
     </section>
-    <script>${uploadScript()}</script>` : `
+    <script>${uploadScript("upload", "file", "upmsg", lang)}</script>` : `
     <section class="box">
       <h2>Students turn in work here</h2>
       <p class="muted small">Students see a box to send a photo or PDF of paper work.</p>
@@ -254,67 +277,72 @@ async function lessonPage(env, who, id, sent) {
     </section>`;
 
   const myWork = mine.results.length ? `
-    <h2 class="section">What I turned in</h2>
+    <h2 class="section">${t("what_i_turned_in")}</h2>
     <div class="list-box">${mine.results.map((s) => `
       <div class="item">
-        <span><span class="item-title">${esc(s.what || (s.kind === "upload" ? "Paper work" : "Activity"))}</span><br>
-        <span class="small muted">${s.kind === "upload" ? "Photo/PDF" : "Turned in"} · ${shortDate(s.created_at)}</span></span>
-        ${s.status === "waiting" ? `<span class="small waiting">Waiting for a teacher</span>` : `<span class="stars got">${s.stars > 0 ? "+" + starText(s.stars) : "✓"}</span>`}
+        <span><span class="item-title" dir="auto">${esc(s.what || (s.kind === "upload" ? t("paper_work") : t("activity")))}</span><br>
+        <span class="small muted">${s.kind === "upload" ? t("photo_pdf") : t("turned_in")} · ${shortDate(s.created_at, lang)}</span></span>
+        ${s.status === "waiting" ? `<span class="small waiting">${t("waiting_teacher")}</span>` : `<span class="stars got">${s.stars > 0 ? "+" + starText(s.stars) : "✓"}</span>`}
       </div>`).join("")}</div>` : "";
 
   return html(page(lesson.title, `
-    <p class="small"><a href="/s/${esc(lesson.subject)}">← ${esc(subjectName)}</a></p>
-    <h1>${esc(lesson.title)}</h1>
+    <p class="small"><a href="/s/${esc(lesson.subject)}">${arrow(lang)} ${esc(backName)}</a></p>
+    <h1 dir="auto">${esc(lesson.title)}</h1>
     ${dates ? `<p class="muted" style="margin-top:0">${dates}</p>` : ""}
-    ${lesson.note ? `<div class="note">${esc(lesson.note).replace(/\n/g, "<br>")}</div>` : ""}
+    ${lesson.note ? `<div class="note" dir="auto">${esc(lesson.note).replace(/\n/g, "<br>")}</div>` : ""}
 
-    ${fromClass.length ? `<h2 class="section">From class</h2>${list(fromClass)}` : ""}
-    ${mustDo.length ? `<h2 class="section">Must do</h2>${list(mustDo)}` : ""}
-    ${extras.length ? `<h2 class="section">Extra · do more, earn more stars</h2>${list(extras)}` : ""}
-    ${!items.length ? `<p class="empty">Follow-ups for this lesson are coming soon.</p>` : ""}
+    ${fromClass.length ? `<h2 class="section">${t("from_class")}</h2>${list(fromClass)}` : ""}
+    ${mustDo.length ? `<h2 class="section">${t("must_do")}</h2>${list(mustDo)}` : ""}
+    ${extras.length ? `<h2 class="section">${t("extra_heading")}</h2>${list(extras)}` : ""}
+    ${!items.length ? `<p class="empty">${t("followups_soon")}</p>` : ""}
 
     ${myWork}
     ${uploadBox}`, who));
 }
 
 // Shrinks big phone photos before sending, so uploads are fast and small.
-function uploadScript() {
+// Used by the lesson upload box and by Dastarkhan.
+export function uploadScript(formId, fileId, msgId, lang) {
+  const w = (k) => JSON.stringify(tr(lang, k));
   return `
   (function () {
-    var form = document.getElementById("upload");
+    var form = document.getElementById(${JSON.stringify(formId)});
     if (!form) return;
     form.addEventListener("submit", function (e) {
-      var input = document.getElementById("file");
-      var file = input.files && input.files[0];
-      var msg = document.getElementById("upmsg");
-      if (!file) return;
-      if (file.size > ${MAX_UPLOAD} && !/^image\\//.test(file.type)) {
-        e.preventDefault(); msg.textContent = "That file is too big. Please choose one under 10 MB."; return;
-      }
-      if (!/^image\\//.test(file.type)) { msg.textContent = "Sending…"; return; }
+      var input = document.getElementById(${JSON.stringify(fileId)});
+      var file = input && input.files && input.files[0];
+      var msg = document.getElementById(${JSON.stringify(msgId)});
+      var btn = form.querySelector("button[type=submit]");
       e.preventDefault();
-      msg.textContent = "Getting your photo ready…";
+      if (btn) btn.disabled = true;
+      var data = new FormData(form);
+      if (!file) { send(data); return; }
+      if (file.size > ${MAX_UPLOAD} && !/^image\\//.test(file.type)) {
+        msg.textContent = ${w("too_big")}; if (btn) btn.disabled = false; return;
+      }
+      if (!/^image\\//.test(file.type)) { send(data); return; }
+      msg.textContent = ${w("getting_ready")};
       var img = new Image();
       img.onload = function () {
-        var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
-        var scale = Math.min(1, max / Math.max(w, h));
+        var max = 1600, wd = img.naturalWidth, ht = img.naturalHeight;
+        var scale = Math.min(1, max / Math.max(wd, ht));
         var c = document.createElement("canvas");
-        c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+        c.width = Math.round(wd * scale); c.height = Math.round(ht * scale);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         c.toBlob(function (blob) {
-          var data = new FormData(form);
-          data.set("file", blob, (file.name || "photo").replace(/\\.[^.]+$/, "") + ".jpg");
+          if (!blob) { send(data); return; }
+          data.set(input.name, blob, (file.name || "photo").replace(/\\.[^.]+$/, "") + ".jpg");
           send(data);
         }, "image/jpeg", 0.82);
       };
-      img.onerror = function () { send(new FormData(form)); };
+      img.onerror = function () { send(data); };
       img.src = URL.createObjectURL(file);
-      function send(data) {
-        msg.textContent = "Sending…";
-        fetch(form.action, { method: "POST", body: data }).then(function (r) {
+      function send(d) {
+        msg.textContent = ${w("sending")};
+        fetch(form.action, { method: "POST", body: d }).then(function (r) {
           if (r.redirected) { location.href = r.url; return; }
           return r.text().then(function (t) { document.open(); document.write(t); document.close(); });
-        }).catch(function () { msg.textContent = "Something went wrong. Check your internet and try again."; });
+        }).catch(function () { msg.textContent = ${w("went_wrong")}; if (btn) btn.disabled = false; });
       }
     });
   })();`;
@@ -326,7 +354,7 @@ function uploadScript() {
 
 async function openMaterial(env, request, who, id) {
   const m = await env.DB.prepare("SELECT src FROM materials WHERE id = ? AND active = 1").bind(id).first();
-  if (!m) return notFound(who, "That activity");
+  if (!m) return notFound(who);
 
   let res;
   if (m.src.startsWith("/")) {
@@ -335,12 +363,15 @@ async function openMaterial(env, request, who, id) {
   } else if (m.src.startsWith("kv:")) {
     // A file added from the posting desk.
     const got = await env.FILES.getWithMetadata(m.src.slice(3), { type: "stream" });
-    if (!got.value) return notFound(who, "That activity");
+    if (!got.value) return notFound(who);
     res = new Response(got.value, { headers: { "Content-Type": (got.metadata && got.metadata.type) || "text/html; charset=utf-8" } });
+  } else if (/^https?:\/\//.test(m.src)) {
+    // A link to another website.
+    return redirect(m.src);
   } else {
-    return notFound(who, "That activity");
+    return notFound(who);
   }
-  if (!res.ok) return notFound(who, "That activity");
+  if (!res.ok) return notFound(who);
 
   const type = res.headers.get("Content-Type") || "";
   const headers = { "Content-Type": type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -360,7 +391,7 @@ async function materialStatus(env, who, id) {
     const row = await env.DB.prepare("SELECT 1 FROM submissions WHERE student_code = ? AND material_id = ? AND kind = 'answers'").bind(who.code, id).first();
     done = Boolean(row);
   }
-  return json({ id: m.id, title: m.title, kind: m.kind, stars: m.stars, lessonId: m.lesson_id, done, role: who.role });
+  return json({ id: m.id, title: m.title, kind: m.kind, stars: m.stars, lessonId: m.lesson_id, done, role: who.role, lang: who.lang, words: kitWords(who.lang) });
 }
 
 // =====================================================================
@@ -407,16 +438,17 @@ async function upload(request, env, who) {
   const form = await request.formData();
   const lessonId = Number(form.get("lesson_id"));
   const lesson = await env.DB.prepare("SELECT id FROM lessons WHERE id = ? AND active = 1").bind(lessonId).first();
-  if (!lesson) return notFound(who, "That lesson");
+  if (!lesson) return notFound(who);
+  const t = (k) => tr(who.lang, k);
 
-  const back = (msg) => html(page("Try again", `
-    <h1>Try again</h1><p class="error">${esc(msg)}</p><p><a class="btn" href="/l/${lessonId}">Back to the lesson</a></p>`, who), 400);
+  const back = (msg) => html(page(t("try_again"), `
+    <h1>${t("try_again")}</h1><p class="error">${esc(msg)}</p><p><a class="btn" href="/l/${lessonId}">${t("back_lesson")}</a></p>`, who), 400);
 
   const file = form.get("file");
-  if (!file || typeof file === "string" || !file.size) return back("Please choose a photo or PDF.");
-  if (file.size > MAX_UPLOAD) return back("That file is too big. Please choose one under 10 MB.");
+  if (!file || typeof file === "string" || !file.size) return back(t("choose_file"));
+  if (file.size > MAX_UPLOAD) return back(t("too_big"));
   const type = (file.type || "").toLowerCase();
-  if (!UPLOAD_TYPES.includes(type)) return back("Please send a photo or a PDF.");
+  if (!UPLOAD_TYPES.includes(type)) return back(t("photo_pdf_only"));
 
   let materialId = Number(form.get("material_id")) || null;
   if (materialId) {
@@ -436,10 +468,10 @@ async function upload(request, env, who) {
 
 async function serveUpload(env, who, id) {
   const s = await env.DB.prepare("SELECT student_code, file_key, file_name, file_type FROM submissions WHERE id = ? AND kind = 'upload'").bind(id).first();
-  if (!s) return notFound(who, "That file");
-  if (who.role === "student" && s.student_code !== who.code) return notFound(who, "That file");
+  if (!s) return notFound(who);
+  if (who.role === "student" && s.student_code !== who.code) return notFound(who);
   const body = await env.FILES.get(s.file_key, { type: "stream" });
-  if (!body) return notFound(who, "That file");
+  if (!body) return notFound(who);
   return new Response(body, {
     headers: {
       "Content-Type": s.file_type,
