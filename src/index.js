@@ -13,6 +13,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+      if (path === "/robots.txt") {
+      return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
+    }
+
     if (!passwordsReady(env)) {
       return html(page("Almost ready", `
         <h1>Almost ready</h1>
@@ -54,6 +58,17 @@ export default {
       if (request.method === "POST") return handleCodes(request, env);
       return html(await codesPage(env, url.searchParams.get("made")));
     }
+
+    // ---------- Home and subject pages ----------
+    if (path === "/") return html(await homePage(env, who));
+
+    const subjectMatch = path.match(/^\/s\/([a-z]+)$/);
+    if (subjectMatch && SUBJECTS[subjectMatch[1]]) {
+      return html(await subjectPage(env, who, subjectMatch[1], url.searchParams.get("level")));
+    }
+
+    const materialMatch = path.match(/^\/m\/(\d+)$/);
+    if (materialMatch) return openMaterial(env, request, who, Number(materialMatch[1]));
 
     // ---------- Everything else: the regular site files ----------
     const res = await env.ASSETS.fetch(request);
@@ -311,7 +326,136 @@ async function codesPage(env, madeParam) {
     <div class="cards print-only">${cards}</div>`);
 }
 
-function page(title, body) {
+// =====================================================================
+// Subjects, levels, home page and subject pages
+// =====================================================================
+
+const SUBJECTS = {
+  english:  { name: "English",        color: "var(--navy)" },
+  math:     { name: "Math",           color: "var(--navy)" },
+  social:   { name: "Social Studies", color: "var(--navy)" },
+  science:  { name: "Science",        color: "var(--navy)" },
+  sol:      { name: "SOL test prep",  color: "var(--green)", byTopic: true },
+  workkeys: { name: "WorkKeys",       color: "var(--red)",   byTopic: true },
+};
+
+const LEVELS = {
+  newcomer:     { name: "Newcomer",     bg: "#efe7d4", fg: "#6b5320" },
+  beginner:     { name: "Beginner",     bg: "#e1f0e7", fg: "#2d6a45" },
+  intermediate: { name: "Intermediate", bg: "#e6f1fb", fg: "#1d3a5c" },
+  advanced:     { name: "Advanced",     bg: "#fbe9e4", fg: "#8c2f1b" },
+  all:          { name: "All levels",   bg: "#eeeeee", fg: "#444444" },
+};
+const LEVEL_ORDER = ["newcomer", "beginner", "intermediate", "advanced", "all"];
+
+function levelTag(level) {
+  const l = LEVELS[level] || LEVELS.all;
+  return `<span class="tag" style="background:${l.bg};color:${l.fg}">${l.name}</span>`;
+}
+
+function shortDate(sqlDate) {
+  const d = new Date(String(sqlDate).replace(" ", "T") + "Z");
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+}
+
+function materialRow(m, showSubject) {
+  const subject = SUBJECTS[m.subject] ? SUBJECTS[m.subject].name : "";
+  const extra = [showSubject ? subject : "", m.topic || ""].filter(Boolean).map(esc).join(" · ");
+  return `<a class="item" href="/m/${m.id}">
+      <span><span class="item-title">${esc(m.title)}</span>${extra ? `<br><span class="small muted">${extra}</span>` : ""}</span>
+      ${levelTag(m.level)}
+    </a>`;
+}
+
+async function homePage(env, who) {
+  const [ann, fresh] = await Promise.all([
+    env.DB.prepare("SELECT body, created_by, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3").all(),
+    env.DB.prepare("SELECT id, title, subject, level, topic FROM materials WHERE active = 1 ORDER BY created_at DESC LIMIT 8").all(),
+  ]);
+
+  const announcements = ann.results.length
+    ? ann.results.map((a) => `
+      <div class="announce">
+        <div class="announce-top">Announcement · ${shortDate(a.created_at)}${a.created_by ? ` · ${esc(a.created_by)}` : ""}</div>
+        <div>${esc(a.body).replace(/\n/g, "<br>")}</div>
+      </div>`).join("")
+    : "";
+
+  const whatsNew = fresh.results.length
+    ? `<div class="list-box">${fresh.results.map((m) => materialRow(m, true)).join("")}</div>`
+    : `<p class="empty">Nothing new yet. Check back soon.</p>`;
+
+  const buttons = Object.entries(SUBJECTS).map(([slug, s]) =>
+    `<a class="tile${s.byTopic ? " wide" : ""}" style="background:${s.color}" href="/s/${slug}">${s.name}</a>`).join("");
+
+  const leaderBox = who.role === "leader" ? `
+    <section class="box">
+      <h2>Leader tools</h2>
+      <a class="btn" href="/desk/codes">Make star codes</a>
+    </section>` : "";
+
+  return page("Home", `
+    <h1>Salaam, ${esc(who.name)}!</h1>
+    ${announcements}
+    <h2 class="section">What's new</h2>
+    ${whatsNew}
+    <h2 class="section">Find your work</h2>
+    <div class="tiles">${buttons}</div>
+    <div class="soon">
+      <div class="soon-title">Dastarkhan · دسترخوان</div>
+      <div class="small muted">Student work and questions · coming soon</div>
+    </div>
+    ${leaderBox}
+    <p class="small"><a href="/logout">Not you? Switch person</a></p>`, who);
+}
+
+async function subjectPage(env, who, slug, levelFilter) {
+  const subject = SUBJECTS[slug];
+  const level = LEVELS[levelFilter] ? levelFilter : null;
+
+  const sql = level
+    ? "SELECT id, title, subject, level, topic, created_at FROM materials WHERE active = 1 AND subject = ? AND level IN (?, 'all') ORDER BY created_at DESC"
+    : "SELECT id, title, subject, level, topic, created_at FROM materials WHERE active = 1 AND subject = ? ORDER BY created_at DESC";
+  const stmt = level ? env.DB.prepare(sql).bind(slug, level) : env.DB.prepare(sql).bind(slug);
+  const { results } = await stmt.all();
+
+  const chips = [`<a class="chip${level ? "" : " on"}" href="/s/${slug}">All</a>`]
+    .concat(LEVEL_ORDER.filter((l) => l !== "all").map((l) =>
+      `<a class="chip${level === l ? " on" : ""}" href="/s/${slug}?level=${l}">${LEVELS[l].name}</a>`)).join("");
+
+  // SOL and WorkKeys are grouped by test topic. The other subjects are grouped by level.
+  const groups = new Map();
+  for (const m of results) {
+    const key = subject.byTopic ? (m.topic || "Other") : (m.level || "all");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(m);
+  }
+  const keys = subject.byTopic
+    ? [...groups.keys()].sort((a, b) => a.localeCompare(b))
+    : LEVEL_ORDER.filter((l) => groups.has(l));
+
+  const body = results.length
+    ? keys.map((k) => `
+        <h2 class="section">${esc(subject.byTopic ? k : LEVELS[k].name)}</h2>
+        <div class="list-box">${groups.get(k).map((m) => materialRow(m, false)).join("")}</div>`).join("")
+    : `<p class="empty">Nothing here yet. Check back soon.</p>`;
+
+  return page(subject.name, `
+    <p class="small"><a href="/">← Home</a></p>
+    <h1>${esc(subject.name)}</h1>
+    <div class="chips">${chips}</div>
+    ${body}`, who);
+}
+
+async function openMaterial(env, request, who, id) {
+  const m = await env.DB.prepare("SELECT src FROM materials WHERE id = ? AND active = 1").bind(id).first();
+  if (!m) return html(page("Not found", `<h1>Not found</h1><p>That activity is not here anymore.</p><p><a href="/">Go home</a></p>`, who), 404);
+  // Files kept with the site (in the public folder) open directly.
+  if (m.src.startsWith("/")) return redirect(m.src);
+  return html(page("Not ready", `<h1>Not ready yet</h1><p>This activity is not ready yet.</p><p><a href="/">Go home</a></p>`, who), 404);
+}
+
+function page(title, body, who) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -342,6 +486,26 @@ function page(title, body) {
   .list { list-style:none; padding:0; margin:0 0 8px; }
   .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee3cc; }
   .code { font-weight:600; font-size:18px; }
+  header a { color:#fff; text-decoration:none; }
+  .who { float:right; font-weight:400; font-size:14px; color:var(--sky); margin-top:3px; }
+  h2.section { font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--red); margin:24px 0 8px; }
+  .announce { background:#fff; border:1px solid var(--line); border-left:5px solid var(--red); padding:12px 14px; margin:12px 0; }
+  .announce-top { font-size:13px; font-weight:600; color:var(--red); margin-bottom:2px; }
+  .list-box { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #eee3cc; color:var(--ink); text-decoration:none; }
+  .item:last-child { border-bottom:0; }
+  .item-title { font-weight:600; }
+  .tag { flex:none; font-size:12px; font-weight:600; border-radius:12px; padding:3px 10px; white-space:nowrap; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile { display:flex; align-items:center; justify-content:center; min-height:84px; padding:12px; border-radius:12px; color:#fff; font-weight:600; font-size:18px; text-align:center; text-decoration:none; }
+  .tile.wide { grid-column:span 2; min-height:64px; }
+  .soon { margin:20px 0; padding:14px; border:2px dashed var(--red); border-radius:12px; text-align:center; background:#fff; }
+  .soon-title { font-weight:600; font-size:17px; }
+  .btn { display:block; text-align:center; padding:14px; border-radius:10px; background:var(--green); color:#fff; font-weight:600; text-decoration:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 4px; }
+  .chip { padding:6px 14px; border-radius:16px; border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; font-size:15px; }
+  .chip.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .empty { background:#fff; border:1px dashed var(--line); border-radius:12px; padding:16px; color:var(--muted); text-align:center; }
   .print-only { display:none; }
   @media print {
     header, .stripes, .no-print { display:none !important; }
@@ -354,7 +518,7 @@ function page(title, body) {
 </style>
 </head>
 <body>
-<header>NoVA RAFT</header>
+<header><a href="/">NoVA RAFT</a>${who ? `<span class="who">${esc(who.name)}</span>` : ""}</header>
 <div class="stripes"><span style="background:#111"></span><span style="background:var(--red)"></span><span style="background:var(--green)"></span></div>
 <main>${body}</main>
 </body>
